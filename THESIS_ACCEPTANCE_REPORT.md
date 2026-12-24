@@ -67,3 +67,10 @@
 - 在 `zjuthesis/` 根目录删除已知 TeX 辅助文件后连续运行两次 `xelatex -interaction=nonstopmode thesis_original.tex`，两次均退出码 0。最终 PDF 为 81 页。日志未发现 `LaTeX Error`、`Missing character`、未定义引用或 citation。
 - 最新日志剩余 Overfull hbox 为 8.33191 pt 和 28.1795 pt，均出现在封面标题行（日志第 1642、1647 行）；渲染检查确认中英文题目均分两行且完整位于下划线槽位内。剩余 Overfull vbox 为 228.96573 pt（日志第 1982 行，输出 PDF 第 52 页附近的 Pet 图表浮动页）。案例表的 2.2433 pt overfull 已消除。PDF 第 1–3 页已渲染检查，另核验英文题目页。
 - 未调用外部 API，未修改 `results_v2/` 结果文件，未将 `_thesis_review_bundle_stage/zjuthesis/out/` 纳入版本控制。
+
+## 2026-12-24 Pet 图表分页复核
+
+- 将 Pet test_blind 候选召回图与可靠性曲线改为分页浮动，并将宽度调整为版心宽度的 72%。重新连续运行两遍 `xelatex -interaction=nonstopmode thesis_original.tex`，退出码均为 0，PDF 为 81 页。
+- 渲染复核 PDF 第 52–53 页，Pet 候选召回图、可靠性曲线及图题完整显示，无页底裁切；此前日志中 228.96573 pt 的 Overfull vbox 已消失。
+- 最新日志仅剩两条封面标题 Overfull hbox，分别为 8.33191 pt、28.1795 pt（日志第 1642、1647 行）。本次编译未发现 `LaTeX Error`、`Missing character`、未定义引用或 citation。封面标题视觉上完整处于模板下划线槽位中。
+- `python -m unittest discover -s spatial_join_v2_kit\tests -v` 通过 1 项 B3 相等阈值边界测试。未修改 `routing_v2.py`、`calibrator_v2.py` 或 `results_v2/`；编译目录 `zjuthesis/out/` 未跟踪、未纳入版本控制。
