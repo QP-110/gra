@@ -273,7 +273,8 @@ def main() -> None:
     ax.set_xticks(x, [str(k) for k in TOP_KS])
     ax.set_ylim(0.0, 1.05)
     ax.grid(True, linestyle="--", alpha=0.35)
-    ax.legend(loc="lower right", fontsize=8.5, frameon=True)
+    # 右下角会遮挡 Naive Adapter (old) 在 k=10/20 附近的曲线，左上角为空白区域。
+    ax.legend(loc="upper left", fontsize=8.5, frameon=True)
     fig.tight_layout()
     figure_path = args.out_dir / "fig_pet_ablation_5seeds.png"
     fig.savefig(figure_path, dpi=220)
