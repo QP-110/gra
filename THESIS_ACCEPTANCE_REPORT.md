@@ -82,6 +82,7 @@
 - 在 `tbl:5-setup-1` 表注及第 6.2 节补充 `split_members.json` 复算的对象交集。DBLP--ACM 为 train_fit∩test_blind 左右 `992/978`、train_cal∩test_blind `591/593`、val_select∩test_blind `754/752`，PAWS 与 Pet 三组均为 `0/0`，结论限定为 pair-level 划分。
 - 在算法 4.1 说明和研究限制中披露 `run_multimodal_v2.py:206--214`、`confirm_pet_blind.py:100--108` 将全量 `raw_a/raw_b` 无标签向量传入校准器，困难负例池属于 transductive 无标签对象池，严格不读取 test_blind 标签但不是严格 inductive，现有材料没有 inductive 对照结果。
 - 按 `calibrator_v2.py:57--58,165,169` 补充困难负例少于 `M` 时的跳过与固定形状张量约束，并注明尚未单独统计历史运行是否触发相关分支。
-- 为此前未用的 21 个 `fig:/tbl:` 标签补正文动态引用。Python 扫描 `content_original.tex` 的全部 86 个 `fig:/tbl:/alg:` 标签，未被 `\\ref`、`\\eqref` 或 `\\hyperref` 引用的标签数为 `0`。
+- 为此前未用的 21 个 `fig:/tbl:` 标签补正文动态引用。Python 扫描 `content_original.tex` 的全部 39 个 `fig:/tbl:/alg:` 标签，未被 `\\ref`、`\\eqref` 或 `\\hyperref` 引用的标签数为 `0`。
 - 在 `_thesis_review_bundle_stage/zjuthesis/` 连续运行两遍 `xelatex -interaction=nonstopmode thesis_original.tex`，退出码分别为 `0` 和 `0`。最终 `thesis_original.log` 未检出 `LaTeX Error`、`Missing character`、`Undefined reference` 或未定义 citation。
 - 对 `_thesis_review_bundle_stage/` 文本文件扫描 `504.43`，命中数为 `0`。本轮未调用外部 API，未修改 `spatial_join_v2_kit/results_v2/` 中任何既有结果 JSON，未改动 `calibrator_v2.py`、`routing_v2.py` 核心逻辑，封面个人信息占位符保持不变。编译辅助目录未纳入版本控制。
+
