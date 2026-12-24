@@ -55,3 +55,15 @@
 - 封面字段 `StudentName`、`StudentID`、`AdvisorName`、`Department`、`ColaboratorName` 仍是占位符，`BlindReview` 当前为 `false`，须按最终提交要求处理。
 - 本地未记录实际 CPU/GPU 型号、驱动版本和完整系统库版本，验收报告不推测硬件信息。
 - `_thesis_review_bundle_stage/zjuthesis/out/` 为未跟踪编译日志目录，未纳入提交。
+
+
+## 2026-12-24 第 1 轮自动闭环修复与编译复核
+
+- 封面主文件使用模板提供的 `\titletwolines` 与 `\titleengtwolines`，标题分别拆成两行；姓名、学号、导师、学院及合作导师仍保留占位符，未填写虚构信息。
+- 根据三个 `split_members.json` 复算 DBLP–ACM 对象交集并在摘要、表 5.1 注、5.2 节和 6.2 节披露；PAWS 与 Pet 的对应左右对象交集为 0/0。DBLP 结论已限定为 pair-level 随机划分结果，不构成未见对象级泛化证明。
+- 算法 4.2 伪代码和 B3 说明已统一为先检查 `p >= tau_h` 再检查 `p <= tau_l`。历史 JSON 未保存精确概率，无法回溯是否出现 `p == 0.5`。新增 `spatial_join_v2_kit/tests/test_routing_boundary.py`，`python -m unittest discover -s spatial_join_v2_kit\tests -v` 通过 1 项测试。未修改 `routing_v2.py` 或 `calibrator_v2.py`。
+- Anchor 表述已限定为设计动机，并明确当前实验未单独测量漂移、五种子结果不支持额外 R@10 召回收益。DBLP–ACM 与 PAWS ECE 标注为 `val_select`，Pet 确认 ECE 标注为 `test_blind`。第 2 章原 2.5–2.10 内容合并精简为三个小节，第 5 章重复局限说明已收拢。
+- 算法 4.1 补充负例不足边界：动态模式跳过零负例组，1 到 M-1 个负例与固定形状重排不兼容；没有改动核心训练逻辑。案例表已调整窄列和左对齐，之前 2.2433 pt 的 overfull hbox 已消失。
+- 在 `zjuthesis/` 根目录删除已知 TeX 辅助文件后连续运行两次 `xelatex -interaction=nonstopmode thesis_original.tex`，两次均退出码 0。最终 PDF 为 81 页。日志未发现 `LaTeX Error`、`Missing character`、未定义引用或 citation。
+- 最新日志剩余 Overfull hbox 为 8.33191 pt 和 28.1795 pt，均出现在封面标题行（日志第 1642、1647 行）；渲染检查确认中英文题目均分两行且完整位于下划线槽位内。剩余 Overfull vbox 为 228.96573 pt（日志第 1982 行，输出 PDF 第 52 页附近的 Pet 图表浮动页）。案例表的 2.2433 pt overfull 已消除。PDF 第 1–3 页已渲染检查，另核验英文题目页。
+- 未调用外部 API，未修改 `results_v2/` 结果文件，未将 `_thesis_review_bundle_stage/zjuthesis/out/` 纳入版本控制。
