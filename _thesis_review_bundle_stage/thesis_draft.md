@@ -112,7 +112,7 @@ AutoBlock 通过学习相似性保持表示并执行近邻检索来生成候选[
 
 面向商品目录的研究进一步说明，候选生成与记录判定之间存在紧密但不能混淆的联系。SC-Block 将监督式对比学习用于 blocking，目标是让同一实体的记录在候选阶段保持可达[34]；Peeters 与 Bizer 则在商品匹配中考察监督对比学习，并将表示训练和匹配任务区分开来[35]。Sudowoodo 通过对比式自监督学习支持多种数据整合任务，说明无标签或弱标签场景下的表示质量可能受预训练任务影响[36]。这些工作支持本文把“候选召回”作为独立指标，但也表明单一训练目标本身不构成充分的创新依据。
 
-预训练语言模型提供了另一条记录匹配路线。BERT 通过双向 Transformer 预训练获得上下文表示[38]；Sentence-BERT 则用孪生结构生成可用于相似度检索的句向量[37]。Transformer 的注意力结构为这些模型提供了通用架构基础[39]。这些方法可用于构造商品标题或属性文本的语义表示，但模型规模、训练数据和推理成本都会改变实验条件。密集检索研究还表明，向量表示只有与候选索引、负例构造和召回评价一起设计时才具有可解释的检索意义[52]；学习式索引则进一步把索引结构本身视为数据分布相关的模型，不能简单等同于固定精确矩阵检索[51]。本文 v2 冻结 BGE/CLIP 编码器并缓存向量，在其上训练轻量残差校准器与对比学习目标；候选对在自然分布上由 GBDT 产生原始概率并用 Platt 校准，随后通过双阈值路由到自动决策区或 Pair-UDF 复核区。表 2-1 汇总本文与相关路线在候选机制、判定器和可比性上的差异。
+预训练语言模型提供了另一条记录匹配路线。BERT 通过双向 Transformer 预训练获得上下文表示[38]；Sentence-BERT 则用孪生结构生成可用于相似度检索的句向量[37]。Transformer 的注意力结构为这些模型提供了通用架构基础[39]。这些方法可用于构造商品标题或属性文本的语义表示，但模型规模、训练数据和推理成本都会改变实验条件。密集检索研究还表明，向量表示只有与候选索引、负例构造和召回评价一起设计时才具有可解释的检索意义[52]；学习式索引则进一步把索引结构本身视为数据分布相关的模型，不能简单等同于固定精确矩阵检索[51]。本文 v2 冻结 BGE/CLIP 编码器并缓存向量，在其上训练轻量残差校准器与对比学习目标；候选对在自然分布上由 GBDT 产生原始概率并用 Platt 校准，随后通过双阈值路由到自动决策区或 Pair-UDF 复核区。表~\ref{tbl:2-1} 汇总本文与相关路线在候选机制、判定器和可比性上的差异。
 
 **表 2-1 相关方法与本文设置的比较维度**
 
@@ -301,7 +301,7 @@ $$\begin{array}{l}L_{\mathrm{total}}=L_{\mathrm{contrast}}+\lambda_{reg}\cdot\fr
 
 实现边界为：固定负例模式只保留至少 M 个负例的组；动态模式跳过零负例组，但 1 到 M-1 个负例的组与后续固定形状重排不兼容，可能触发运行时维度错误。当前数据构造提供足量右侧候选，未改训练逻辑。
 
-该流程对应 `train_calibrator`。动态模式每轮重编码和重挖困难负例，搜索时排除同一左对象的所有已知正例。train_cal 只用于 Recall@10 监控、早停与 checkpoint 选择，不参与梯度更新。epoch 0 的原始空间作为初始参照，早停结束后恢复监控指标最佳状态。
+该流程对应 `train_calibrator`。动态模式每轮重编码和重挖困难负例，搜索时排除同一左对象的所有已知正例。 固定负例构造中，若某左对象可用困难负例数少于 $M$，`mine_hard_negatives()` 按源码第 57--58 行跳过该左对象；第 165、169 行要求训练张量每个样本恰好有 $M$ 个负例。动态模式对零负例组跳过，但对 $1$ 到 $M-1$ 个负例组仍可能追加，后续固定形状重排可能触发维度错误。尚未单独统计三数据集历史运行是否触发过相关分支。`run_multimodal_v2.py:206-214` 与 `confirm_pet_blind.py:100-108` 传入全量 `raw_a/raw_b` 无标签向量，因此困难负例池是 transductive 的无标签对象池，严格不读取 test_blind 标签，但不是严格 inductive，现有材料没有 inductive 对照结果。train_cal 只用于 Recall@10 监控、早停与 checkpoint 选择，不参与梯度更新。epoch 0 的原始空间作为初始参照，早停结束后恢复监控指标最佳状态。
 
 ### 4.2 候选生成
 
@@ -471,7 +471,7 @@ HNSW 等近似检索以图索引构建和查询遍历替代精确全量比较，
 
 所有 v2 实验采用四分片协议：train\_fit 用于拟合，train\_cal 用于早停和校准，val\_select 用于阈值选择，test\_blind 只用于最终一次计分。正式文本盲测入口为 `experiments/run_multimodal_v2.py`，Pet 冻结确认入口为 `experiments/confirm_pet_blind.py`。前者以空标签集合构造 test\_blind 候选，完成五组变体推理、预测文件落盘并计算各自 SHA-256 后，才一次性读取 `test_blind.csv`；遗留调试入口 `experiments/run_e2e_v2.py` 不用于论文 v2 盲测结果。
 
-表 5-1 汇总本地数据文件中的四分片行数和正例数。DBLP--ACM 的左右表来自原始 DeepMatcher 的 tableA/tableB，代码把 title、authors、venue、year 依次拼接为 payload，连接真值沿用原始 split CSV 中 label=1 的对象对；左右表规模为 2616 和 2294。PAWS 的左表是 sentence1，右表是 sentence2，真值为原始 PAWS label=1，左右表各有 4500 行。Oxford--IIIT Pet 的左右表是图片路径，代码按 37 个品种构造严格互斥的左右侧，同一品种跨侧对象组成真值，左右表各有 1480 行。训练阶段候选生成只在内存中使用，当前结果目录没有保存 train\_fit 和 train\_cal 的候选计数，训练阶段候选在内存中动态生成，未落盘静态计数，因此对应单元以破折号表示。
+表~\ref{tbl:5-setup-1} 汇总本地数据文件中的四分片行数和正例数。DBLP--ACM 的左右表来自原始 DeepMatcher 的 tableA/tableB，代码把 title、authors、venue、year 依次拼接为 payload，连接真值沿用原始 split CSV 中 label=1 的对象对；左右表规模为 2616 和 2294。PAWS 的左表是 sentence1，右表是 sentence2，真值为原始 PAWS label=1，左右表各有 4500 行。Oxford--IIIT Pet 的左右表是图片路径，代码按 37 个品种构造严格互斥的左右侧，同一品种跨侧对象组成真值，左右表各有 1480 行。训练阶段候选生成只在内存中使用，当前结果目录没有保存 train\_fit 和 train\_cal 的候选计数，训练阶段候选在内存中动态生成，未落盘静态计数，因此对应单元以破折号表示。
 
 **表 5-1 数据集与四分片统计**
 
@@ -490,7 +490,7 @@ HNSW 等近似检索以图索引构建和查询遍历替代精确全量比较，
 | Oxford--IIIT Pet | 同上 | val\_select | 1332 | 1332 | 2220 |
 | Oxford--IIIT Pet | 同上 | test\_blind | 1332 | 1332 | 2220 |
 
-对象重叠审计显示，DBLP--ACM 为 pair-level 随机划分：train_fit/test_blind 左右对象交集为 992/978，val_select/test_blind 为 754/752，train_cal/test_blind 为 591/593。PAWS 与 Pet 对应三组左右对象交集均为 0/0。因此 DBLP--ACM 的结果不构成未见对象级泛化证明。
+对象重叠审计显示，DBLP--ACM 为 pair-level 随机划分：train_fit ∩ test_blind 左右对象交集为 992/978，train_cal ∩ test_blind 为 591/593，val_select ∩ test_blind 为 754/752。PAWS 与 Pet 对应三组左右对象交集均为 0/0。因此 DBLP--ACM 的结果不构成未见对象级泛化证明。
 
 
 表注：DBLP--ACM 的 split CSV 同时包含正负样本；PAWS 与 Oxford--IIIT Pet 的 split CSV 仅存储正例对，因此后两者表中的样本数等于正例对数。PAWS 的 val\_select 结果使用 `top_k=10`，test\_blind 结果使用 `top_k=5`，所以候选数分别为 15000 和 7500。
@@ -558,7 +558,7 @@ DBLP--ACM 使用 BAAI/bge-small-en-v1.5 编码器，冻结 top-k=5、gap=1.2 和
 | B3 | 0.1464 | 0.5067 | 0.0856 | 0 | 0.0000 | 0 | 100% | 38 | 37 | 406 | 75 | 6280 |
 | Ours | 0.6260 | 0.4594 | 0.9820 | 957 | 0.1506 | 957 | 85.0227% | 436 | 513 | 8 | 0 | 5398 |
 
-并集账本为：唯一 pair/API 请求 6355、重试 0、失败 0、input/output token 864965/18026、墙钟 559.683 秒、延迟中位数/P95 338.94/504.43 ms。图 5-3 给出质量—真实 Pair-UDF 调用数关系。
+并集账本为：唯一 pair/API 请求 6355、重试 0、失败 0、input/output token 864965/18026、墙钟 559.683 秒、延迟中位数/P95 338.94/504.45 ms（P95 按 `numpy.quantile(...,0.95)` 计算）。图 5-3 给出质量—真实 Pair-UDF 调用数关系。
 
 ![DBLP--ACM Top-k 候选召回](figures/fig5-v2-dblp-recall.png)
 
@@ -901,11 +901,11 @@ Pet 的自动接受区为空时，系统仍可通过拒绝低概率候选来降�
 
 | 研究问题 | 验证数据集 | 关键量化结论 | 证据定位 |
 |---|---|---|---|
-| RQ1 空间校准与候选覆盖 | DBLP–ACM、PAWS、Pet | 文本 Top-k 已近饱和。Pet R@10 由 0.4617 升至 0.6569，增加 19.52 pp | 第 5.2–5.6 节，表 5.4、5.7，图 5.9、5.16 |
-| RQ2 残差、Anchor 与早停 | Pet 五种子 | w/o Anchor R@10=0.6393±0.0107，Full=0.6386±0.0122，未见显著差异 | 第 5.5 节，表 5.6，图 5.13、5.15 |
-| RQ3 概率校准与风险分流 | 三个 v2 数据集 | DBLP--ACM 与 PAWS 的 val\_select ECE 分别降至 0.01170、0.04318；Pet test\_blind ECE 降至 0.01532 | 第 5.2–5.6 节可靠性曲线与分箱图 |
-| RQ4 双阈值、并集去重与工作量 | DBLP–ACM、PAWS | DBLP–ACM Ours 复核 957 次。PAWS Ours ReviewRate=0.4389，Token Savings=56.2424% | 第 5.2、5.3 节，表 5.2、5.3，图 5.3、5.8 |
-| RQ5 标签盲与哈希锁定 | 三个 v2 数据集 | `label_blind_enforced=true`。Pet 仅一次读取 test_blind 标签且 `real_vlm_called=false` | 第 5.1、5.4、5.7 节，表 5.1、5.5 |
+| RQ1 空间校准与候选覆盖 | DBLP–ACM、PAWS、Pet | 文本 Top-k 已近饱和。Pet R@10 由 0.4617 升至 0.6569，增加 19.52 pp | 第 5.2–5.6 节，表~\ref{tbl:5-1}、\ref{tbl:5-4}、\ref{tbl:5-7}，图~\ref{fig:5-9}、\ref{fig:5-16} |
+| RQ2 残差、Anchor 与早停 | Pet 五种子 | w/o Anchor R@10=0.6393±0.0107，Full=0.6386±0.0122，未见显著差异 | 第 5.5 节，表~\ref{tbl:5-6}，图~\ref{fig:5-13}、\ref{fig:5-15} |
+| RQ3 概率校准与风险分流 | 三个 v2 数据集 | DBLP--ACM 与 PAWS 的 val\_select ECE 分别降至 0.01170、0.04318；Pet test\_blind ECE 降至 0.01532 | 第 5.2–5.6 节，表~\ref{tbl:5-bootstrap}，图~\ref{fig:5-2}、\ref{fig:5-7}、\ref{fig:5-11}、\ref{fig:5-14} |
+| RQ4 双阈值、并集去重与工作量 | DBLP–ACM、PAWS | DBLP–ACM Ours 复核 957 次。PAWS Ours ReviewRate=0.4389，Token Savings=56.2424% | 第 5.2、5.3 节，表~\ref{tbl:5-2}、\ref{tbl:5-3}，图~\ref{fig:5-3}、\ref{fig:5-8} |
+| RQ5 标签盲与哈希锁定 | 三个 v2 数据集 | `label_blind_enforced=true`。Pet 仅一次读取 test_blind 标签且 `real_vlm_called=false` | 第 5.1、5.4、5.7 节，表~\ref{tbl:5-setup-1}、\ref{tbl:5-5} |
 
 RQ1 的答案具有明显模态条件。DBLP–ACM 的 Raw BGE 在 R@3 至 R@20 均为 1.0000，PAWS 的 Raw 与校准候选 Top-5 Recall 均为 0.9985，说明文本编码器已经将大部分真值置于较小候选范围。Pet 的 R@10 提升则直接显示残差空间改变了细粒度视觉对象的近邻结构，但这一结果仍是候选层指标。
 
@@ -925,7 +925,7 @@ DBLP--ACM 使用 pair-level 随机划分，train_fit/test_blind 左右对象交�
 
 第四，规模和开放域证据仍不足。WDC 只作为 v1 历史诊断基线，更大规模噪声候选池、长尾实体、跨语言文本、视频和开放域多模态场景没有在本轮冻结协议中完成验证。UCF-101 因缺少原始视频和可用 VLM API Key 未运行，FGVC-Aircraft 也仅保留为历史局限。Token 账本不是账户账单，单批次延迟不是生产 SLA，当前不能外推为普遍成本节约。
 
-第五，误差和复现仍受单次冻结实验限制。配对 Bootstrap 的总体包含两变体预测键和 `test_blind` 正例键，PAWS 为 10,954 个键，其中一个正例未进入 Top-5 union JSONL。该统计刻画冻结 pair 总体内的不确定性，不替代跨随机划分和跨时间复现实验。案例表中的 `(472,226)`、`(726,649)`、`(2,1145)` 和 PAWS `test_blind_L_112/test_blind_R_112` 只能说明错误形态，不能估计错误比例。
+第五，误差和复现仍受单次冻结实验限制。 无标签负例池也是限制。`run_multimodal_v2.py:206-214` 与 `confirm_pet_blind.py:100-108` 将全量 `raw_a/raw_b` 无标签向量传入校准器，困难负例池属于 transductive 设定。严格不使用 test_blind 标签，但不是严格 inductive，现有材料没有 inductive 对照结果。配对 Bootstrap 的总体包含两变体预测键和 `test_blind` 正例键，PAWS 为 10,954 个键，其中一个正例未进入 Top-5 union JSONL。该统计刻画冻结 pair 总体内的不确定性，不替代跨随机划分和跨时间复现实验。案例表中的 `(472,226)`、`(726,649)`、`(2,1145)` 和 PAWS `test_blind_L_112/test_blind_R_112` 只能说明错误形态，不能估计错误比例。
 
 ### 6.3 后续工作
 
@@ -944,4 +944,3 @@ DBLP--ACM 使用 pair-level 随机划分，train_fit/test_blind 左右对象交�
 FGVC-Aircraft 实验采用类别分层测试构造，相关限制已在第五章说明。
 
 > 定稿前检查项：按学校规范复核引用格式；核对正文引用与 `references.md` 编号；逐篇检查作者、出版信息、页码和版本；核对实验数字与 JSON/CSV；不得把本稿中的限制改写成已完成实验。
-

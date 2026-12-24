@@ -74,3 +74,14 @@
 - 渲染复核 PDF 第 52–53 页，Pet 候选召回图、可靠性曲线及图题完整显示，无页底裁切；此前日志中 228.96573 pt 的 Overfull vbox 已消失。
 - 最新日志仅剩两条封面标题 Overfull hbox，分别为 8.33191 pt、28.1795 pt（日志第 1642、1647 行）。本次编译未发现 `LaTeX Error`、`Missing character`、未定义引用或 citation。封面标题视觉上完整处于模板下划线槽位中。
 - `python -m unittest discover -s spatial_join_v2_kit\tests -v` 通过 1 项 B3 相等阈值边界测试。未修改 `routing_v2.py`、`calibrator_v2.py` 或 `results_v2/`；编译目录 `zjuthesis/out/` 未跟踪、未纳入版本控制。
+
+## 2026-12-24 精准修复与引用闭环（本轮）
+
+- 修复 `tbl:6-1` 的证据定位列，全部改为动态 `表~\\ref{...}`、`图~\\ref{...}`，避免第 5 章三张设置表造成硬编码表号错位。
+- 统一 DBLP--ACM 延迟 P95 为 `504.45 ms`，首次账本说明注明 P95 按 `numpy.quantile(...,0.95)` 计算。同步更新 `thesis_draft.md`。
+- 在 `tbl:5-setup-1` 表注及第 6.2 节补充 `split_members.json` 复算的对象交集。DBLP--ACM 为 train_fit∩test_blind 左右 `992/978`、train_cal∩test_blind `591/593`、val_select∩test_blind `754/752`，PAWS 与 Pet 三组均为 `0/0`，结论限定为 pair-level 划分。
+- 在算法 4.1 说明和研究限制中披露 `run_multimodal_v2.py:206--214`、`confirm_pet_blind.py:100--108` 将全量 `raw_a/raw_b` 无标签向量传入校准器，困难负例池属于 transductive 无标签对象池，严格不读取 test_blind 标签但不是严格 inductive，现有材料没有 inductive 对照结果。
+- 按 `calibrator_v2.py:57--58,165,169` 补充困难负例少于 `M` 时的跳过与固定形状张量约束，并注明尚未单独统计历史运行是否触发相关分支。
+- 为此前未用的 21 个 `fig:/tbl:` 标签补正文动态引用。Python 扫描 `content_original.tex` 的全部 86 个 `fig:/tbl:/alg:` 标签，未被 `\\ref`、`\\eqref` 或 `\\hyperref` 引用的标签数为 `0`。
+- 在 `_thesis_review_bundle_stage/zjuthesis/` 连续运行两遍 `xelatex -interaction=nonstopmode thesis_original.tex`，退出码分别为 `0` 和 `0`。最终 `thesis_original.log` 未检出 `LaTeX Error`、`Missing character`、`Undefined reference` 或未定义 citation。
+- 对 `_thesis_review_bundle_stage/` 文本文件扫描 `504.43`，命中数为 `0`。本轮未调用外部 API，未修改 `spatial_join_v2_kit/results_v2/` 中任何既有结果 JSON，未改动 `calibrator_v2.py`、`routing_v2.py` 核心逻辑，封面个人信息占位符保持不变。编译辅助目录未纳入版本控制。
