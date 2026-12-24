@@ -1,0 +1,5 @@
+﻿dataset,type,left_id,right_id,label,route,left,right
+dblp_acm_join,FN_auto_reject,472,226,1,reject,"reminiscences on influential papers | hector garcia-molina , patricia g. selinger ,…",reminiscences on influential papers | richard snodgrass | acm sigmod record | 1998
+dblp_acm_join,FP_deepseek,726,649,0,review,"reminiscences on influential papers | kenneth a. ross , anastassia ailamaki , alfre…",reminiscences on influential papers | kenneth a. ross | acm sigmod record | 2002
+dblp_acm_join,TN_auto_reject,2,1145,0,reject,incremental maintenance for non-distributive aggregate functions | themistoklis pal…,"incremental maintenance of externally materialized views | martin staudt , matthias…"
+paws_join,FN_auto_reject,test_blind_L_112,test_blind_R_112,1,reject,"Of these eighteen states , four of them have performed IN , MD , OH and PA `` G. vi…","Of these eighteen countries , four of them have listed IN , PA , OH and MD `` G. vi…"

@@ -1,0 +1,368 @@
+{
+  "dblp_acm_test_deepseek": {
+    "bootstrap_ours_vs_b0": {
+      "f1": {
+        "delta": 0.027200834148587094,
+        "ci95": [
+          0.0176546996272946,
+          0.03665804330967683
+        ],
+        "crosses_zero": false,
+        "n_pairs": 6355,
+        "B": 2000,
+        "seed": 42
+      },
+      "precision": {
+        "delta": 0.03209700500298679,
+        "ci95": [
+          0.023436154948825387,
+          0.04099136764883997
+        ],
+        "crosses_zero": false,
+        "n_pairs": 6355,
+        "B": 2000,
+        "seed": 42
+      },
+      "recall": {
+        "delta": -0.018018018018018056,
+        "ci95": [
+          -0.03203661327231122,
+          -0.006772009029345383
+        ],
+        "crosses_zero": false,
+        "n_pairs": 6355,
+        "B": 2000,
+        "seed": 42
+      }
+    },
+    "bootstrap_ours_vs_b1": {
+      "f1": {
+        "delta": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "crosses_zero": true,
+        "n_pairs": 6355,
+        "B": 2000,
+        "seed": 42
+      },
+      "precision": {
+        "delta": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "crosses_zero": true,
+        "n_pairs": 6355,
+        "B": 2000,
+        "seed": 42
+      },
+      "recall": {
+        "delta": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "crosses_zero": true,
+        "n_pairs": 6355,
+        "B": 2000,
+        "seed": 42
+      }
+    },
+    "latency_tokens": {
+      "n": 6355,
+      "status": {
+        "ok": 6355
+      },
+      "in_tok": {
+        "mean": 136.10778914240754,
+        "median": 133.0,
+        "p95": 177.0,
+        "max": 327.0
+      },
+      "out_tok": {
+        "mean": 2.8365066876475216,
+        "median": 3.0,
+        "p95": 3.0,
+        "max": 3.0
+      },
+      "latency_ms": {
+        "mean": 352.0794083398898,
+        "median": 338.94,
+        "p95": 504.448,
+        "max": 1240.96
+      }
+    }
+  },
+  "paws_test_deepseek": {
+    "bootstrap_ours_vs_b0": {
+      "f1": {
+        "delta": -0.0005270570771229166,
+        "ci95": [
+          -0.0028467471426480524,
+          0.001292027074842863
+        ],
+        "crosses_zero": true,
+        "n_pairs": 10954,
+        "B": 2000,
+        "seed": 42
+      },
+      "precision": {
+        "delta": -3.0217414295818923e-05,
+        "ci95": [
+          -0.001482252071317343,
+          0.0012023740181291084
+        ],
+        "crosses_zero": true,
+        "n_pairs": 10954,
+        "B": 2000,
+        "seed": 42
+      },
+      "recall": {
+        "delta": -0.004518072289156683,
+        "ci95": [
+          -0.010387306789494632,
+          0.0
+        ],
+        "crosses_zero": true,
+        "n_pairs": 10954,
+        "B": 2000,
+        "seed": 42
+      }
+    },
+    "bootstrap_ours_vs_b1": {
+      "f1": {
+        "delta": 4.5207479728581745e-06,
+        "ci95": [
+          -0.004413450173893968,
+          0.004428439366552199
+        ],
+        "crosses_zero": true,
+        "n_pairs": 10954,
+        "B": 2000,
+        "seed": 42
+      },
+      "precision": {
+        "delta": -0.001279484186193891,
+        "ci95": [
+          -0.0043081679249548826,
+          0.001582605629231947
+        ],
+        "crosses_zero": true,
+        "n_pairs": 10954,
+        "B": 2000,
+        "seed": 42
+      },
+      "recall": {
+        "delta": 0.013554216867469826,
+        "ci95": [
+          0.0030251507180403094,
+          0.024923090381559185
+        ],
+        "crosses_zero": false,
+        "n_pairs": 10954,
+        "B": 2000,
+        "seed": 42
+      }
+    },
+    "latency_tokens": {
+      "n": 10953,
+      "status": {
+        "ok": 10953
+      },
+      "in_tok": {
+        "mean": 110.75057061992148,
+        "median": 110.0,
+        "p95": 130.0,
+        "max": 177.0
+      },
+      "out_tok": {
+        "mean": 2.826714142244134,
+        "median": 3.0,
+        "p95": 3.0,
+        "max": 7.0
+      },
+      "latency_ms": {
+        "mean": 391.914280105907,
+        "median": 372.27,
+        "p95": 615.2199999999999,
+        "max": 1846.88
+      }
+    }
+  },
+  "case_study": [
+    {
+      "dataset": "dblp_acm_join",
+      "type": "FN_auto_reject",
+      "left_id": "472",
+      "right_id": "226",
+      "label": 1,
+      "route": "reject",
+      "left": "reminiscences on influential papers | hector garcia-molina , patricia g. selinger ,…",
+      "right": "reminiscences on influential papers | richard snodgrass | acm sigmod record | 1998"
+    },
+    {
+      "dataset": "dblp_acm_join",
+      "type": "FP_deepseek",
+      "left_id": "726",
+      "right_id": "649",
+      "label": 0,
+      "route": "review",
+      "left": "reminiscences on influential papers | kenneth a. ross , anastassia ailamaki , alfre…",
+      "right": "reminiscences on influential papers | kenneth a. ross | acm sigmod record | 2002"
+    },
+    {
+      "dataset": "dblp_acm_join",
+      "type": "TN_auto_reject",
+      "left_id": "2",
+      "right_id": "1145",
+      "label": 0,
+      "route": "reject",
+      "left": "incremental maintenance for non-distributive aggregate functions | themistoklis pal…",
+      "right": "incremental maintenance of externally materialized views | martin staudt , matthias…"
+    },
+    {
+      "dataset": "paws_join",
+      "type": "FN_auto_reject",
+      "left_id": "test_blind_L_112",
+      "right_id": "test_blind_R_112",
+      "label": 1,
+      "route": "reject",
+      "left": "Of these eighteen states , four of them have performed IN , MD , OH and PA `` G. vi…",
+      "right": "Of these eighteen countries , four of them have listed IN , PA , OH and MD `` G. vi…"
+    }
+  ],
+  "variants": [
+    {
+      "dataset": "dblp_acm_test_deepseek",
+      "variant": "B0",
+      "tp": 444,
+      "fp": 595,
+      "fn": 0,
+      "auto_reject_count": 0,
+      "review_count": 6355,
+      "auto_accept_count": 0,
+      "f1": 0.5988,
+      "precision": 0.4273,
+      "recall": 1.0
+    },
+    {
+      "dataset": "dblp_acm_test_deepseek",
+      "variant": "B1",
+      "tp": 436,
+      "fp": 513,
+      "fn": 8,
+      "auto_reject_count": 5398,
+      "review_count": 957,
+      "auto_accept_count": 0,
+      "f1": 0.626,
+      "precision": 0.4594,
+      "recall": 0.982
+    },
+    {
+      "dataset": "dblp_acm_test_deepseek",
+      "variant": "B2",
+      "tp": 436,
+      "fp": 513,
+      "fn": 8,
+      "auto_reject_count": 5398,
+      "review_count": 957,
+      "auto_accept_count": 0,
+      "f1": 0.626,
+      "precision": 0.4594,
+      "recall": 0.982
+    },
+    {
+      "dataset": "dblp_acm_test_deepseek",
+      "variant": "B3",
+      "tp": 38,
+      "fp": 37,
+      "fn": 406,
+      "auto_reject_count": 6280,
+      "review_count": 0,
+      "auto_accept_count": 75,
+      "f1": 0.1464,
+      "precision": 0.5067,
+      "recall": 0.0856
+    },
+    {
+      "dataset": "dblp_acm_test_deepseek",
+      "variant": "Ours",
+      "tp": 436,
+      "fp": 513,
+      "fn": 8,
+      "auto_reject_count": 5398,
+      "review_count": 957,
+      "auto_accept_count": 0,
+      "f1": 0.626,
+      "precision": 0.4594,
+      "recall": 0.982
+    },
+    {
+      "dataset": "paws_test_deepseek",
+      "variant": "B0",
+      "tp": 642,
+      "fp": 1546,
+      "fn": 22,
+      "auto_reject_count": 0,
+      "review_count": 7500,
+      "auto_accept_count": 0,
+      "f1": 0.4502,
+      "precision": 0.2934,
+      "recall": 0.9669
+    },
+    {
+      "dataset": "paws_test_deepseek",
+      "variant": "B1",
+      "tp": 630,
+      "fp": 1508,
+      "fn": 34,
+      "auto_reject_count": 4314,
+      "review_count": 3174,
+      "auto_accept_count": 12,
+      "f1": 0.4497,
+      "precision": 0.2947,
+      "recall": 0.9488
+    },
+    {
+      "dataset": "paws_test_deepseek",
+      "variant": "B2",
+      "tp": 642,
+      "fp": 1546,
+      "fn": 22,
+      "auto_reject_count": 0,
+      "review_count": 7497,
+      "auto_accept_count": 3,
+      "f1": 0.4502,
+      "precision": 0.2934,
+      "recall": 0.9669
+    },
+    {
+      "dataset": "paws_test_deepseek",
+      "variant": "B3",
+      "tp": 148,
+      "fp": 244,
+      "fn": 516,
+      "auto_reject_count": 7108,
+      "review_count": 0,
+      "auto_accept_count": 392,
+      "f1": 0.2803,
+      "precision": 0.3776,
+      "recall": 0.2229
+    },
+    {
+      "dataset": "paws_test_deepseek",
+      "variant": "Ours",
+      "tp": 639,
+      "fp": 1539,
+      "fn": 25,
+      "auto_reject_count": 4203,
+      "review_count": 3292,
+      "auto_accept_count": 5,
+      "f1": 0.4497,
+      "precision": 0.2934,
+      "recall": 0.9623
+    }
+  ]
+}

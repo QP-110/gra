@@ -483,22 +483,22 @@ HNSW 等近似检索以图索引构建和查询遍历替代精确全量比较，
 
 所有 v2 实验采用四分片协议：train\_fit 用于拟合，train\_cal 用于早停和校准，val\_select 用于阈值选择，test\_blind 只用于最终一次计分。成员清单不含标签；正式 test\_blind 运行遵循预测先落盘哈希、后唯一一次读取标签的顺序。
 
-表 5-1 汇总本地数据文件中的四分片行数和正例数。DBLP--ACM 的左右表来自原始 DeepMatcher 的 tableA/tableB，代码把 title、authors、venue、year 依次拼接为 payload，连接真值沿用原始 split CSV 中 label=1 的对象对；左右表规模为 2616 和 2294。PAWS 的左表是 sentence1，右表是 sentence2，真值为原始 PAWS label=1，左右表各有 4500 行。Oxford--IIIT Pet 的左右表是图片路径，代码按 37 个品种构造严格互斥的左右侧，同一品种跨侧对象组成真值，左右表各有 1480 行。训练阶段候选生成只在内存中使用，当前结果目录没有保存 train\_fit 和 train\_cal 的候选计数，因此相应单元明确标记 TODO。
+表 5-1 汇总本地数据文件中的四分片行数和正例数。DBLP--ACM 的左右表来自原始 DeepMatcher 的 tableA/tableB，代码把 title、authors、venue、year 依次拼接为 payload，连接真值沿用原始 split CSV 中 label=1 的对象对；左右表规模为 2616 和 2294。PAWS 的左表是 sentence1，右表是 sentence2，真值为原始 PAWS label=1，左右表各有 4500 行。Oxford--IIIT Pet 的左右表是图片路径，代码按 37 个品种构造严格互斥的左右侧，同一品种跨侧对象组成真值，左右表各有 1480 行。训练阶段候选生成只在内存中使用，当前结果目录没有保存 train\_fit 和 train\_cal 的候选计数，训练阶段候选在内存中动态生成，未落盘静态计数，因此对应单元以破折号表示。
 
 **表 5-1 数据集与四分片统计**
 
 | 数据集 | 左右表与真值 | 分片 | 样本数 | 正例对数 | 候选对数 |
 |---|---|---|---:|---:|---:|
-| DBLP--ACM | tableA/tableB 的四字段文本；label=1 | train\_fit | 5934 | 1066 | [TODO: 本地未找到，需人工补充] |
-| DBLP--ACM | 同上 | train\_cal | 1483 | 266 | [TODO: 本地未找到，需人工补充] |
+| DBLP--ACM | tableA/tableB 的四字段文本；label=1 | train\_fit | 5934 | 1066 | — |
+| DBLP--ACM | 同上 | train\_cal | 1483 | 266 | — |
 | DBLP--ACM | 同上 | val\_select | 2473 | 444 | 6355 |
 | DBLP--ACM | 同上 | test\_blind | 2473 | 444 | 6355 |
-| PAWS | sentence1/sentence2；label=1 | train\_fit | 540 | 540 | [TODO: 本地未找到，需人工补充] |
-| PAWS | 同上 | train\_cal | 134 | 134 | [TODO: 本地未找到，需人工补充] |
+| PAWS | sentence1/sentence2；label=1 | train\_fit | 540 | 540 | — |
+| PAWS | 同上 | train\_cal | 134 | 134 | — |
 | PAWS | 同上 | val\_select | 682 | 682 | 15000 |
 | PAWS | 同上 | test\_blind | 664 | 664 | 7500 |
-| Oxford--IIIT Pet | 图片路径；同品种跨侧配对 | train\_fit | 1480 | 1480 | [TODO: 本地未找到，需人工补充] |
-| Oxford--IIIT Pet | 同上 | train\_cal | 1332 | 1332 | [TODO: 本地未找到，需人工补充] |
+| Oxford--IIIT Pet | 图片路径；同品种跨侧配对 | train\_fit | 1480 | 1480 | — |
+| Oxford--IIIT Pet | 同上 | train\_cal | 1332 | 1332 | — |
 | Oxford--IIIT Pet | 同上 | val\_select | 1332 | 1332 | 2220 |
 | Oxford--IIIT Pet | 同上 | test\_blind | 1332 | 1332 | 2220 |
 
@@ -544,7 +544,7 @@ $$ErrorRate_{reject+}=\frac{\sum_i \mathbf{1}[p_i\le\tau_l \land y_i=1]}{\max(1,
 
 DBLP--ACM 使用 BAAI/bge-small-en-v1.5 编码器，冻结 top-k=5、gap=1.2 和 risk\_alpha=0.02。test\_blind 上共有 6355 个候选，其中候选真值命中 444 个，raw 与 calibrated 的 Top-k 召回如下。
 
-**表 5-1 DBLP--ACM test\_blind 候选召回**
+**表 5-4 DBLP--ACM test\_blind 候选召回**
 
 | k | Raw BGE | Residual Calibrated | 差值 |
 |---:|---:|---:|---:|
@@ -556,7 +556,7 @@ DBLP--ACM 使用 BAAI/bge-small-en-v1.5 编码器，冻结 top-k=5、gap=1.2 和
 
 图 5-1 进一步展示上述曲线，图 5-2 展示概率可靠性。ECE 从 0.02722 降至 0.01170。B1/B2/Ours 的指标完全相同：B0 的 F1=0.5988，Ours 的 F1=0.6260，Precision=0.4594，Recall=0.9820，review=957，ReviewRate=0.1506。
 
-**表 5-2 DBLP--ACM 五组变体对比与误差分解**
+**表 5-5 DBLP--ACM 五组变体对比与误差分解**
 
 | 变体 | F1 | P | R | Review | Rate | Calls | Savings | TP | FP | FN | AutoAccept | AutoReject |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -584,7 +584,7 @@ DBLP--ACM 使用 BAAI/bge-small-en-v1.5 编码器，冻结 top-k=5、gap=1.2 和
 
 PAWS 使用同一 BGE text 编码器与 top-k=5。test\_blind 候选数为 7500，候选真值命中 663。Ours 的 review 为 3292，ReviewRate=0.4389，F1=0.4497，而 B0 的 F1=0.4502；Top-5 Recall=0.9985，ECE 从 0.05295 降至 0.04318。
 
-**表 5-3 PAWS 五组变体对比与误差分解**
+**表 5-6 PAWS 五组变体对比与误差分解**
 
 | 变体 | F1 | P | R | Review | Rate | Calls | Savings | TP | FP | FN | AutoAccept | AutoReject |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -612,7 +612,7 @@ PAWS 使用同一 BGE text 编码器与 top-k=5。test\_blind 候选数为 7500�
 
 Pet 使用 CLIP ViT-B/32。val\_select 联调的校准器审计为 best\_epoch=21，train\_cal Recall@10 从 epoch 0 的 0.4805 到最佳 0.6411；Raw CLIP 与 Residual Calibrated 的 Top-k 结果如下。表 5-5 的 F1 是理想 Mock Oracle 上界，只用于隔离路由排序效果，不是真实 VLM 端到端 F1。
 
-**表 5-4 Pet val\_select 候选召回**
+**表 5-7 Pet val\_select 候选召回**
 
 | k | Raw CLIP | Residual Calibrated | 差值 |
 |---:|---:|---:|---:|
@@ -634,7 +634,7 @@ Pet 使用 CLIP ViT-B/32。val\_select 联调的校准器审计为 best\_epoch=2
 
 图 5-8 中 Platt 是对 GBDT 分数的单调变换，不改变排序前沿本身，但使风险参数 $\alpha$ 与实际错误率对齐。
 
-**表 5-5 Pet val\_select alpha 扫描（理想 Mock Oracle 上界 F1；Platt / Raw GBDT）**
+**表 5-8 Pet val\_select alpha 扫描（理想 Mock Oracle 上界 F1；Platt / Raw GBDT）**
 
 | alpha | Platt tau_l/tau_h | Platt ReviewRate | Platt F1 | Raw tau_l/tau_h | Raw ReviewRate | Raw F1 |
 |---:|---:|---:|---:|---:|---:|---:|
@@ -660,7 +660,7 @@ Pet 使用 CLIP ViT-B/32。val\_select 联调的校准器审计为 best\_epoch=2
 
 五个随机种子为 11, 29, 47, 83, 101，均只在 val\_select 上运行，`test_blind_csv_read=false`。聚合统计采用样本标准差。表 5-6 显示 Calibrated w/o Anchor 与 Calibrated Full 在五个种子下的 R@10 分别为 $0.6393\pm0.0107$ 和 $0.6386\pm0.0122$，未见显著差异；w/o Anchor 在 R@1/3/5/10 略高，Full 仅在 R@20 高 0.0078。相对 Naive Adapter（R@10=$0.2185$），主要增益来自轻量残差结构、动态困难负例和 train\_cal 早停，Anchor 项在当前设定下主要用于防漂移稳定，而非额外提升召回。
 
-**表 5-6 Pet 五种子 Candidate Recall（均值 $\pm$ 样本标准差）**
+**表 5-9 Pet 五种子 Candidate Recall（均值 $\pm$ 样本标准差）**
 
 | 配置 | R@1 | R@3 | R@5 | R@10 | R@20 |
 |---|---:|---:|---:|---:|---:|
@@ -679,7 +679,7 @@ Pet 使用 CLIP ViT-B/32。val\_select 联调的校准器审计为 best\_epoch=2
 
 该确认只使用冻结 CLIP、校准器和 GBDT/Platt 分流，不调用真实 VLM。表 5-5 的 F1 是理想 Mock Oracle 上界，不是真实 VLM 端到端 F1。协议明确记录 `real_vlm_called=false`、预测哈希先于标签读取，且 `test_blind_csv_open_count=1`。候选召回如下。
 
-**表 5-7 Pet test\_blind 候选召回**
+**表 5-10 Pet test\_blind 候选召回**
 
 | k | Raw CLIP | Residual Calibrated | 差值 |
 |---:|---:|---:|---:|
@@ -705,6 +705,192 @@ DBLP--ACM 中 B1/B2/Ours 指标相同，原因是 BGE 强表征在 R@3=1.0000 �
 
 FGVC-Aircraft 的像素实验保留为历史局限说明，未作为 v2 主证据；UCF-101 未运行，因为环境缺少原始视频和可用 VLM API Key。
 
+
+
+#### 5.1 工程审计补充
+
+实现层面，编码器和校准器在离线阶段冻结，推理阶段只读取冻结向量、候选参数和自然分布校准器。`calibrator_v2.py` 的动态困难负例每个 epoch 重新编码并排序，`train_cal` 只用于 Recall@10 早停和 checkpoint 选择。无标签成员清单与测试标签隔离，防止盲测标签进入空间校准或阈值选择。
+
+`routing_v2.py` 先用 HistGradientBoostingClassifier 估计候选概率，再在自然分布 `train_cal` 上拟合 sigmoid Platt 校准，`val_select` 只扫描风险网格。路由结果为 accept、reject 或 review，三类数量之和等于候选数。`metrics.py` 将候选、决策和质量三层账本分开，避免把候选漏召回误当作 scorer 错误。
+
+五组变体的 review pair 先做并集去重，再交给 `DeepSeekPairUDF.verify_batch`。该函数维护 pair 级缓存，线程池调用未命中的 pair，异常后按 0.5、1.0、2.0 秒指数退避，最多 3 次。只有规范化后的 `MATCH` 记为真，失败状态写入 JSONL 并令预测为假。正式顺序是先写预测、计算 SHA-256，再只读一次盲测标签。
+
+运行依赖来自 `requirements.txt` 和实际导入，包括 numpy、torch、torchvision、scikit-learn、sentence-transformers、transformers、datasets、Pillow、opencv-python、openai、matplotlib 和 tqdm，版本下限与仓库文件一致。仓库没有保存可核验的硬件型号，本文不推断 CPU 或 GPU。训练候选在内存中动态生成，未落盘静态计数，因此表 5.1 的六个训练候选单元以破折号表示。
+
+#### 5.2 配对 Bootstrap 与成本分布
+
+`experiments/analyze_thesis_ch5.py` 对同一 pair 做配对 Bootstrap，B=2000、随机种子 42。重采样总体为两变体预测 pair 的并集及 test_blind 正例键，某变体文件中缺失的 pair 视为该变体未预测。DBLP–ACM 的 Ours 相对 B0，Delta F1 为 +0.0272，95% CI [0.0177, 0.0367]；Delta Precision 为 +0.0321 [0.0234, 0.0410]；Delta Recall 为 -0.0180 [-0.0320, -0.0068]，区间均不跨 0。Ours 与 B1 的预测逐 pair 相同，三项差值及区间均为 0。PAWS 的 Ours 相对 B0，Delta F1 为 -0.0005 [-0.0028, 0.0013]、Precision 约为 0 [-0.0015, 0.0012]、Recall 为 -0.0045 [-0.0104, 0.0000]，区间触及 0。相对 B1，Delta F1 约为 0 [-0.0044, 0.0044]，Precision -0.0013 [-0.0043, 0.0016]，Recall +0.0136 [0.0030, 0.0249]。这些是冻结 pair 总体内部的重采样区间，不构成跨数据集泛化保证。
+
+DBLP–ACM union JSONL 的 6355 条调用输入 token 均值/中位数/P95/最大值为 136.11/133/177/327，输出为 2.84/3/3/3，延迟为 352.08/338.94/504.45/1240.96 ms，status 全为 ok。
+
+#### 5.3 PAWS 成本与误差
+
+PAWS 的 10953 个 union pair 大于单变体 7500，因为 raw 与 calibrated 候选集合不完全重合。B2 只调用 7497 次，却得到 -0.5882% Token Savings。其平均 input token 为 110.8829，高于 B0 的 110.1791，说明负节省来自候选文本长度分布，而不是重试。union JSONL 输入 token均值/中位数/P95/最大值为 110.75/110/130/177，延迟为 391.91/372.27/615.22/1846.88 ms，status 全为 ok。
+
+#### 5.4–5.6 Pet 风险与消融
+
+Pet val_select 的 tau_h 退化为 1.00，当前网格没有满足自动接受风险上限的合格点。alpha 从 0.01 增到 0.25 时 ReviewRate 从 0.9919 降到 0.6667，Mock Oracle 上界 F1 从 0.7797 降到 0.6539。test_blind 的 R@10 提升 19.52 个百分点，属于候选层收益，不是真实 VLM F1。
+
+五个 seed 的 Full best_epoch 为 19、14、21、18、14。Calibrated w/o Anchor 与 Full 的 R@10 分别为 0.6393±0.0107 和 0.6386±0.0122，未见显著差异。相对 Naive Adapter 的 0.2185，主要增益来自残差结构、动态困难负例和早停，Anchor 主要承担防漂移作用。
+
+#### 5.7 真实案例与失败模式
+
+真实案例表从冻结预测和 test_blind CSV 只读抽取。DBLP–ACM 的自动拒绝 FN 包含相同题名但作者字段缺失或年份不一致的记录，DeepSeek FP 则常见题名和作者部分重合。PAWS 的 FN 包含词序变化、同义替换和地名缩写，表层 token 差异使低阈值区域出现漏失。候选外漏、自动拒绝漏失和 review 区误判应分别记账。union pair、API 请求、重试、token 和延迟也不能混为同一成本指标。
+
+
+
+为了使账本字段可从产物反向复算，表 5.1 的四分片样本数与候选数采用不同来源。样本数来自 split CSV 行数，正例数来自 label 字段；候选数只对冻结的 val_select/test_blind 结果报告。训练阶段包含动态负例重挖，epoch 间候选成员会随着校准器变化，所以不存在单一固定的 train 候选数量。训练组数、困难负例数、训练 epoch 历史和最佳 checkpoint 是更合适的训练审计对象。将这些字段与推理候选数分开，可以防止把训练时的临时排序集合误解释为最终评测候选集合。
+
+数据流的接口边界也影响复现。左右对象表通过稳定 id 与 payload 关联，候选文件只保存 pair 键及其空间分数，不将完整外部对象状态放入 scorer。校准器输入为冻结向量，输出仍是单位向量，候选生成因此可复用余弦相似度。文本特征从 payload 的数字 token 与词集合计算，不依赖外部检索或手工标注。评分器把候选级特征映射为概率，路由器输出决定是否进入共享 UDF。每个阶段都保留能够连接回 pair 键的结果，从而可把最终的 TP/FP/FN 回溯到具体候选和路由动作。
+
+从隔离角度，split_members.json 仅记录对象或 pair 的分区成员关系，供数据准备和训练脚本筛选；它不包含 test_blind 标签。标签 CSV 的打开点位于冻结预测和哈希写出之后。DBLP--ACM 与 PAWS 的摘要记录 label_blind_enforced=true，Pet 冻结确认记录 test_blind_csv_open_count=1。哈希的对象是输出 JSONL 的原始字节序列，因此字段顺序、换行和编码都会影响摘要值。论文中的哈希用于完整性核验，不将哈希相等解读为模型正确性。
+
+重试状态机将服务异常与分类判断分开记录。正常响应状态为 ok，解析结果按照 MATCH 的精确规范化规则写出。异常时，当前尝试不产生可用 token 计数，若仍有剩余次数则等待指数退避时间再试；耗尽次数后生成 error 状态，默认预测为 false。此约定保持输出记录数和逻辑 pair 数一致，但失败默认值可能在应用层产生假阴性，所以遇到非零 failed_calls 时需额外报告失败数，而不能只把失败看作普通 NO_MATCH。本次两份 DeepSeek union JSONL 的 status 均为 ok，因此当前表中的误差并非请求失败造成。
+
+\FloatBarrier
+
+DBLP--ACM 的结果可以拆成候选覆盖和决策误差两层。Raw BGE 在 Top-3 已命中全部 444 个 test_blind 真值，Top-5、Top-10 和 Top-20 的召回维持 1.0000，残差空间没有额外扩大该数据集的候选覆盖。此处“饱和”只描述冻结测试划分和当前候选预算，不表示 BGE 对所有文献库都已达到理论上限。概率可靠性从 ECE 0.02722 改善到 0.01170，但 B1、B2 与 Ours 的候选及路由输出一致，因此校准概率和候选排序并没有在本划分上形成可观测的变体差异。
+
+B0 对 6355 个候选全部调用 Pair-UDF，输出 444 个 TP 与 595 个 FP，没有 FN。Ours 将 5398 个 pair 放入自动拒绝区，保留 957 个 pair 供 DeepSeek 判断。自动拒绝区包含 8 个真阳性，因此最终 TP 从 444 变为 436，召回下降 0.0180；同时有 82 个百分点以上的请求被移出复核集合，FP 从 595 降到 513。最终 F1 从 0.5988 到 0.6260，Precision 从 0.4273 到 0.4594。配对 Bootstrap 的区间显示这些差异在本次成对候选总体上没有跨 0，但它估计的是冻结候选集合内部的重采样波动，并非跨数据集或跨时间的泛化保证。
+
+零样本 prompt 要求模型只返回 MATCH 或 NO_MATCH，然而“同一真实实体”的描述对同题名、系列性论文以及作者信息不完整的记录仍然宽泛。B0 的预测正例为 1039 对，其中 595 对是假阳性，说明高召回策略会把主题相近、版本相似或部分字段重合的记录并入同一实体。路由器通过低风险阈值自动拒绝明显不相似候选，避免这些 pair 到达宽松的远程判定器。它不能修复模型在 review 区内的语义偏差，因此 Ours 仍保留 513 个 FP。这里的改善来自请求集合筛选和工作量降低，不应归因于 prompt 本身变得更严格。
+
+DeepSeek union JSONL 的 6355 条记录全部成功。输入 token 中位数为 133，P95 为 177，最大值 327；输出几乎固定为 3 token。延迟中位数为 338.94 ms，P95 为 504.45 ms，最大值 1240.96 ms。最大延迟约为中位数的数倍，说明单看中位数会低估尾部等待。并发线程会影响批次墙钟时间，但 JSONL 中单请求延迟仍有较宽分布。当前没有同一 pair 的重复计费或重试，因此总 token 可以直接由各成功记录相加核对。
+
+\FloatBarrier
+
+PAWS 的折中与 DBLP--ACM 不同。Top-5 已覆盖 663 个候选真值中的 662 个，Raw 和校准候选的 Top-5 Recall 均为 0.9985。B1 将 review 从 7500 降至 3174，Ours 则为 3292，比 B1 多 118 次复核，但少于 B0 的 7500 次。Ours 相对 B1 的配对 Bootstrap 结果显示 recall 增加约 0.0136，Precision 差异区间跨 0，F1 差异区间也跨 0。因此可说 Ours 在这次冻结数据上保留了更多真阳性并增加少量 review，不能称为 F1 显著更优。与 B0 比较时，Ours 仅减少 25 个复核中的若干边界 pair，点估计 F1 略低而区间包含零。
+
+对成本进行归一化时，ReviewRate 的分母是各变体候选数，而 Token Savings 的分母是 B0 的输入加输出 token 总数。PAWS 中 Ours 的调用量不到 B0 的一半，Token Savings 为 56.2424%。B2 则几乎保留全量调用，且调用 7497 次仍比 B0 的 token 总量高 0.5882%。按已记录总 token 复算，B0 为 846832，B2 的输入和输出合计为 851813。调用少三次无法抵消每条请求 payload 更长造成的输入 token 增量。B0 平均输入 token 约 110.1791，B2 约 110.8829，输出 token 也略高；该证据说明成本由 pair 数和文本长度共同决定，不能把调用次数作为 token 成本的唯一代理。
+
+union 的 10953 个 pair 是五种策略 review 集合的键并集。Raw 候选按照原始空间排序，校准候选按照残差空间重新排序，二者虽然左对象一致，但右侧 Top-k 成员会有差异。因此不同变体的 review pair 可能互补，集合并集自然大于任何单变体的 7500 个候选。共享 UDF 只对并集中的唯一键调用一次，各变体再按自己的路由集合取回共享结果。该协议提高了变体间成本比较的公平性，同时也意味着 union 总调用不能误写成 Ours 的调用数。
+
+PAWS 的 token 分布整体较 DBLP--ACM 短，输入中位数 110、P95 130、最大值 177，输出中位数 3、最大值 7；但延迟 P95 为 615.22 ms，最大 1846.88 ms。文本较短并没有令尾部延迟同步缩小，远程服务排队与网络波动仍然是独立成本维度。所有 10953 条记录 status=ok，故当前延迟分布不包含重试失败记录。
+
+\FloatBarrier
+
+Pet 的风险扫描应与文本数据集分开理解。`val_select` 上 `tau_h` 在网格中退化为 1.00，意味着在当前候选和风险上限下没有足够证据建立自动接受区；降低 review rate 主要依赖 `tau_l` 的移动，因此 ReviewRate 从 alpha=0.01 的 0.9919 降到 0.25 的 0.6667，同时 Mock Oracle 上界 F1 从 0.7797 降到 0.6539。Raw GBDT 与 Platt 在排序前沿上接近，Platt 的作用是重新解释风险，而不是凭单调映射制造新的排序信息。
+
+`test_blind` 的校准候选召回在 R@10 上提高 19.52 个百分点，在 R@20 上提高 20.95 个百分点。这个提升发生在候选层，不能被表述为 VLM 识别精度提升，因为 Pet 的冻结确认没有调用真实 VLM。图~\ref{fig:5-10} 仍然是离线 Mock Oracle 上界，图~\ref{fig:5-14} 的可靠性分箱则显示高置信区样本数很少，尾部经验正例率应结合分箱样本数解释。
+
+\begin{figure}[htbp]
+\centering
+\pandocbounded{\includegraphics[width=0.95\linewidth,keepaspectratio]{figure/thesis/fig5-v2-pet-5seed-curves.png}}
+\caption{Pet Calibrated Full 五个随机种子的 train_cal Recall@10 收敛曲线。}\label{fig:5-13}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\pandocbounded{\includegraphics[width=0.95\linewidth,keepaspectratio]{figure/thesis/fig5-v2-cal-bin-counts.png}}
+\caption{DBLP--ACM、PAWS 与 Pet Platt 可靠性分箱的样本数。}\label{fig:5-14}
+\end{figure}
+
+Pet val_select 的风险扫描不是对真实调用费用的估算，而是用标签真值替代 UDF 结果的离线覆盖分析。由于高阈值 $	au_h$ 保持 1.00，当前配置没有自动接受区，风险约束主要通过自动拒绝分担工作量。随着 $alpha$ 放宽，低阈值抬高，自动拒绝更多低分候选，review 数减少；然而正例落入 reject 的机会也增加，Mock Oracle 上界 F1 因而下降。读图时要同时查看 review rate 和错误率，不能把最少调用点直接称作最优点。
+
+可靠性样本数直方图补充了校准曲线的统计背景。DBLP--ACM 的 Platt 高分箱样本很稀少，PAWS 最右端高分箱也只有少量 pair；Pet test_blind 的 Platt 0.6--0.7 分箱仅 3 个样本。少量样本下，一个 pair 的标签改变即可明显移动经验正例率。ECE 是按样本加权汇总误差，不能替代对尾部置信区间的分析。图 5.14 因此绘制各数据集分箱计数，帮助判断曲线波动是整体失配还是稀疏尾部现象。
+
+五个种子的 Full 收敛曲线均从同一个 epoch 0 train_cal Recall@10=0.4805 起步，best_epoch 分布在 14、18、19 和 21。seed 29 与 101 在第 14 轮达到最佳，seed 83 在第 18 轮，seed 11 在第 19 轮，seed 47 在第 21 轮。不同随机种子的最佳轮数不同，证明固定 epoch 截断可能错过某些种子的峰值；使用 train_cal 早停可以按独立监控分片选 checkpoint。该结论只依据五条记录，不将其外推为所有数据集都具有相同收敛形态。
+
+消融归因必须结合实验设计。Full 与 w/o Anchor 使用相同的隐藏维度、dropout、学习率、动态困难负例和早停设置，主要差异是 $lambda_{reg}$。二者 R@10 均值只差 0.0007，且样本标准差约为 0.01，表明该正则没有在当前指标上贡献可辨识的额外召回。Full 的 R@20 均值高 0.0078，其他 R@1/3/5/10 则略低。更合适的解释是 Anchor 对表示漂移施加约束，可能有助于稳定训练，但当前五种子结果不支持“Anchor 提升召回”的强断言。Naive Adapter 设定还同时关闭动态困难负例和早停、改变网络宽度与优化参数，因此它与 Full 的差异不能被单独归因于某一个组件。
+
+\FloatBarrier
+
+案例分析的目标是暴露统计量背后的错误形态，而不是挑选最有戏剧性的例子。自动拒绝 FN 表示 pair 在进入远程 UDF 前已被排除，损失无法由 DeepSeek 补救。DBLP--ACM 中同题名论文可能对应回顾文章、不同年份版本或不同作者集合。若 payload 的作者字段为空，模型输入缺少区分同名工作的必要证据，阈值只依据相似度和有限文本特征，很难保证零漏失。PAWS 的语义等价句子可能有显著词序变化，例如河流名称的并列顺序调整；词面分数偏低时会进入拒绝区，即使人工阅读能够确认语义相同。
+
+DeepSeek FP 则出现在 review 路径，说明高层语言判断仍可能过宽。案例中题名高度相似且作者交集明显，但年份不同，模型把相似文献当作同一记录。错误并非来自预测文件标签泄露，因为推理时标签不可见；也不是由 JSON 解析异常造成，本批次状态均为 ok。更可能的机制是 prompt 中 SAME real-world entity 对版本、复刻、续篇和同名事件没有给出细化判据。未来改进 prompt 时应在独立验证集上比较，并避免在 test_blind 案例上反向调参。
+
+自动拒绝 TN 展示另一侧的行为：相同主题域不等于同一实体。不同题名修饰语、作者和年份组合可将内容相近的 pair 排除，节省复核请求。对数据库实体对齐而言，TN 规模通常远大于 FN 与 FP，因而只展示 TN 容易营造系统表现很好的错觉。本文将 TP、FP、FN 和 AutoReject 同图呈现，并另外给出案例表，使读者可以把总量、错误分子和具体文本形态相互对照。图中 AutoReject 与 FN 有包含关系，AutoReject 是全部拒绝数，FN 是其中的真阳性子集，二者不能相加当作互斥类别。
+
+本章尚有几项边界。第一，DBLP--ACM 和 PAWS 使用单次冻结 test_blind 结果，Bootstrap 只评估 pair 级经验差异，不替代跨数据划分复现实验。第二，配对比较在两变体候选键并集上进行，候选未出现时按该变体未预测处理，因而能够保留候选集合变化带来的差别；不同分析口径不应与 summary 中每一单独变体的指标混淆。第三，Pet 的高层 UDF 是 Mock Oracle，真实视觉语言模型未调用。第四，Token usage 受 API tokenizer 和 prompt 固定内容影响，不等价于账单金额；请求延迟也包含服务环境的偶然波动。第五，案例文本经过截断，分析者看到的是有限 payload，不代表系统实际只读了表中片段。
+
+在这些限制下，能成立的结论是条件性的。强文本编码器下候选覆盖接近饱和，降低复核工作量主要依赖自然分布校准概率和风险路由；细粒度 Pet 连接中，空间校准提高了候选召回，但没有真实 VLM 端到端证据。Ours 相较 B1 在 DBLP--ACM 的预测文件相同，在 PAWS 保留了更多召回且增加 118 次 review，但 F1 的配对区间跨零。Anchor 正则在当前 Pet 消融中没有显示额外召回，系统的复核成本则必须按 union 请求、每变体逻辑 review、token、延迟和失败状态分层报告。
+
+\FloatBarrier
+
+
+
+**表 5-11 配对 Bootstrap 95% 置信区间**
+
+| 数据集/比较 | 指标 | Delta | 95% CI | 跨 0 |
+|---|---|---:|---|---|
+| DBLP–ACM Ours–B0 | F1 | +0.0272 | [0.0177, 0.0367] | 否 |
+| DBLP–ACM Ours–B0 | Precision | +0.0321 | [0.0234, 0.0410] | 否 |
+| DBLP–ACM Ours–B0 | Recall | -0.0180 | [-0.0320, -0.0068] | 否 |
+| DBLP–ACM Ours–B1 | F1/Precision/Recall | 0 | [0, 0] | 相同预测 |
+| PAWS Ours–B0 | F1 | -0.0005 | [-0.0028, 0.0013] | 是 |
+| PAWS Ours–B0 | Precision | 约 0 | [-0.0015, 0.0012] | 是 |
+| PAWS Ours–B0 | Recall | -0.0045 | [-0.0104, 0.0000] | 是 |
+| PAWS Ours–B1 | F1 | 约 0 | [-0.0044, 0.0044] | 是 |
+| PAWS Ours–B1 | Precision | -0.0013 | [-0.0043, 0.0016] | 是 |
+| PAWS Ours–B1 | Recall | +0.0136 | [0.0030, 0.0249] | 否 |
+
+Bootstrap 重采样总体由两变体预测 pair 并集及 test_blind 正例键构成，缺失预测按负处理。DBLP–ACM 的 Ours 与 B0 差异区间不跨 0，表现为 Precision/F1 上升但 Recall 下降。Ours 与 B1 文件逐 pair 相同。PAWS 的 Ours 与 B0 的三项区间均触及 0；相对 B1，Recall 差异为正但 F1、Precision 区间跨零，结论应限于冻结候选集合内部。
+
+**表 5-12 真实预测案例与错误机制**
+
+| 数据集 | 类型 | 左记录（截断） | 右记录（截断） | 路由 |
+|---|---|---|---|---|
+| DBLP–ACM | 自动拒绝 FN | reminiscences on influential papers; Hector Garcia-Molina 等 | reminiscences on influential papers; Richard Snodgrass; 1998 | reject |
+| DBLP–ACM | DeepSeek FP | reminiscences on influential papers; Kenneth A. Ross 等 | reminiscences on influential papers; Kenneth A. Ross; 2002 | review |
+| DBLP–ACM | 自动拒绝 TN | incremental maintenance for non-distributive aggregate functions | incremental maintenance of externally materialized views | reject |
+| PAWS | 自动拒绝 FN | Of these eighteen states, four of them have performed IN, MD, OH and PA | Of these eighteen countries, four of them have listed IN, PA, OH and MD | reject |
+
+案例表由只读脚本从冻结预测和 `test_blind` CSV 中抽取，共四个唯一 pair，覆盖 DBLP–ACM 与 PAWS，并包含自动拒绝 FN、review 路径 DeepSeek FP 和自动拒绝 TN。DBLP–ACM 的 FN 具有相同题名但作者信息不一致，FP 具有高度相似题名和部分作者重合。PAWS 的 FN 含词汇替换、句式变化及缩写差异。案例仅说明可观察错误形态，不能替代总体计数。展示文本经过截断，原始 JSONL 和标签 CSV 未修改。
+
+![DBLP–ACM 与 PAWS 误差分解](figures/fig5-v2-error-decomp-bars.png)
+
+**图 5.4 DBLP–ACM 与 PAWS 五组变体的 TP、FP、FN 与自动拒绝构成。** AutoReject 与 FN 存在包含关系，图中四项不是互斥分区。
+
+![真实 DeepSeek 延迟与 Token](figures/fig5-v2-deepseek-latency-cdf.png)
+
+**图 5.5 真实 DeepSeek 调用的延迟 CDF 与输入 Token 分布。**
+
+在自动拒绝 FN 之外，review 区 DeepSeek FP 揭示了零样本 prompt 对同题名、系列论文和字段缺失的区分能力有限。TN 案例则展示相近主题下仍可正确拒绝的 pair。AutoReject 是路由规模，FN 是其中真阳性子集，两者不可相加作为候选数。错误预算应分别报告候选外漏、自动拒绝漏失和 review 判定错误。
+
+软件依赖版本下限不构成完整环境锁文件。项目没有记录实际 CPU/GPU 型号、驱动版本或完整系统库信息，因此不报告硬件规格，也不从运行时间推断跨设备性能。衍生分析脚本只读取现有预测 JSONL、摘要 JSON 和 split CSV，Bootstrap 采样与绘图均在内存或新输出文件中完成，不修改原始预测产物。
+
+
+#### 配对 Bootstrap 检验口径
+
+脚本 `experiments/analyze_thesis_ch5.py` 固定 B=2000、随机种子 42，并按 pair 键对变体预测配对重采样。总体包括变体预测键并集和 test_blind 正例键，缺失预测视为未预测。DBLP–ACM 中 Ours 相对 B0 的 Delta F1 为 +0.0272，95% CI [0.0177, 0.0367]；Delta Precision 为 +0.0321 [0.0234, 0.0410]；Delta Recall 为 -0.0180 [-0.0320, -0.0068]。区间方向与表 5.2 中自动拒绝减少 FP、同时带来 8 个 FN 的分解相符。Ours 与 B1 的预测逐 pair 完全相同，因此三项差值均为零。
+
+PAWS 中 Ours 对 B0 的 F1 差值为 -0.0005，区间 [-0.0028, 0.0013]，Precision 区间 [-0.0015, 0.0012]，Recall 区间 [-0.0104, 0.0000]，均触及零。Ours 对 B1 的 F1 区间 [-0.0044, 0.0044]、Precision 区间 [-0.0043, 0.0016] 均跨零，Recall 差值 +0.0136，区间 [0.0030, 0.0249]。因而可报告相对 B1 的召回提高和更高 review 量，不能据此宣称 F1 有显著改善。这里的 Bootstrap 只刻画当前冻结 pair 总体中的配对不确定性。
+
+#### 远程调用成本分布
+
+DBLP–ACM union JSONL 有 6355 条成功调用。输入 token 均值、中位数、P95 和最大值依次为 136.11、133、177、327，输出 token 为 2.84、3、3、3。延迟均值、中位数、P95 和最大值为 352.08、338.94、504.45、1240.96 毫秒，status 全为 ok。PAWS union JSONL 有 10953 条成功调用，输入 token 对应统计为 110.75、110、130、177，输出 token 为 2.83、3、3、7，延迟为 391.91、372.27、615.22、1846.88 毫秒。PAWS 文本较短但延迟尾部更长，说明 token 长度与服务等待时延不是同一成本量。
+
+B2 比 B0 少 3 次请求，却产生负的 Token Savings。B0 总 token 为 846832，B2 总 token 为 851813，平均输入 token 分别约为 110.1791 和 110.8829。候选 pair 虽几乎等量，payload 长度分布仍有差异，因此少量请求减少被较长输入抵消。PAWS 五组 review pair 的并集是 10953，大于任一变体 7500 候选，因为 Raw 和 Calibrated 空间产生的右侧 Top-k 成员不完全一致。并集数字是共享服务账本，不代表 Ours 自身调用数。
+
+#### Pet 风险覆盖与随机种子
+
+Pet val_select 的高阈值保持 1.00，自动接受区为空，调节风险时主要通过自动拒绝减少 review。alpha 从 0.01 增到 0.25，ReviewRate 从 0.9919 降至 0.6667，Mock Oracle 上界 F1 从 0.7797 降至 0.6539。这是风险与覆盖的交换，不能把最低调用量的配置称为无条件最优。Pet test_blind 的候选 R@10 从 0.4617 提高至 0.6569，R@20 从 0.6186 提高至 0.8281。该证据只证明候选覆盖变化，因为冻结确认没有真实 VLM 调用。
+
+五个 Full seed 的 best_epoch 依次为 19、14、21、18、14，起始 train_cal R@10 都为 0.4805。种子间峰值轮次不同，支持以独立 train_cal 监控选择 checkpoint。Calibrated w/o Anchor 和 Full 的 R@10 为 0.6393±0.0107 与 0.6386±0.0122，均值仅差 0.0007，低于种子波动尺度。当前证据不支持 Anchor 额外提升召回。相对 Naive Adapter 的 0.2185，残差结构、动态困难负例和早停共同构成主要改进，但没有单独正交实验分解三者的贡献。
+
+#### 真实案例与失败模式
+
+从冻结 JSONL 和 test_blind CSV 抽取的案例表包含自动拒绝 FN、review 区 DeepSeek FP 和自动拒绝 TN。DBLP–ACM 的 FN 涉及同题名但作者信息缺失或记录年份不同。DeepSeek FP 的题名相同且作者部分重合，但年份不同，说明零样本 prompt 对版本和同名记录边界定义偏宽。PAWS 的 FN 包含词序改变、同义替换和地名缩写，词面差异会使语义等价 pair 落入低概率拒绝区。TN 案例则说明相近主题仍可能属于不同实体。
+
+AutoReject 是所有被自动拒绝的候选规模，其中包含 TN 和 FN，所以不能和 TP、FP、FN 当作四个互斥类别相加。候选外漏发生在召回阶段，自动拒绝 FN 无法进入 Pair-UDF，review 区 FP 则来自远程模型判定错误。将这三种失败分开讨论，比单独比较 F1 更能解释质量和成本的关系。案例文本经过截断，只用于说明模式，不替代总体计数。
+
+实验依赖版本下限来自 requirements.txt，实际硬件型号、驱动和完整系统库版本没有保存，因此不报告 CPU/GPU 配置，也不把远端 API 延迟解释为本地推理速度。只读分析脚本生成的统计和图表是原始 JSONL/JSON 的派生产物，不会重写原始预测。
+
+
+
+#### 5.7.1 指标口径与复核案例边界
+
+候选召回的分母是真值 pair 总数，最终 Recall 的分母也是同一真值集合，但分子受候选生成、自动拒绝和复核结果共同影响。候选外漏发生在 Top-k 或 gap 过滤阶段，后续 scorer 无法恢复；自动拒绝 FN 已离开复核路径；review 区 FP 则由 Pair-UDF 的预测决定。三个阶段的错误都可能压低 Recall 或 Precision，却对应不同修复方案。因而表 5.2、表 5.3 中的 TP、FP、FN 需要与 AutoReject、Review 一起阅读。AutoReject 是决策规模，里面同时有成功排除的负例和被误拒的正例，并不与 FN 相互排斥。
+
+DBLP–ACM 的零样本 DeepSeek 误判集中在相似标题和部分作者重合的记录上。对于论文题名相同而年份、作者列表或出版载体不同的 pair，prompt 中“是否为同一真实实体”的短指令没有明确要求按版本还是作品层级判等。脚本严格解析 `MATCH` 只能保证响应格式一致，无法补足定义上的歧义。自动拒绝可以筛除低相似 pair，却无法阻止边界相似 pair 进入 review 后被误判。若后续要改 prompt，应以独立验证数据做对照，并冻结当前 test_blind 结果，避免用案例反向优化提示词。
+
+PAWS 自动拒绝错误更多体现候选语义覆盖和风险阈值之间的冲突。句子含义相同，但经过同义替换、成分调整或专名缩写后，词面相似度和数值 token overlap 可能下降。低阈值根据自然分布验证集限制漏失率，但有限样本网格不能保证每个语言现象都被覆盖。提高 alpha 可以扩大自动拒绝集合并减少 review，代价是更多真实等价句对被拒绝。当前 Ours 比 B1 多 118 个 review，Recall 点估计提高，Bootstrap 区间也显示 Recall 差异为正；F1 区间跨零，因此该折中应由应用对漏配风险的承受程度决定。
+
+Pet 的自动接受区为空时，系统仍可通过拒绝低概率候选来降低复核率，剩余不确定 pair 保持人工或后续模型复核。图 5.10 的 Mock Oracle 上界建立在候选真值可被理想确认的假设上，只反映阈值如何拆分 accept/reject/review，不能视为真实 VLM 质量。test_blind 的候选召回增益说明空间校准让更多同品种真值进入 Top-k，不说明真实视觉模型能正确判断这些候选。图 5.14 的分箱计数同样不等于校准误差，只提供可靠性曲线每段的样本支持度。
+
+随机种子曲线还显示 early stopping 的监控目标具有局限。当前以 train_cal Recall@10 选择 checkpoint，这对排序覆盖有直接意义，但不保证最终 test_blind 的每个 k 或概率 ECE 都同时最优。Full 与 w/o Anchor 的近似结果降低了将 Anchor 解释为召回增益的可信度；它仍可能限制表示漂移，但该机制未由单独的漂移度量验证。因此本文只报告可观测的召回均值和样本波动，不把稳定性解释成已证实的额外效果。
+
+复现成本需要区分本地计算和远程服务。动态困难负例每轮重编码及排序，候选矩阵计算和服务网络请求不是同一瓶颈。远程 token usage 可直接从成功 JSONL 统计，延迟 P95 和最大值受服务侧和网络侧影响。当前批次所有记录成功，不能据此推断其他时段的失败率。系统若在生产环境运行，还应把错误状态作为待处理事件，而不是直接把默认 `pred=false` 写成可靠的业务负例。
 ## 第六章 总结与展望
 
 ### 6.1 工作总结与研究问题回答
