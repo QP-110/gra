@@ -1,0 +1,31 @@
+{
+  "dataset": "dblp_acm_deepmatcher_structured",
+  "modality": "text",
+  "left_count": 2616,
+  "right_count": 2294,
+  "pair_rows": {
+    "train_fit": 5934,
+    "train_cal": 1483,
+    "val_select": 2473,
+    "test_blind": 2473
+  },
+  "positive_pairs": {
+    "train_fit": 1066,
+    "train_cal": 266,
+    "val_select": 444,
+    "test_blind": 444
+  },
+  "train_split_policy": "official train.csv stratified by label, deterministic 80/20 with seed",
+  "seed": 42,
+  "source_archive": "data\\raw\\dblp-acm-deepmatcher-v1\\dblp_acm_exp_data.zip",
+  "source_archive_sha256": "a15b752ffc318a714690cf13286d31c2012f686525803ca803c392ceff4aa4f3",
+  "sha256": {
+    "left.csv": "b4ae20b0acfb65937f6be6accafee8f00169f924f87d5108a3f912c6121d9977",
+    "right.csv": "35cb1b257d54af3a7ea4a698dcaa359d72d4141e0203f36b57461e8a572941bd",
+    "train_fit.csv": "131419e9693205dc643965c6283ea7ff7659f07327a12e52cc59d3b7d43be941",
+    "train_cal.csv": "c98ac87c4beed6b0c211acbd48930dd8791c2a2e25586aeb5f8b45f3456b0abc",
+    "val_select.csv": "f214889dd144e94e5611e42e021e735ff86a278614d7ca6ccac2446469495d70",
+    "test_blind.csv": "10fd02afeffb9a05854ce018f052d02ed5550bade3e3806f1d78048254958d41",
+    "split_members.json": "44f5daf4030d06864ce2d522c2f232aa8fc1894eedb9f6b896f360699b846500"
+  }
+}

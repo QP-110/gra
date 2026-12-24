@@ -1,0 +1,35 @@
+{
+  "protocol": {
+    "eval_split": "test_blind",
+    "prediction_labels_included": false,
+    "udf_mode": "none",
+    "real_vlm_called": false,
+    "test_blind_csv_read": false
+  },
+  "thresholds_frozen_on": "val_select",
+  "thresholds": {
+    "0.05": {
+      "uncalibrated_raw_gbdt": {
+        "tau_l": 0.01,
+        "tau_h": 1.0
+      },
+      "calibrated_platt": {
+        "tau_l": 0.27,
+        "tau_h": 1.0
+      }
+    },
+    "0.15": {
+      "uncalibrated_raw_gbdt": {
+        "tau_l": 0.03,
+        "tau_h": 1.0
+      },
+      "calibrated_platt": {
+        "tau_l": 0.32,
+        "tau_h": 1.0
+      }
+    }
+  },
+  "prediction_sha256": "b8ef943e80b0f31ed07bbe60f645f51b8b84de463476280f921e864a13260b5e",
+  "prediction_records": 222,
+  "scored_candidate_count": 2220
+}

@@ -1,0 +1,18 @@
+\cleardoublepage
+\chapternonum{摘要}
+
+针对非结构化对象连接中候选空间庞大、通用向量相似度与连接谓词不一致以及昂贵规则复核负担较高等问题，本文设计并实现一种由空间校准、近邻候选生成、概率分区、连接键 UDF 复核和对象级缓存构成的连接研究原型。方法以连接监督训练共享残差校准网络，并对候选对象对进行概率判定；低置信候选拒绝，高置信候选自动接受，中间区域交由 UDF 复核。
+
+实验首先采用 WDC Products multi-class 官方 \path{train_large/valid_large} 开发划分，在验证集上对校准 scorer 与 raw cosine 各评估 3,360 个参数配置。完整网格显示，两种方法的最高 F1 参考点分别为 0.983 与 0.981，均产生 20,000 个候选并触发 1,000 次 oracle callback；该 callback 是逻辑计数而非真实服务成本。此前冻结的单次确认评估中，scorer 的 P/R/F1 为 0.969/0.888/0.927，raw cosine 为 0.931/0.916/0.923，未形成全面优胜结论。FGVC-Aircraft 类别分层受控实验的五种子平均 P/R/F1 为 0.0319/0.0125/0.0180，暴露当前视觉候选覆盖瓶颈，且不构成标签盲泛化证据。新下载的 DBLP--ACM 固定测试划分上，DeepSeek 远程 pair-UDF 对 2,473 个预先给定候选对取得 P/R/F1=0.925/1.000/0.961，标准化标题完全匹配基线为 0.868/0.932/0.899；该结果仅说明固定设置在此基准候选分类任务上的描述性差异，不测候选生成召回、对象级缓存或生产 SLA。Walmart--Amazon 的固定提示结果为低召回负结果，也仅是给定阻塞候选分类。整体结论限于各自实验协议，不构成生产成本节约或普遍泛化保证。
+
+\textbf{关键词：} 非结构化数据连接；空间校准；候选生成；概率判定；UDF 复核；质量--工作量折中
+
+\cleardoublepage
+\chapternonum{Abstract}
+\sloppy
+
+This thesis studies joins over unstructured objects, where the candidate space is large, generic vector similarity may not agree with the task predicate, and rule-based verification can be expensive. It implements a research prototype combining supervised residual space calibration, nearest-neighbor candidate generation, probabilistic routing, a join-key user-defined function (UDF), and object-level caching. Low-confidence candidates are rejected, high-confidence candidates are accepted automatically, and the intermediate region is sent to UDF verification.
+
+The main development experiment uses the official WDC Products multi-class \path{train_large/valid_large} split. A grid of 3,360 configurations is evaluated for both the calibrated scorer and raw cosine similarity. The best-F1 development points are 0.983 and 0.981, respectively; each point generates 20,000 candidates and records 1,000 oracle callbacks. These callbacks are logical counters rather than measurements of real service cost. In a frozen confirmation run, the scorer obtains precision/recall/F1 of 0.969/0.888/0.927, while raw cosine obtains 0.931/0.916/0.923, so the evidence does not support a uniformly superior method. A controlled, class-stratified FGVC-Aircraft experiment yields mean precision/recall/F1 of 0.0319/0.0125/0.0180 and exposes a current visual candidate-coverage bottleneck; it is not blind cross-domain validation. On a fixed DBLP--ACM test split with pre-specified candidate pairs, a remote DeepSeek pair predicate obtains precision/recall/F1 of 0.925/1.000/0.961, compared with 0.868/0.932/0.899 for normalized title equality. This is a descriptive result for pair classification on supplied candidates, not evidence about candidate recall, object caching, or a production SLA. The Walmart--Amazon evaluation is a low-recall negative result on supplied blocked pairs. All conclusions are restricted to their stated protocols and do not claim production cost savings or universal generalization.
+
+\textbf{Keywords:} unstructured data join; space calibration; candidate generation; probabilistic routing; UDF verification; quality--workload trade-off

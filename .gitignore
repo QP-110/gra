@@ -1,0 +1,39 @@
+# Secrets and local credentials
+.env
+.env.*
+*.pem
+*.key
+*credentials*
+
+# Large raw datasets and generated embedding caches
+spatial_join_v2_kit/data/raw_pet/
+spatial_join_v2_kit/data/cache_emb/
+spatial_join_v2_kit/data/**/*.npy
+
+# Archives and temporary inspection bundles
+*.zip
+*.tar.gz
+_dblp_acm_inspect_20261223/
+
+# Python and LaTeX build artifacts
+__pycache__/
+*.pyc
+.pytest_cache/
+$out/
+out_check*/
+*.aux
+*.log
+*.toc
+*.lof
+*.lot
+*.loa
+*.bbl
+*.blg
+*.bcf
+*.run.xml
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

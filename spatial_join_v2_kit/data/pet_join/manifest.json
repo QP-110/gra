@@ -1,0 +1,23 @@
+{
+  "dataset": "oxford_iiit_pet",
+  "modality": "image",
+  "num_classes": 37,
+  "left_count": 1480,
+  "right_count": 1480,
+  "positive_pairs": {
+    "train_fit": 1480,
+    "train_cal": 1332,
+    "val_select": 1332,
+    "test_blind": 1332
+  },
+  "seed": 42,
+  "sha256": {
+    "left.csv": "9157ef97612a319cbdd4b9e831f44e7483740c2f9c7bb89dbe5f9b1643c371c1",
+    "right.csv": "253a5e895945584c3c11984ac6decc951a78487a5d3387807056c497657fa3e7",
+    "train_fit.csv": "f155756f842467840c5711f60c69f9875c7c501cb3ffb0c3f16dc13f2eccaa82",
+    "train_cal.csv": "4c7f6b3fcb8899af9a3ed041bf0398e4ec4cee6b2fd6c566f9eb0e2c72d8f79e",
+    "val_select.csv": "10b5bcb00854b5d942bfb6e7e87270b99e1f068933e98baf72660fbc3eead16c",
+    "test_blind.csv": "b09b87de1e67d39fab07bec8f35a2a46ec944ae184f0b2b8887d615ce057425f",
+    "split_members.json": "ffe972bd5068b46a6002222552fba78789ab162f2d3d15aa8c495e91228c436a"
+  }
+}

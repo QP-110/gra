@@ -1,0 +1,15 @@
+\cleardoublepage
+\chapternonum{摘要}
+针对非结构化对象连接中候选空间庞大、通用向量相似度与连接谓词不一致以及昂贵复核负担较高的问题，本文提出并实现一种可审计的空间校准连接流程。该流程以锚点/恒等正则约束的轻量残差校准器调整表示空间，使用自然分布 Platt 概率校准进行分流，并通过双阈值将候选划分为自动接受、自动拒绝和 UDF 复核区域；五组变体共享一次去重后的 UDF 并集请求，并以 JSONL 哈希锁定预测后再读取冻结测试标签。
+
+在 DBLP--ACM 的 text、test\_blind、DeepSeek 评测中，Ours 的 F1 为 0.6260，相比 B0 的 0.5988 提升 +0.0272；实际调用 957 次，ReviewRate=0.1506，Token 节省率为 85.0227\%。BGE 的 Top-3 候选召回已为 1.0000，ECE 从 0.02722 降至 0.01170。PAWS 的 Ours 在 3292/7500 个候选进入复核，ReviewRate=0.4389，F1=0.4497，Token 节省率为 56.2424\%，ECE 从 0.05295 降至 0.04318，Top-5 Recall=0.9985。Oxford--IIIT Pet 的 test\_blind 冻结确认不调用 VLM，仅报告候选召回、ECE 和分流误差：Top-10 Recall 从 0.4617 提升至 0.6569，Top-20 从 0.6186 提升至 0.8281，ECE 从 0.32206 降至 0.01532；alpha=0.05/0.15 的自动拒绝正例错误率分别为 0.0423/0.1349，AutoAccept 均为 0。上述 Pet 结果不是 VLM 端到端 F1。
+
+\textbf{关键词：}非结构化数据连接; 空间校准; 残差正则; Platt 校准; 双阈值分流; UDF 复核; 质量---工作量折中
+\cleardoublepage
+\chapternonum{Abstract}
+\sloppy
+This thesis studies auditable unstructured data joins under missing keys, heterogeneous fields, and costly pair verification. It combines anchor-regularized lightweight residual space calibration, nearest-neighbor candidate generation, natural-distribution Platt probability calibration, dual-threshold routing, pair-UDF verification, and hash-locked prediction artifacts. Low-confidence candidates are rejected automatically, high-confidence candidates are accepted automatically, and the intermediate region is sent to a UDF.
+
+The frozen text evaluations show the quality-workload trade-off. On DBLP-ACM test\_blind with DeepSeek, Ours obtains F1=0.6260 versus 0.5988 for B0, using 957 calls at ReviewRate=0.1506 and saving 85.0227\% of tokens. Raw BGE reaches Top-3 candidate recall 1.0000, while ECE decreases from 0.02722 to 0.01170. On PAWS, Ours uses 3292 reviews out of 7500 candidates, with F1=0.4497, ReviewRate=0.4389, token savings 56.2424\%, ECE 0.05295 to 0.04318, and Top-5 recall 0.9985. The Oxford-IIIT Pet test\_blind confirmation does not call a real VLM and reports only candidate recall, calibration, and routing error: Top-10 recall increases from 0.4617 to 0.6569, Top-20 recall from 0.6186 to 0.8281, and ECE from 0.32206 to 0.01532. These results are protocol-specific and do not establish universal generalization or production cost savings.
+
+\textbf{Keywords:} unstructured data join; space calibration; candidate generation; probabilistic routing; UDF verification; quality-workload trade-off

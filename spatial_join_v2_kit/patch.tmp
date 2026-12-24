@@ -1,0 +1,11 @@
+*** Begin Patch
+*** Update File: experiments/prepare_dblp_acm_data.py
+@@
+-    import tarfile
++    import zipfile
+@@
+-        with tarfile.open(args.archive, "r:*") as archive:
+-            archive.extractall(temp_dir)
++        with zipfile.ZipFile(args.archive) as archive:
++            archive.extractall(temp_dir)
+*** End Patch

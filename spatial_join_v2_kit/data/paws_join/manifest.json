@@ -1,0 +1,22 @@
+{
+  "dataset": "paws_labeled_final",
+  "modality": "text",
+  "left_count": 4500,
+  "right_count": 4500,
+  "positive_pairs": {
+    "train_fit": 540,
+    "train_cal": 134,
+    "val_select": 682,
+    "test_blind": 664
+  },
+  "seed": 42,
+  "sha256": {
+    "left.csv": "2732efecc615d8ad23ebc21c08efb31bd1ab538cc871565dee0e908baef4f7cb",
+    "right.csv": "feb9a6b73eaeecb8ce5809ef695f693cd5d8cab1d116c1a04a7034c09ff854c3",
+    "train_fit.csv": "0b91c0bacb16c4b4a37058fd267dfdd6c9d24178968ecf34823d6573c16e14e3",
+    "train_cal.csv": "2ad2696eeccb42d8eeb62e5c11273222ace3130588218c14619b24317d030668",
+    "val_select.csv": "2018b391ead55c1233b4ddcc03ab44c0d2e5618438b68132ce544bb6eae4c78f",
+    "test_blind.csv": "b6768883ed4c18ad2bb6f03505048a5fd0c1849aed0a03ab9e2450c2267188e5",
+    "split_members.json": "dfc09f79297dd500ae3303a21370aedf8d11b5ad214349300949739e7b1be438"
+  }
+}

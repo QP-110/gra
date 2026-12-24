@@ -1,0 +1,50 @@
+\documentclass[
+    PrintFilePath   = false,
+    TwoSide         = false,
+    StudentName     = 学生姓名,
+    StudentID       = 学号,
+    AdvisorName     = 指导教师,
+    Grade           = 2026,
+    Major           = 人工智能,
+    Department      = 学院名称,
+    SubmitDate      = 2026年12月,
+    MajorFormat     = general,
+    Degree          = graduate,
+    Type            = thesis,
+    Period          = final,
+    BlindReview     = false,
+    Language        = chinese,
+    GradLevel       = master,
+    Topic           = 非结构化数据连接,
+    ColaboratorName = 合作导师,
+    ListOfContents  = true,
+    ListOfFigures   = true,
+    ListOfTables    = true,
+    ListOfAlgorithms= true,
+    Title           = 基于空间校准的非结构化数据连接方法研究,
+    TitleEng        = {{Research on Unstructured Data Joins Based on Spatial Calibration}}
+]{zjuthesis}
+
+\providecommand{\tightlist}{}
+\providecommand{\pandocbounded}[1]{#1}
+\begin{document}
+\coverstyle
+\inputpage{cover}
+
+\prevstyle
+\cleardoublepage
+\pagenumbering{Roman}
+\thispagestyle{previous}
+\pagestyle{previous}
+\setcounter{page}{1}
+\inputpage{abstract_original}
+\inputpage{toc}
+
+\bodystyle
+\inputbody{content_original}
+
+\poststyle
+\inputbody{post/references_original}
+\end{document}
+
+
