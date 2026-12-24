@@ -191,7 +191,7 @@ LOTUS 将语义操作纳入声明式数据处理，并研究 reference algorithm
 
 表示空间校准与分类概率校准是两个操作。本文在自然候选分布上用 GBDT 产生原始概率，再用 Platt 校准，并在 val\_select 上选择双阈值\textsuperscript{\hyperref[ref:30]{[30]}, \hyperref[ref:31]{[31]}}；第 4.3 节及第 5 章报告 ECE 和可靠性曲线。高于高阈值的候选自动接受，低于低阈值的候选自动拒绝，其余交给 Pair-UDF 复核。
 
-评价同时报告候选召回、自动区覆盖和错误、复核比例、TP/FP/FN、P/R/F1、逻辑对象请求、缓存命中、实际 callback 和失败数。ECE 或可靠性曲线用于检验概率解释，不等同于统计风险保证\textsuperscript{\hyperref[ref:40]{[40]}, \hyperref[ref:41]{[41]}, \hyperref[ref:47]{[47]}, \hyperref[ref:48]{[48]}, \hyperref[ref:49]{[49]}}；阈值只在验证协议中选择，不能用确认结果反向调参。
+评价同时报告候选召回、自动区覆盖和错误、复核比例、TP/FP/FN、P/R/F1、逻辑对象请求、缓存命中、实际 callback 和失败数。对于类别不平衡任务，PR 曲线在正例稀少时可提供与 ROC 互补的判别视角，而排序目标与概率估计相关但并不等同；因此本文并列报告排序相关指标与概率校准诊断\textsuperscript{\hyperref[ref:29]{[29]}, \hyperref[ref:42]{[42]}, \hyperref[ref:43]{[43]}, \hyperref[ref:32]{[32]}, \hyperref[ref:33]{[33]}}。ECE 或可靠性曲线用于检验概率解释，不等同于统计风险保证\textsuperscript{\hyperref[ref:40]{[40]}, \hyperref[ref:41]{[41]}, \hyperref[ref:47]{[47]}, \hyperref[ref:48]{[48]}, \hyperref[ref:49]{[49]}}；阈值只在验证协议中选择，不能用确认结果反向调参。
 
 \section{本文研究空缺的可检验表述}\label{ux672cux7814ux7a76ux7a7aux7f3aux7684ux53efux68c0ux9a8cux8868ux8ff0}
 
@@ -604,14 +604,15 @@ k & Raw BGE & Residual Calibrated & 差值 \\
 
 图~\ref{fig:5-1} 进一步展示上述曲线，图~\ref{fig:5-2} 展示概率可靠性。ECE 从 0.02722 降至 0.01170。B1/B2/Ours 的指标完全相同：B0 的 F1=0.5988，Ours 的 F1=0.6260，Precision=0.4594，Recall=0.9820，review=957，ReviewRate=0.1506。
 
+{\scriptsize\setlength{\tabcolsep}{2.5pt}
 \begin{longtable}[]{@{}lrrrrrrrrrrrr@{}}
 \caption{DBLP--ACM 五组变体对比与误差分解}\label{tbl:5-2}\tabularnewline
 \toprule\noalign{}
-变体 & F1 & P & R & Review & Rate & Calls & Savings & TP & FP & FN & AutoAccept & AutoReject \\
+变体 & F1 & P & R & Rev & Rate & Calls & Savings & TP & FP & FN & AutoAcc & AutoRej \\
 \midrule\noalign{}
 \endfirsthead
 \toprule\noalign{}
-变体 & F1 & P & R & Review & Rate & Calls & Savings & TP & FP & FN & AutoAccept & AutoReject \\
+变体 & F1 & P & R & Rev & Rate & Calls & Savings & TP & FP & FN & AutoAcc & AutoRej \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
@@ -622,6 +623,7 @@ B2 & 0.6260 & 0.4594 & 0.9820 & 957 & 0.1506 & 957 & 85.0227\% & 436 & 513 & 8 &
 B3 & 0.1464 & 0.5067 & 0.0856 & 0 & 0.0000 & 0 & 100\% & 38 & 37 & 406 & 75 & 6280 \\
 Ours & 0.6260 & 0.4594 & 0.9820 & 957 & 0.1506 & 957 & 85.0227\% & 436 & 513 & 8 & 0 & 5398 \\
 \end{longtable}
+}
 
 并集账本为：唯一 pair/API 请求 6355、重试 0、失败 0、input/output token 864965/18026、墙钟 559.683 秒、延迟中位数/P95 338.94/504.43 ms。图~\ref{fig:5-3} 给出质量---真实 Pair-UDF 调用数关系。
 
@@ -649,14 +651,15 @@ Ours & 0.6260 & 0.4594 & 0.9820 & 957 & 0.1506 & 957 & 85.0227\% & 436 & 513 & 8
 
 PAWS 使用同一 BGE text 编码器与 top-k=5。test\_blind 候选数为 7500，候选真值命中 663。Ours 的 review 为 3292，ReviewRate=0.4389，F1=0.4497，而 B0 的 F1=0.4502；Top-5 Recall=0.9985，ECE 从 0.05295 降至 0.04318。
 
+{\scriptsize\setlength{\tabcolsep}{2.5pt}
 \begin{longtable}[]{@{}lrrrrrrrrrrrr@{}}
 \caption{PAWS 五组变体对比与误差分解}\label{tbl:5-3}\tabularnewline
 \toprule\noalign{}
-变体 & F1 & P & R & Review & Rate & Calls & Savings & TP & FP & FN & AutoAccept & AutoReject \\
+变体 & F1 & P & R & Rev & Rate & Calls & Savings & TP & FP & FN & AutoAcc & AutoRej \\
 \midrule\noalign{}
 \endfirsthead
 \toprule\noalign{}
-变体 & F1 & P & R & Review & Rate & Calls & Savings & TP & FP & FN & AutoAccept & AutoReject \\
+变体 & F1 & P & R & Rev & Rate & Calls & Savings & TP & FP & FN & AutoAcc & AutoRej \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
@@ -667,6 +670,7 @@ B2 & 0.4502 & 0.2934 & 0.9669 & 7497 & 0.9996 & 7497 & -0.5882\% & 642 & 1546 & 
 B3 & 0.2803 & 0.3776 & 0.2229 & 0 & 0.0000 & 0 & 100\% & 148 & 244 & 516 & 392 & 7108 \\
 Ours & 0.4497 & 0.2934 & 0.9623 & 3292 & 0.4389 & 3292 & 56.2424\% & 639 & 1539 & 25 & 5 & 4203 \\
 \end{longtable}
+}
 
 五组变体的 review pair 取并集后得到 10953 个唯一 pair/API 请求，原因是 Raw 与 Calibrated 候选集合并不完全重合。B2 只调用 7497 次，少于 B0 的 7500 次，但其 input/output token 为 831289/20524，高于 B0 的 826343/20489；按请求计算，平均 input token 为 110.8829 对 110.1791，平均总 token 为 113.6205 对 112.9109，因此文本长度差异使 Token Savings=-0.5882%。并集账本总计 input/output token 1213051/30961、墙钟 1073.407 秒、延迟中位数/P95 372.27/615.08 ms。首次启动时 SDK 隐含重试导致的中止批次未读标签且不纳入本表；正文只报告后续关闭隐含重试并成功落盘的精确账本。
 
@@ -863,7 +867,7 @@ Calibrated Full & 0.1174 \(\pm\) 0.0037 & 0.3110 \(\pm\) 0.0043 & 0.4456 \(\pm\)
 
 \FloatBarrier
 
-\section{Oxford--IIIT Pet：test\_blind 冻结确认}\label{oxfordiiit-pettest\_blind-ux51bbux7ed3ux786eux8ba4}
+\section{Oxford--IIIT Pet：test\_blind 冻结确认}\label{sec:pet-test-blind}
 
 该确认只使用冻结 CLIP、校准器和 GBDT/Platt 分流，不调用真实 VLM。表~\ref{tbl:5-5} 的 F1 是理想 Mock Oracle 上界，不是真实 VLM 端到端 F1。协议明确记录 \texttt{real\_vlm\_called=false}、预测哈希先于标签读取，且 \texttt{test\_blind\_csv\_open\_count=1}。候选召回如下。
 

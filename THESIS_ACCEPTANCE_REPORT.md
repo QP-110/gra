@@ -2,26 +2,22 @@
 
 日期：2026-12-24
 
-## 结论
+## 本轮结论
 
-验收未通过。两遍 XeLaTeX 都写出了 PDF，但都以错误状态退出，当前 PDF 不应作为正式通过的构建结果。
+指定的四处编译与排版修复已完成。清理旧 `.aux`、`.toc`、`.lot`、`.lof` 后连续运行两遍 XeLaTeX，两遍退出码均为 0。第二遍未发现 `Missing $ inserted`、`Missing \endcsname inserted`、未定义引用、缺失字符或 LaTeX Error。生成 PDF 共 70 页。
 
-## 检查结果
+## 修复与验证
 
-- 编译：两遍分别输出 68 页和 70 页。第二遍仍有 `Missing \\endcsname inserted`，定位于含 `test\\_blind` 的小节标题辅助文件写入；摘要 `abstract_original.tex` 第 13–14 行的 `train_cal` 触发 `Missing $ inserted`。第一遍报告未定义引用，第二遍没有该警告。
-- 字体：日志未发现 `Missing character`。
-- 排版：存在多处 Overfull hbox，最大约 249.7 pt，表格也有超宽报告。目录、3.1 公式、3.5、4.1/4.3、第 5 章主要图表和参考文献首页已渲染抽检。
-- RQ：第 1.3、2.9 与 6.1 节的 RQ1–RQ5主题一致，但三处问句与回答措辞不同，未证明逐字一致。
-- PDF 文本残留：未检出 `###` 和 `signed TF-IDF`，未发现空白算法目录页。仍有封面占位符“学生姓名”和旧词 `cluster_id oracle`。
-- 数字：中英文摘要中的核心 F1、调用量、ReviewRate、Token Savings、ECE、Top-k Recall 与第 5–6 章对应数值匹配。该项为文本匹配抽查。
-- 引用：参考文献编号 `[1]–[64]` 连续，但正文没有引用 `[29]`、`[32]`、`[33]`、`[42]`、`[43]`。正文引用目标均存在，部分图表标签没有正文显式引用。
+- 英文摘要中的 `train_cal` 已改为 `train\_cal`，摘要下划线编译错误消失。
+- Pet test_blind 小节改用 `sec:pet-test-blind` 标签，全文没有旧标签或引用残留。
+- 表 5.2 和表 5.3 已用 `\scriptsize` 与 `\tabcolsep=2.5pt` 收窄，并简写表头。第二遍日志不再报告这两张表的超宽。
+- 第 2 章补回 `[29]`、`[42]`、`[43]` 对 PR/ROC 评价关系的引用，以及 `[32]`、`[33]` 对排序和概率估计关系的引用，并同步到 `thesis_draft.md`。
+- 参考文献 `[1]–[64]` 编号连续，且全部至少被正文引用一次。
 
-## 待补充与处理
+## 仍存在的问题
 
-1. 填入封面 `StudentName`、`StudentID`、`AdvisorName`、`Department`、`ColaboratorName`。
-2. 补充表 5.1 六个训练分片候选对数，位于 `content_original.tex` 第 517、518、521、522、525、526 行。
-3. 修复摘要 `train_cal` 排版和含下划线小节标题的辅助文件错误，再连续编译两遍。
-4. 处理五条未被正文引用的文献并复查表格超宽。
-5. 结合语境确认是否保留 `cluster_id oracle` 旧词。
+第二遍仍报告其他位置的 Overfull hbox，包括封面 249.7 pt 和 134.1 pt、英文封面 106.7 pt、公式附近 98.2 pt，以及表 5.1 附近 17.4 pt。这些不属于本轮指定的两张 13 列表格，本轮未扩展修改。
 
-日志、文本审计和渲染页面保存在 `zjuthesis/out/` 本地验收目录中，此目录不纳入本次提交。
+待人工补充项仍包括封面 `StudentName`、`StudentID`、`AdvisorName`、`Department`、`ColaboratorName`，以及表 5.1 的六个训练分片候选对数 TODO，位于 `content_original.tex` 第 517、518、521、522、525、526 行。PDF 中还保留此前报告的 `cluster_id oracle` 旧词。
+
+编译日志和生成文件在 `_thesis_review_bundle_stage/zjuthesis/out/`。
