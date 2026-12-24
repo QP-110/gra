@@ -359,7 +359,33 @@ $N_{\mathrm{hit}}$ & 并集去重或缓存节省数 & 次数 & 复核 \\
 
 总损失在对比损失之外加入 Anchor/Identity 正则。该正则同时作用于 batch 内的 anchor $q$、正例 $p$ 和 $M$ 个困难负例 $n$，并在样本与特征维度上取均方误差（MSE）：
 
-\[L=L_{\mathrm{contrast}}+\lambda_{reg}\frac{1}{(2+M)|\mathcal{B}|D}\sum_{i\in\mathcal{B}}\sum_{d=1}^{D}\left[(q_{i,d}-x_{i,d})^2+(p_{i,d}-x^+_{i,d})^2+\sum_{m=1}^{M}(n_{i,m,d}-x^-_{i,m,d})^2\right],\qquad \lambda_{reg}=0.5.\]
+\[\begin{array}{l}L=L_{\mathrm{contrast}}+\lambda_{reg}\frac{1}{(2+M)|\mathcal{B}|D}\\[2pt]+\sum_{i\in\mathcal{B}}\sum_{d=1}^{D}\left[(q_{i,d}-x_{i,d})^2+(p_{i,d}-x^+_{i,d})^2\right.\\[2pt]\left.\qquad+\sum_{m=1}^{M}(n_{i,m,d}-x^-_{i,m,d})^2\right],\quad\lambda_{reg}=0.5.\end{array}\]
+
+
+\begin{algorithm}[htbp]
+\caption{动态困难负例与 Anchor 正则的残差校准训练}
+\label{alg:4-1-calibrator}
+\begin{algorithmic}[1]
+\REQUIRE 冻结向量 $E_A,E_B$，train\_fit 正例 $P$；$M=24$，batch size $128$，最大 epoch $30$，$\tau=0.12$，$\lambda_{reg}=0.5$，patience $5$
+\ENSURE 校准器参数与训练审计记录
+\STATE 初始化残差校准器、AdamW、随机数状态；计算并保存 epoch 0 的 train\_cal Recall@10
+\FOR{$e=1,\ldots,30$}
+  \STATE 用当前模型重新编码两侧对象并计算校准相似度矩阵
+  \STATE 对每个正例左对象稳定降序排序右侧对象，排除其全部正例并取前 $M$ 个困难负例
+  \STATE 随机打乱训练组并按 batch size 分批
+  \FOR{每个 batch}
+    \STATE 计算 anchor $q$、正例 $p$ 和困难负例 $n$ 的温度缩放内积
+    \STATE 计算交叉熵与 $q,p,n$ 相对各自输入向量的均方误差正则
+    \STATE 以 $L=L_{contrast}+\lambda_{reg}L_{anchor}$ 更新模型
+  \ENDFOR
+  \STATE 在 train\_cal 上计算 Recall@10；提升则保存状态并清零 stale，否则 stale 加一
+  \IF{启用早停且 stale 达到 patience} \STATE 结束循环 \ENDIF
+\ENDFOR
+\STATE 若启用早停且存在监控集，恢复最佳状态；返回模型和审计记录
+\end{algorithmic}
+\end{algorithm}
+
+算法~\ref{alg:4-1-calibrator}对应 train\_calibrator 的训练顺序。动态模式会在每个 epoch 重新前向编码并挖掘困难负例，因此负例集合随校准空间更新；困难负例搜索排除同一左对象的全部已知正例。每个 batch 的优化目标由 InfoNCE 交叉熵和 Anchor/Identity 均方误差组成，后者覆盖 anchor、正例及困难负例。train\_cal 只用于 Recall@10 监控、早停与 checkpoint 选择，不进入梯度更新。代码保存 epoch 0 状态作为初始参照，若启用早停则最终恢复监控指标最佳状态。
 
 该项将原始预训练空间作为锚点，降低小样本训练把冻结编码器几何拉离有效区域的风险。每轮结束在与 train\_fit 成员无关的 train\_cal 候选上计算 Recall@10，并保存最佳 checkpoint。epoch 0 保留原始 CLIP/BGE 空间，因此早停最差也可退回 raw 表示。
 
@@ -371,7 +397,7 @@ $N_{\mathrm{hit}}$ & 并集去重或缓存节省数 & 次数 & 复核 \\
 
 从上限关系看，若真实连接集合为 $J^*$，候选集合为 $C$，则任意后续判定器输出的连接集合 $\hat{J}$ 都满足 $\hat{J}\cap J^*\subseteq C\cap J^*$，因此 $\mathrm{Recall}(\hat{J})\le\mathrm{Recall}(C)$。这个不等式是本文把候选召回单列的理论依据。它还意味着，某个 scorer 在最终 recall 上落后时，至少有两种可能：一是候选阶段已经漏掉了真值；二是候选已覆盖但分流或复核阶段漏掉了结果。没有候选召回指标时，二者无法区分。
 
-当前实现使用稳定排序处理相似度相同的候选，并将检索名次保留在候选记录中。稳定排序并不会解决相似度相同所造成的语义不确定性，但可以保证同一输入、同一参数和同一运行环境下的候选顺序可重放。若未来改用 ANN，需另行记录索引构建随机性、查询参数和近邻返回召回；否则不能把精确矩阵下的候选曲线直接归因到 ANN 系统。
+候选构造同时保留 raw 与 calibrated 两组相似度，是为了让实验能在相同对象快照上比较空间变换前后的排序和覆盖，而不必重新编码或另造真值。排序使用稳定 mergesort，便于同分数候选在相同输入和运行环境下重放；它只保证可重复顺序，不消除并列候选之间的语义不确定。候选记录保存所选空间的 rank、\texttt{raw\_cos}、\texttt{cal\_cos} 及其相对 Top-1 的 margin，使后续 scorer 能同时观察候选绝对相似度和相对竞争位置。gap 过滤发生在 Top-k 名额确定后，因此被过滤掉的对象不会由后续概率模型补回。当前实现使用稳定排序处理相似度相同的候选，并将检索名次保留在候选记录中。稳定排序并不会解决相似度相同所造成的语义不确定性，但可以保证同一输入、同一参数和同一运行环境下的候选顺序可重放。若未来改用 ANN，需另行记录索引构建随机性、查询参数和近邻返回召回；否则不能把精确矩阵下的候选曲线直接归因到 ANN 系统。
 
 候选召回随 Top-k 预算变化的 v2 结果在第 5 章分别按冻结数据集和划分报告，包括 DBLP--ACM test\_blind、PAWS test\_blind 及 Pet val\_select/test\_blind。本文不再保留旧 WDC 网格的候选覆盖图，以免将其误读为 v2 数据集上的检索结果。分析最终 recall 时，应先核对真值是否进入候选集合，再判断后续分流或复核误差。
 
@@ -384,6 +410,32 @@ Top-k 和相似度缺口具有不同的作用方式。Top-k 对每个左对象�
 候选对特征由 \texttt{sklearn.ensemble.HistGradientBoostingClassifier} 产生原始概率；梯度提升方法的经典表述可见 Friedman\textsuperscript{\hyperref[ref:61]{[61]}}。文本模态的 7 维特征向量为
 $[s_{raw},s_{cal},s_{cal}-s_{raw},m_{top1},1/(rank+1),J_{num},J_{word}]$，其中前两项是原始和校准余弦相似度，$m_{top1}$ 是相对当前左对象 Top-1 的余弦缺口，$J_{num}$ 和 $J_{word}$ 分别是数字/型号 token 集与小写词集的 Jaccard 相似度。图像和视频模态使用前 5 维，不包含文本 Jaccard 特征。GBDT 的代码参数为 \texttt{max\_depth=5}、\texttt{learning\_rate=0.05}、\texttt{max\_iter=200}、\texttt{l2\_regularization=1.0}，并使用运行种子作为 \texttt{random\_state}。随后用 \texttt{sklearn.calibration.CalibratedClassifierCV} 的 \texttt{method="sigmoid"} 在自然分布的 train\_cal 特征和标签上拟合 Platt 校准器，得到概率 $p$。
 
+为使成对判定输入可解释，表~\ref{tbl:4-feature-design}列出 build\_pair\_features 实际输出的各维。前五项同时适用于文本、图像和视频候选，最后两项仅在文本模态构造。归一化向量的余弦相似度位于 $[-1,1]$；两个余弦之差及 Top-1 margin 由分数相减得到，代码没有额外截断。reciprocal rank 使用从零开始的 rank，取值为 $(0,1]$。Jaccard 集合相似度在 $[0,1]$，空并集通过分母下限 1 返回零。
+
+\begin{longtable}{p{0.16\linewidth}p{0.23\linewidth}p{0.15\linewidth}p{0.12\linewidth}p{0.24\linewidth}}
+\caption{候选对特征定义与设计动机}\label{tbl:4-feature-design}\tabularnewline
+\toprule
+特征 & 数学定义 & 取值范围 & 模态 & 引入动机 \\
+\midrule
+\endfirsthead
+\toprule
+特征 & 数学定义 & 取值范围 & 模态 & 引入动机 \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+raw\_cos & 原始余弦 $s_{raw}$ & $[-1,1]$ & 全部 & 提供校准前相似度基准 \\
+cal\_cos & 校准余弦 $s_{cal}$ & $[-1,1]$ & 全部 & 描述候选在校准空间的接近程度 \\
+\texttt{delta\_cos} & $s_{cal}-s_{raw}$ & $[-2,2]$ & 全部 & 反映校准前后相似度变化 \\
+cal\_margin\_to\_top1 & $s_{top1}-s_{cal}$ & $[0,2]$ & 全部 & 反映相对同一左对象竞争首位的差距 \\
+recip\_rank & $1/(rank+1)$ & $(0,1]$ & 全部 & 将检索名次编码为单调有界值 \\
+num\_token\_jaccard & $|N_A\cap N_B|/\max(1,|N_A\cup N_B|)$ & $[0,1]$ & 文本 & 捕捉年份、编号和型号等数字串重合 \\
+word\_jaccard & $|W_A\cap W_B|/\max(1,|W_A\cup W_B|)$ & $[0,1]$ & 文本 & 补充小写字母数字词集合的词面重合 \\
+\end{longtable}
+
+其中 $N_A,N_B$ 由源码数字 token 正则提取，$W_A,W_B$ 由 `[a-z0-9]+` 规则提取。数字集合关注年份、编号和型号等可能具有区分力的片段，词集合补充普通词面重合。$\texttt{delta\_cos}$ 让 GBDT 直接观察校准带来的对象对变化；margin 补充每个左对象内部的相对竞争强度，避免判定只依赖绝对相似度。该设计以轻量候选特征连接检索与成对概率估计，没有加入源码中不存在的图像 patch、外部知识或属性权重。
+
+
 给定风险参数 $\alpha$，代码在 val\_select 概率上使用网格 $G=\{0.01,0.02,\ldots,0.99\}$。低阈值从小到大扫描，取满足
 $\sum_{i:p_i\le t}y_i/\max(1,\sum_i y_i)\le\alpha$
 的最大 $t$ 作为 $\tau_l$，没有合格阈值时取 $0$。高阈值从大到小扫描并持续更新，最终取满足自动接受假阳性率上限的最小 $t$ 作为 $\tau_h$；
@@ -394,9 +446,38 @@ Pet 的冻结结果中 $\tau_h=1.00$。这对应高阈值扫描没有找到满�
 
 对于五组变体 B0--B3 与 Ours，test\_blind 的执行分成纯盲推理和事后计分两阶段。程序首先收集五组各自的 review\_items，将 pair 取并集并由同一个 UDF 实例请求一次；所有并集预测写入 JSONL 并计算 SHA-256 后，离线生成每个变体的预测文件和独立哈希。只有在这些文件全部完成后，程序才打开 test\_blind.csv 计算指标。DeepSeek SDK 的隐含重试关闭，显式重试次数、失败数、Token 和延迟均记入账本。
 
+
+\begin{algorithm}[htbp]
+\caption{自然分布 Platt 校准与风险约束双阈值路由}
+\label{alg:4-2-routing}
+\begin{algorithmic}[1]
+\small
+\REQUIRE train\_fit 特征标签 $(X_f,y_f)$，train\_cal 特征标签 $(X_c,y_c)$，val\_select 概率标签 $(p,y)$，风险上限 $\alpha$
+\ENSURE Platt 概率、阈值 $(\tau_l,\tau_h)$ 与路由决策
+\STATE 以指定 seed 拟合 HistGradientBoostingClassifier：depth 5、learning rate 0.05、max iter 200、$L_2=1.0$
+\STATE 固定基分类器，在 train\_cal 自然分布数据上以 sigmoid 方法拟合概率校准器
+\STATE 令 $G=\{0.01,0.02,\ldots,0.99\}$，初始化 $\tau_l=0,\tau_h=1$
+\FOR{$t$ 按 $G$ 从小到大}
+  \IF{非空集合 $p_i\le t$ 中正例数/总正例数 $\le\alpha$} \STATE $\tau_l\leftarrow t$ \ENDIF
+\ENDFOR
+\FOR{$t$ 按 $G$ 从大到小}
+  \IF{非空集合 $p_i\ge t$ 中负例比例 $\le\alpha$} \STATE $\tau_h\leftarrow t$；继续扫描 \ENDIF
+\ENDFOR
+\IF{$\tau_l\ge\tau_h$} \STATE $\tau_l\leftarrow\max(0,\tau_h-0.05)$ \ENDIF
+\FOR{每个概率 $p_i$}
+  \IF{$p_i\le\tau_l$} \STATE reject
+  \ELSIF{$p_i\ge\tau_h$} \STATE accept
+  \ELSE \STATE review
+  \ENDIF
+\ENDFOR
+\end{algorithmic}
+\end{algorithm}
+
+算法~\ref{alg:4-2-routing}将基分类器拟合、Platt 概率校准和阈值搜索分开。校准阶段使用 train\_cal 自然分布样本，val\_select 只负责扫描阈值网格。高阈值扫描从大到小持续更新，最后留下满足自动接受假阳性率约束的最小合格网格值；若不存在非空合格点则保留默认 1.00。低阈值保留满足自动拒绝漏失约束的最大合格值。阈值交叠时按实现仅回退低阈值。该过程是验证集有限网格上的经验选择，不构成总体风险保证。
+
 \section{评价与选择}\label{ux8bc4ux4ef7ux4e0eux9009ux62e9}
 
-主报告包括候选召回、候选数、最终 P/R/F1、TP/FP/FN、自动接受率、复核比例、Pair-UDF 并集请求、缓存或并集去重记录和实际 callback。本文不预设统一的 P/R 门槛；DBLP--ACM、PAWS 和 Pet 的 v2 冻结结果分别报告质量与远程复核工作量。候选数与 callback 数不作任意等权总成本，参数只在验证集搜索，确认结果不得用于重选。
+从方法设计角度，三类分数承担不同职责。表示相似度负责候选空间的可达性，成对 scorer 对已经生成的对象对估计连接概率，Pair-UDF 只处理阈值之间的复核对象；把这三者合并成一个“准确率”会掩盖候选外漏配和自动区错误。候选真值命中是最终 recall 的上界，自动拒绝中的正例漏失会直接降低召回，而自动接受中的负例误连会影响 precision。因而阈值选择同时使用拒绝侧正例漏失率与接受侧假阳性率约束，并把 review 工作量作为独立账本，不用任意权重合并质量和调用数。主报告包括候选召回、候选数、最终 P/R/F1、TP/FP/FN、自动接受率、复核比例、Pair-UDF 并集请求、缓存或并集去重记录和实际 callback。本文不预设统一的 P/R 门槛；DBLP--ACM、PAWS 和 Pet 的 v2 冻结结果分别报告质量与远程复核工作量。候选数与 callback 数不作任意等权总成本，参数只在验证集搜索，确认结果不得用于重选。
 
 为便于解释，本文将评价分成四层。第一层是候选层，报告候选数和候选召回，回答真值是否进入后续流程；第二层是决策层，报告自动接受、自动拒绝、复核对及其比例，回答概率分区把多少工作交给了规则；第三层是质量层，报告 TP、FP、FN、P、R 和 F1，回答最终连接集合的正确性；第四层是外调层，报告逻辑对象请求、缓存命中、实际 callback 和失败数，回答复核工作具体落在多少对象上。四层指标必须同时出现，任何单一指标都不能代表完整系统表现。
 
@@ -429,15 +510,45 @@ Pet 的冻结结果中 $\tau_h=1.00$。这对应高阈值扫描没有找到满�
 
 该顺序把候选覆盖、概率分流和 UDF 质量分开审计，也防止把测试结果反向用于调参。
 
+
+\begin{algorithm}[htbp]
+\caption{标签盲五变体并集复核与 JSONL 哈希锁定}
+\label{alg:4-3-blind-union}
+\begin{algorithmic}[1]
+\REQUIRE 冻结候选与概率、B0--B3/Ours 配置、共享 Pair-UDF、输出目录
+\ENSURE 各变体预测、并集账本及预测文件 SHA-256
+\FOR{每个变体}
+  \STATE 按冻结候选、概率与阈值生成决策，收集 review pair
+\ENDFOR
+\STATE 按 $(left\_id,right\_id)$ 建立五组 review pair 并集字典
+\STATE 将并集输入一次共享 verify\_batch；先检查 pair cache，未命中项提交线程池
+\STATE 对请求按配置执行显式重试，记录结果和状态并写入 JSONL
+\STATE 从并集结果生成每个变体的预测文件，并分别计算 SHA-256
+\STATE 所有预测文件完成落盘与哈希后，才读取 test\_blind 标签计分
+\end{algorithmic}
+\end{algorithm}
+
+算法~\ref{alg:4-3-blind-union}区分 UDF 内部和外层盲测协议。verify\_batch 实际负责缓存检查、可选传递闭包跳过、线程池请求、重试、账本统计、JSONL 写入及对响应文件求 SHA-256。五变体并集、每变体结果重组和先落盘后读取标签由实验运行脚本负责，因此没有把外层步骤误写成 UDF 单函数行为。
+
 \section{方法选择、复杂度与误差传播}\label{ux65b9ux6cd5ux9009ux62e9ux590dux6742ux5ea6ux4e0eux8befux5deeux4f20ux64ad}
 
 残差校准器的选择基于两个工程考虑。其一，输入向量来自冻结预训练编码器的语义表示，直接替换为更大的预训练编码器会同时改变表示来源、模型容量和资源需求，不利于隔离空间校准本身的作用；其二，残差结构保留原始向量的身份路径，当校准器学习不足或训练样本有限时，输出不至于完全脱离原始几何。这个选择并不证明残差结构优于其他适配器，只说明它适合作为当前原型中可解释、可重放的候选方案。真正的结构比较需要在同一训练预算、同一数据划分和同一候选协议下完成。
 
-候选阶段的复杂度可以分为``底层检索复杂度''和``下游候选规模''两个层次。当前精确矩阵实现需要形成左右向量的相似度矩阵，计算量随左右对象数和向量维度增长；随后每个左对象进行排序或选择 Top-k，并执行缺口过滤。\texttt{candidate\_count} 只描述进入后续 scorer 的对象对数量，不等价于矩阵乘法已经减少。若未来引入 ANN，检索复杂度和返回候选质量会同时改变，必须增加 exact-vs-ANN 的近邻召回、查询时延、索引内存和构建时间实验。将候选规模、索引时间和外部 UDF 时间分开报告，才能判断收益来自哪一层。
+候选阶段的精确检索复杂度可由实现逐步拆解。两侧向量全量内积需要 $O(|A||B|d)$ 时间并存储 $O(|A||B|)$ 个分数；候选生成对每个左对象稳定排序全部右对象，代价为 $O(|A||B|\log|B|)$，随后扫描 Top-k 并执行 gap 判断，最多为 $O(|A|k)$。因此主导阶为 $O(|A||B|d+|A||B|\log|B|)$，另有 $O(|C|)$ 候选记录空间。代码分别计算 raw 与 calibrated 矩阵，改变常数但不改变渐进阶。候选数下降不会缩减已经完成的全矩阵乘法。
+
+动态困难负例模式每个 epoch 都先用当前模型重新编码两侧对象，再计算校准相似度并逐左对象排序。前向编码的主项随对象数量、维数和隐藏宽度增长，可写为 $O((|A|+|B|)dh)$；矩阵乘法为 $O(|A||B|d)$，对 $P_L$ 个含正例左对象排序为 $O(P_L|B|\log|B|)$。之后按正例组取最多 $M$ 个负例，在 mini-batch 上计算温度缩放 logits、交叉熵、Anchor MSE 并反向传播。训练工作随 epoch 数和样本组数线性累积。train\_cal Recall@10 监控也需计算验证相似度和 Top-k 排序；早停能减少后续 epoch，但每轮动态挖掘仍是重要成本。固定负例分支只在训练开始前挖掘一次，本文算法伪代码描述的是动态默认流程。
+
+GBDT 训练代价取决于候选数 $n$、特征维数 $m$、迭代数 $T$、树深及直方图实现。以代码的 $T=200$ 和最大深度 5 表示，可将建树主要成本概括为 $O(Tnm c_{hist})$，其中 $c_{hist}$ 汇总直方图分箱与节点处理因子，不将 sklearn 内部实现描述成精确理论界。每条候选推理遍历至多 $T$ 棵受深度约束的树，可写为 $O(nT\cdot5)$ 的深度上界型表达。Platt sigmoid 映射为 $O(n)$；文本 token 集合构造还与 payload 长度有关。
+
+五个变体并集去重对总计 $R$ 个逻辑 review pair 建立 pair-key 字典，期望时间为 $O(R)$、额外空间为 $O(U)$，其中 $U$ 是唯一 pair 数。共享 Pair-UDF 对缓存未命中的 $U_c\le U$ 个 pair 发起请求；本地排程、结果关联和 JSONL 写入为 $O(U_c)$。线程池控制并发度，但网络服务时延、失败和重试决定墙钟时间与请求尝试数，不能从本地渐进复杂度推出运行秒数。输出文件大小为 $S$ 字节时，读取文件并计算 SHA-256 的时间为 $O(S)$。
+
+若未来采用 HNSW 等近似最近邻，查询将依赖索引构建、图参数、查询预算和数据分布，不再逐一精确计算所有对象对。当前代码没有实现或测量该替换，故不报告速度收益。近似检索可能漏掉精确邻居，端到端召回上界必须按实际 $C_{ANN}$ 计算为 $|J^*\cap C_{ANN}|/|J^*|$，不能直接沿用精确检索候选覆盖。公平比较需固定向量、Top-k 和 gap 口径，并报告候选召回、索引空间、构建成本和查询开销。
 
 误差传播可以按四个位置分析。第一类是表示误差：真实连接在校准空间中没有形成足够近的邻居；第二类是候选截断误差：真实连接虽有较高相似度，但因 Top-k 名额或缺口阈值被删除；第三类是自动分流误差：候选进入 scorer 后被错误接受或拒绝；第四类是复核误差：Pair-UDF 异常、规范化冲突、并集去重或缓存作用域错误导致复核结果不正确。前两类错误主要反映可达性，第三类反映概率决策，第四类既可能是系统实现问题，也可能是业务谓词定义问题。实验表格应按这些类别记录，而不是只提供一个端到端 FN 数。
 
 双阈值的设计还引入了一个不可忽略的覆盖---复核关系。扩大接受区可能提高自动化比例，却会把更多错误直接输出；扩大拒绝区可能降低复核量，却会增加漏配；缩小两端阈值间隔通常会扩大复核区，使最终质量更依赖 UDF，同时增加对象请求。该关系没有普适的最优点，因为误连、漏连、人工复核和外调的代价取决于应用。因而，本文以非支配配置和分项指标作为默认报告形式，仅在有明确业务约束时才进行单一配置选择。
+
+此外，复杂度分解也决定了工程优化应先定位瓶颈。减少 review pair 主要降低 scorer、UDF 和日志成本，不会自动缩减前端精确相似度矩阵计算；若矩阵内存成为限制，则必须通过分块或近似检索重设计执行过程，并重新核验候选覆盖。当前训练中的动态困难负例会重复形成校准相似度矩阵与排序，推理时双空间候选生成也保留完整分数矩阵。这些结构性成本应与远程服务调用分别记账，而不能只用最终 API 数量概括系统效率。
 
 \section{误差预算与可观测性}\label{ux8befux5deeux9884ux7b97ux4e0eux53efux89c2ux6d4bux6027}
 
