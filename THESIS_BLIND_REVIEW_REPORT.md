@@ -1,148 +1,166 @@
 # 硕士学位论文盲审报告
 
-**评审对象**：`_thesis_review_bundle_stage/zjuthesis/thesis_original.pdf`、TeX 源稿与主文件、同步草稿、`spatial_join_v2_kit/` 源码和结果文件、`reference/_text/` 五篇参考论文。\
-**评审方式**：只读核查，未修改论文、代码、图表或结果 JSON。对仓库不能证明的事项标注“无法从现有材料确认”。本报告依据当前仓库的正式运行入口重新核查，不沿用旧报告中关于遗留脚本的错误判断。
+## 评审范围与证据规则
 
-## 一、盲审总评与打分
+评审对象为 `_thesis_review_bundle_stage/zjuthesis/thesis_original.pdf`、源稿、同步草稿、`spatial_join_v2_kit/` 代码与结果、验收报告及 `reference/_text/` 五篇参考论文。本报告只读完成，未修改论文、代码、图表或结果 JSON。所有判断均给出路径、行号、PDF 页码或 JSON 字段。无法由仓库证明的事项标为“无法从现有材料确认”。
 
-论文研究缺少统一键的非结构化对象连接中，如何兼顾候选覆盖、连接质量与昂贵复核工作量。方法由残差空间校准、Top-k 候选生成、GBDT 与自然分布 Platt 概率校准、双阈值路由和 Pair-UDF 复核构成。实验覆盖 DBLP–ACM、PAWS 的文本与 DeepSeek 复核，以及 Oxford–IIIT Pet 的 CLIP 候选实验和 Mock Oracle 上界分析。论文承认文本候选召回已接近饱和、PAWS 的成本与质量存在权衡、Pet 没有真实 VLM 端到端结果。正式文本盲测入口的代码顺序支持“先产出并哈希预测、后读测试标签”的描述，旧报告引用遗留 `run_e2e_v2.py` 得出的正式盲测泄漏指控不成立。**但 DBLP–ACM 是 pair-level 随机划分，跨分区复用了大量左右对象，限制了对象级泛化解释；最终 PDF 封面存在标题裁切和占位字段，当前版本不具备提交条件。**
+## 一、盲审总评与模拟评分
+
+论文研究缺少统一主键的非结构化对象连接，试图同时处理候选覆盖、概率风险分流和昂贵 Pair-UDF 复核。方法由冻结 BGE/CLIP 表示、残差空间校准、动态困难负例、Anchor/Identity MSE、GBDT/Platt 校准、双阈值路由和共享 UDF 并集账本组成。实验覆盖 DBLP–ACM、PAWS 的真实 DeepSeek 复核，以及 Oxford–IIIT Pet 的 CLIP 候选召回和 Mock Oracle 上界分析。结果显示 DBLP–ACM 的文本候选召回已在 Top-3 饱和，PAWS 存在工作量与召回权衡，Pet 没有真实 VLM 端到端结果。论文承认这些边界，但核心算法创新和对象级泛化证据仍不足。
 
 | 评分项 | 得分 |
 |---|---:|
 | 选题意义 | 12/15 |
 | 创新性 | 9/20 |
-| 方法严谨性 | 17/25 |
-| 实验充分性 | 17/25 |
-| 写作与规范性 | 6/15 |
+| 方法严谨性 | 16/25 |
+| 实验充分性 | 16/25 |
+| 写作与规范性 | 8/15 |
 | **总分** | **61/100** |
 
-**建议：重大修改后再审。**主要理由是创新归因偏弱、DBLP–ACM 划分的对象重叠限制外部有效性，以及最终 PDF 封面存在肉眼可见的严重版式问题。
+**最终建议：重大修改后再审。**
 
 ### 高危问题
 
-1. **最终封面标题超出版心并被裁切。**PDF 第 1 页中文和英文题目右侧均被截断；第 2 页仍出现“学生姓名”“指导教师”“合作导师”“学院名称”等占位符。主文件设置 `BlindReview=false`。证据见 PDF 第 1–2 页、`_thesis_review_bundle_stage/zjuthesis/thesis_original.tex:3–20`、`THESIS_ACCEPTANCE_REPORT.md`“仍需作者手动填写”。
-2. **DBLP–ACM 划分没有隔离左右对象。**`split_members.json` 中 train/test 左对象交集 992 个、右对象交集 978 个，val/test 左右交集分别为 754 和 752 个。测试标签读取顺序没有发现泄漏证据，但相同对象出现在训练/校准和测试 pair 中，结果不支持强对象级泛化主张。证据见 `spatial_join_v2_kit/data/dblp_acm_join/split_members.json`；划分策略见 `experiments/prepare_dblp_acm_data.py:30,93–135`。
-3. **算法创新的独立性证据不足。**现有方法主要是残差校准、动态困难负例、Anchor MSE、Platt 与双阈值组件的组合。五种子 R@10 中 w/o Anchor 略高于 Full，且均值差远小于种子波动；论文没有分开识别残差结构、困难负例和早停的独立贡献。证据见 `content_original.tex:1086–1090,1178,1228` 与 `results_v2/pet_ablation_5seeds/ablation_summary.json`。
-4. **B3 相等阈值处的伪代码与源码有边界歧义。**B3 设置 `tau_l=tau_h=0.5`。源码依次赋值，`p=0.5` 最终会落入 accept；伪代码的 `if p<=tau_l ... else if p>=tau_h` 则落入 reject。是否存在实际概率恰好为 0.5 的样本，现有预测 JSON 未保存该概率，无法确认。证据见 `routing_v2.py:122–126`、`content_original.tex:472–475,666`。
+1. **封面仍含模板占位字段。** `thesis_original.tex:4–19` 仍为“学生姓名、学号、指导教师、学院名称、合作导师”，且 `BlindReview=false`。PDF 第 2 页可直接看到这些文字。验收报告也明确承认该问题，`THESIS_ACCEPTANCE_REPORT.md:53–56`。
+2. **DBLP–ACM 不是对象隔离划分。** `content_original.tex:639` 披露 train/test 左对象交集 992、右对象交集 978，val/test 左右对象交集 754/752。该结果只能支持 pair-level 随机划分条件，不能支持未见对象泛化。
+3. **正式训练把全体对象向量交给困难负例挖掘。** `run_multimodal_v2.py:206–214` 将完整 `raw_a/raw_b` 传入校准器，`calibrator_v2.py:133–151` 每轮在完整右侧对象集合上重挖负例。它不构成测试标签泄漏，但构成 transductive 评测风险，论文没有把它作为正式协议限制。
+4. **方法贡献主要是成熟模块组合，组件因果证据不足。** Pet 五种子中 w/o Anchor 的 R@10 为 `0.6393±0.0107`，Full 为 `0.6386±0.0122`，见 `ablation_summary.json:aggregates` 与 `content_original.tex:1036–1045`。Anchor 没有可辨识的召回收益，漂移幅度也未测量。
+5. **正文存在表号错引和数字不同步。** PDF 第 70 页表 6.1 仍写“表 5.4、5.7”“表 5.6”“表 5.2、5.3”，而实际表号已顺延。源稿位置为 `content_original.tex:1182–1186`。DBLP Bootstrap Recall CI 也与最新 JSON 不一致，见第五节。
 
 ## 二、创新性与工作量横向对标
 
-本论文按验收报告统计为正文 29,665 个中文字符、PDF 83 页、18 图、18 表、3 个算法框和 64 条参考文献，来源为 `THESIS_ACCEPTANCE_REPORT.md`“字数和结构统计”与“复核修订与编译验收”。五篇参考材料只有 TXT 抽取文本，没有对应 PDF，因此页数、准确图表数与版面质量无法从现有材料确认。下面中文字数由仓库 TXT 抽取文件直接统计，受抽取质量影响，不宜作为严格正文排名。
+| 论文 | 中文字符数 | TXT 页数 | 图编号提及 | 表编号提及 | 算法编号提及 |
+|---|---:|---:|---:|---:|---:|
+| 本论文 | 29,665 | PDF 81 页 | 18 | 18 | 3 |
+| 侯文武 | 30,662 | 71 | 77 | 49 | 9 |
+| 田玺 | 30,262 | 71 | 50 | 20 | 2 |
+| 段秋阳 | 35,481 | 86 | 82 | 28 | 2 |
+| 段佳芮 | 40,302 | 85 | 113 | 47 | 7 |
+| 桂鸿浩 | 46,125 | 96 | 68 | 63 | 4 |
 
-| 参考论文 | TXT 中文字符数 | 图/表/算法编号提及次数* |
-|---|---:|---:|
-| 侯文武《基于多尺度特征与多模态的时序动作检测算法研究》 | 30,662 | 80 / 50 / 9 |
-| 段秋阳《基于自监督对比学习的自动模型评估研究》 | 35,481 | 82 / 28 / 2 |
-| 田玺《基于预训练模型的领域知识图谱萃取技术与问答应用》 | 30,262 | 50 / 20 / 2 |
-| 段佳芮《深度模型归因解释的评估优化研究》 | 40,302 | 113 / 47 / 7 |
-| 桂鸿浩《面向信息抽取的大型语言模型指令数据构建方法研究》 | 46,125 | 68 / 63 / 4 |
+本论文规模来自 `THESIS_ACCEPTANCE_REPORT.md:11–23`。参考论文统计来自 `reference/_text/`，页数和图表数受 TXT 抽取影响，只能作为近似指标。五篇参考论文的实际参考文献条目数无法仅凭 TXT 可靠确认。本论文参考文献为 64 条，见 `references_original.tex:1–70`。
 
-以上数据来自 `reference/_text/` 中对应 TXT。*提及次数不是实际图表数量。
+本论文的工程工作量体现在真实 API 账本、哈希锁定、五种子消融和多数据集运行。去掉这些协议工程后，剩余方法是冻结编码器上的残差适配、动态困难负例、MSE 正则和 Platt 路由。AutoBlock、DIAL 和监督式 blocking 已有相近空间适配思想，论文自己也承认这一点，`content_original.tex:96–100`。没有新的理论保证，文本候选召回已接近饱和，Anchor 消融不支持额外 R@10 收益。因此当前证据适合支撑可审计系统原型，难以支撑强算法首创主张。
 
-论文实现、数据划分、真实 API 调用账本、五种子消融和跨模态候选实验显示了一定工程工作量。但去掉成熟组件和协议工程后，剩下的是轻量残差表示适配、困难负例与 Anchor MSE 的组合设计。文本实验空间增益近饱和，Anchor 消融不支持召回收益，也没有新理论性质或组件级因果消融。因此现有证据适合支持系统实现与经验评估型贡献，不足以支撑强算法首创或普遍性能提升主张。
+## 三、方法与公式严谨性
 
-## 三、方法与公式严谨性审查
+### 1. 残差网络与 InfoNCE
 
-- **残差网络**：`content_original.tex:350–352` 与 `spatial_join_v2_kit/spatial_join_v2/calibrator_v2.py:20–39` 一致，均为输入恒等路径加残差分支并作 L2 归一化。源码将 `fc2` 权重和偏置零初始化，确保初始映射为原始空间。
-- **InfoNCE**：论文 `content_original.tex:356–358` 的一个正例、M 个负例和温度缩放交叉熵，与 `calibrator_v2.py:169–181` 的 logits 拼接及交叉熵一致。
-- **动态困难负例**：源码 `calibrator_v2.py:133–155` 每轮重新编码、稳定排序，并排除同一左对象的所有已知正例。论文描述与实现一致。少于 M 个负例时的策略没有在伪代码中说清楚，当前划分是否会触发不足分支需另行验证。
-- **Anchor/Identity MSE**：当前公式 `content_original.tex:360–362` 已将 `lambda_reg` 乘在完整 MSE 上，与源码 `loss = cross_entropy + lambda_reg * anchor_reg` 一致。旧报告中的公式不匹配指控已不适用于当前版本。
-- **Platt 校准与 ECE**：`routing_v2.py:46–76` 使用 `train_cal` 拟合 Platt 概率；ECE 及阈值选择使用 `val_select`。该 ECE 属于验证集诊断，不是独立测试估计。
-- **双阈值风险路由**：`routing_v2.py:96–126` 与算法 4.2 的网格、扫描方向、风险分母和 `<=`/`>=` 边界大体一致。阈值来自有限验证网格，不构成总体风险保证。
+论文 `content_original.tex:269–279` 与 `calibrator_v2.py:20–37` 一致。`fc2` 权重和偏置零初始化，初始映射等于原始向量空间。InfoNCE 由一个正例、24 个困难负例和温度 `0.12` 构成，源码 `calibrator_v2.py:167–181` 与公式一致。
 
-| 算法框 | 核查结果 |
+### 2. 困难负例边界
+
+动态模式每轮重新编码并排序，`calibrator_v2.py:133–151`。当某组负例数量小于 24 时，后续固定形状重排 `calibrator_v2.py:165–169` 可能报维度错误。论文在 `content_original.tex:374` 已承认这一缺陷，但没有修复或单元测试覆盖 1、23 个负例的边界。
+
+### 3. Anchor/Identity MSE
+
+当前公式 `content_original.tex:273–279` 已将 `lambda_reg` 乘在完整归一化 MSE 上，与 `calibrator_v2.py:176–181` 一致。论文把 Anchor 解释为抑制表示漂移，位置为 `content_original.tex:1030–1036`，但没有报告向量位移范数、角度变化或不同 `lambda_reg` 下的稳定性，因此该解释只能作为设计动机。
+
+### 4. 候选生成和路由
+
+候选公式 `content_original.tex:380–394` 与 `calibrator_v2.py:245–286` 一致，代码先取 Top-k，再执行 `s >= 1-r` 过滤。GBDT 在 `train_fit` 拟合，Platt 在 `train_cal` 拟合，`routing_v2.py:56–69`。ECE 实现为十个等宽区间的样本加权误差，`routing_v2.py:72–93`。
+
+双阈值扫描、分母和边界与 `routing_v2.py:96–126` 基本一致。当前伪代码已按源码先判断 `p >= tau_h` 再判断 `p <= tau_l`，`content_original.tex:440–464`。B3 的 `p=0.5` 会落入 accept。历史预测 JSON 没有保存精确概率，因此是否存在受影响样本无法从现有材料确认，`content_original.tex:643`。
+
+### 5. 算法框
+
+| 算法 | 结论 |
 |---|---|
-| 算法 4.1，`content_original.tex:367–388` | 训练循环、负例重挖、batch 更新和早停总体对应 `calibrator_v2.py:64–210`。PAWS 旧配置差异已在 `content_original.tex:364,653` 披露。 |
-| 算法 4.2，`content_original.tex:454–478` | 阈值扫描与主要不等式匹配 `routing_v2.py:96–126`。B3 相等阈值例外见本节开头。 |
-| 算法 4.3，`content_original.tex:518–533` | 正式文本盲测的预测、哈希、后读标签顺序与 `run_multimodal_v2.py:304–372` 相符。 |
+| 算法 4.1 | 训练循环、负例重挖和早停与源码一致，少于 M 个负例时存在运行错误，`content_original.tex:351–374`。 |
+| 算法 4.2 | 阈值扫描和 `<=`/`>=` 边界与源码一致，`content_original.tex:440–466`。 |
+| 算法 4.3 | 哈希后读标签顺序与 `run_multimodal_v2.py:304–372` 一致。传递闭包是 UDF 可选能力，正式运行默认关闭，`llm_udf.py:47–62`。 |
 
 ## 四、实验设计、公平性与结论边界
 
-### 防泄漏与划分
+### 1. 防泄漏协议
 
-正式文本入口 `run_multimodal_v2.py` 以空标签集合构造测试候选，完成五变体请求、预测文件落盘和哈希后才在第 372 行读取 `test_blind.csv`。因此当前正式入口不支持旧报告中“盲测前读标签”的指控。Pet 的 `confirm_pet_blind.py:230–253,311–321` 也先写预测及哈希，再读取测试标签。哈希和 JSON 字段本身不能证明历史运行过程，但脚本执行顺序与论文说明一致。
+正式文本入口使用空标签集合构造测试候选，完成五变体预测、JSONL 落盘和 SHA-256 后才读取 `test_blind.csv`，`run_multimodal_v2.py:284–288,309–322,370–374`。Pet 冻结确认同样先写预测再读标签，`confirm_pet_blind.py:230–253`。没有证据表明正式入口在盲测前读取测试标签。
 
-DBLP–ACM 是 pair-level 随机拆分，成员对象跨分区复用；PAWS 和 Pet 的 `split_members.json` 中左右对象分区交集为 0。论文应把 DBLP 结论限定为当前 pair split 条件下的结果。
+但训练阶段将完整对象向量传入校准器，动态负例在全体右对象中搜索，`run_multimodal_v2.py:206–214`、`calibrator_v2.py:133–151`。这构成无标签测试对象暴露的 transductive 风险。论文只声明标签盲，没有声明该评测设定。
 
-### 指标口径与基线
+### 2. 指标与统计
 
-- `ReviewRate = review_count / candidate_count`，DBLP Ours 为 957/6355=0.1506，PAWS Ours 为 3292/7500=0.4389。定义见 `content_original.tex:691`。
-- `Token Savings` 以 B0 输入加输出 Token 为分母，不等于账单金额。定义见 `content_original.tex:691`，摘要 PDF 第 I 页也有说明。
-- PAWS Bootstrap `n_pairs=10954` 比 union/API JSONL 10953 多 1 个未进入 Top-5 union 的测试正例键，正文说明该键不产生请求，见 `content_original.tex:793,814`。
-- Bootstrap 为 pair-level、2000 次、seed 42，见 `analysis_outputs/ch5_analysis.json`。它不能代表跨随机划分或共享对象依赖下的泛化区间。
-- Pet 五种子 w/o Anchor R@10 为 `0.6393 ± 0.0107`，Full 为 `0.6386 ± 0.0122`。论文未宣称 Anchor 提升召回，但“防漂移稳定”仍没有独立漂移指标，见 `content_original.tex:1086–1090,1178,1228`。
-- Pet 摘要、正文和图题明确标记未调用真实 VLM，Mock Oracle 是理想上界，见摘要 PDF 第 I 页及 `content_original.tex:909,954,1011,1110,1234`。
-- PAWS Ours 比 B1 多 118 次 review，Token Savings 低于 B1，F1 区间跨 0。论文结论边界基本守住，不能宣称整体优于 B1。证据见 `content_original.tex:844,899,1230,1236` 与 `analysis_outputs/ch5_analysis.json`。
+`ReviewRate`、`Token Savings`、P/R/F1 和 Candidate Recall 的公式总体与 `metrics.py:18–53`、`content_original.tex:677–685` 一致。PAWS 的 `n_pairs=10954` 与 union JSONL 10953 的差异已清楚解释，`content_original.tex:781–802`。
 
-## 五、全量数字与交叉一致性审计
+Bootstrap 实现按 pair 键独立重采样，`analyze_thesis_ch5.py:33–47`，没有按对象或实体簇处理相关性。该 CI 只能描述固定 pair 总体，不能证明对象级或跨划分泛化。
 
-| 指标/数据 | 摘要或正文定位 | 图表位置 | 代码/JSON 真值 | 是否一致 | 问题与风险 |
-|---|---|---|---|---|---|
-| 论文规模 | 验收报告“字数和结构统计” | PDF 图表目录 IV–VI | 29,665 中文字符、83 页、18 图、18 表、3 算法、64 文献 | 一致 | 页数含封面和前置页。 |
-| DBLP 分片 | `content_original.tex:629–650` | 表 5.1，PDF 第 49 页 | fit 5934/1066，cal 1483/266，val/test 各 2473/444 | 一致 | pair split 对象有重叠。 |
-| PAWS 分片 | 同上 | 表 5.1 | val 682/682、15000 候选；test 664/664、7500 候选 | 一致 | val top-k=10，test top-k=5。 |
-| Pet 分片 | 同上 | 表 5.1 | fit 1480，cal/val/test 各 1332；val/test 各 2220 候选 | 一致 | 正例对数与图片实例数需区分。 |
-| DBLP B0/Ours | `content_original.tex:748,766` | 表 5.2、图 5.4 | B0 TP/FP/FN=444/595/0，F1=.5988；Ours=436/513/8，F1=.6260、P=.4594、R=.9820 | 一致 | Ours Recall 下降，收益为质量/复核折中。 |
-| DBLP 路由数 | 摘要 PDF 第 I 页，`content_original.tex:748` | 表 5.2 | Ours reject 5398、review 957、accept 0 | 一致 | 957 是单策略 review。 |
-| DBLP ECE/R@K | 摘要 PDF 第 I 页，`content_original.tex:748` | 图 5.1–5.2 | ECE .02722→.01170，Raw Top-3 Recall=1.0000 | 一致 | ECE 为 val_select 诊断。 |
-| DBLP Token/延迟 | `content_original.tex:819` | 图 5.5 | union n=6355；input Token 均值/中位/P95/max=136.11/133/177/327；延迟 ms=352.08/338.94/504.45/1240.96 | 一致 | 是五变体 union 账本。 |
-| PAWS Ours | 摘要 PDF 第 I 页，`content_original.tex:844,852–866` | 表 5.3、图 5.6–5.8 | TP/FP/FN=639/1539/25，F1=.4497、P=.2934、R=.9623，review=3292 | 一致 | 对 B1 的 F1 优势不显著。 |
-| PAWS ECE/R@5 | 摘要 PDF 第 I 页，`content_original.tex:844` | 图 5.6–5.7 | Top-5 Recall=.9985，ECE .05295→.04318 | 一致 | 文本检索近饱和。 |
-| PAWS Token/延迟 | `content_original.tex:871,899` | 图 5.5、5.8 | union n=10953，input/output=1213051/30961；延迟均值/中位/P95/max=391.91/372.27/615.22/1846.88 ms | 一致 | 请求数大于单变体候选数。 |
-| PAWS Bootstrap | `content_original.tex:793–814,1236` | Bootstrap 表，PDF 第 56 页 | Ours-B0 F1 delta −.000527，CI [−.002847,.001292]；Ours-B1 delta .0000045，CI [−.004413,.004428] | 一致 | 区间跨 0，不能声称显著 F1 增益。 |
-| PAWS 10954/10953 | `content_original.tex:793,814` | Bootstrap 表注 | bootstrap 10954，union/API 10953 | 一致 | 额外正例键不产生 API 请求，已解释。 |
-| Pet R@10/R@20 | 摘要 PDF 第 I 页，`content_original.tex:1113–1136` | 表 5.7、图 5.16 | Raw/Cal R@10=.4617/.6569，R@20=.6186/.8281 | 一致 | 仅候选层结果。 |
-| Pet 风险计数 | `content_original.tex:1131` | 表 5.5、5.7 | alpha=.05/.15 正例拒绝错误率=.0423/.1349，AutoAccept=0 | 一致 | 经验比例不是总体保证。 |
-| Pet 五种子 | 摘要 PDF 第 I 页，`content_original.tex:1086–1090` | 表 5.6、图 5.15 | w/o Anchor .6393±.0107，Full .6386±.0122 | 一致 | 不支持 Anchor 独立召回增益。 |
-| 案例 ID/文本 | `content_original.tex:1157–1170,1200` | 表 5-case，PDF 第 68–71 页 | CSV 四行对应 `(472,226)`、`(726,649)`、`(2,1145)`、PAWS `test_blind_L_112/test_blind_R_112` | 一致 | 文本截断，不能代表总体。 |
-| 训练配置 | `content_original.tex:364,653` | 表 5.1 注 | DBLP hidden_dim=64、epochs=5、best_epoch=0；PAWS hidden_dim=256、temperature=.07、epochs=30 | 一致 | PAWS monitor/dynamic 字段缺失，文稿未推断。 |
-| 封面与版式 | 主文件 `thesis_original.tex:3–20` | PDF 第 1–2 页 | 占位字段、`BlindReview=false`；日志最大 Overfull hbox 249.73376 pt | **不合格** | 标题实际被裁切，需先修复。 |
+### 3. 消融、Mock Oracle 与基线
+
+Pet w/o Anchor 与 Full 的 R@10 分别为 `0.6393±0.0107` 和 `0.6386±0.0122`，`content_original.tex:1036–1045`。论文没有宣称 Anchor 提高召回，这一点是诚实的，但 RQ2 的独立归因仍不足。
+
+Pet 冻结结果记录 `real_vlm_called=false`，`summary_pet_test_blind.json:protocol`，正文位置为 `content_original.tex:1096–1119`。Pet 结果只能作为候选层、概率层和理想 Mock Oracle 上界，不能解释为真实 VLM F1 或真实费用。
+
+B1、B2、Ours 同时改变候选空间、概率模型和路由。DBLP–ACM 中三者完全相同，`summary_v2.json:variants`。PAWS 中 Ours 比 B1 多 118 次 review，Token Savings 低于 B1，且 F1 CI 跨 0，`content_original.tex:885–887`、`ch5_analysis.json:bootstrap_ours_vs_b1`。论文应继续维持收窄后的结论。
+
+## 五、数字与交叉一致性审计
+
+| 指标 | 正文/图表位置 | JSON/源码真值 | 结论 |
+|---|---|---|---|
+| PDF 页数 | 验收报告 `:7,46,67,73` | 当前 `pdfinfo` 为 81 页 | 验收报告保留了 82、83、81 页历史记录，应标明最终版本 |
+| DBLP B0 | `content_original.tex:751`，PDF 第 55 页 | TP/FP/FN=444/595/0，F1=.5988 | 一致 |
+| DBLP Ours | `content_original.tex:755,822` | TP/FP/FN=436/513/8，F1=.6260 | 一致 |
+| DBLP ReviewRate | `content_original.tex:752–755` | 957/6355=.1506 | 一致 |
+| DBLP ECE | `content_original.tex:736` | .02722→.01170 | 一致，属于 val_select |
+| PAWS Ours | `content_original.tex:851–855` | TP/FP/FN=639/1539/25，F1=.4497 | 一致 |
+| PAWS Token Savings | `content_original.tex:855,887` | .562424 | 一致，低于 B1 |
+| Pet Top-10 Recall | `content_original.tex:1101–1119`，PDF 第 66 页 | .4617→.6569 | 一致，属于候选层 |
+| Pet ECE | `content_original.tex:1119` | .32206→.01532 | 一致，属于 test_blind 事后诊断 |
+| Anchor 五种子 | `content_original.tex:1036–1045` | .6393±.0107 vs .6386±.0122 | 一致 |
+| PAWS 10954/10953 | `content_original.tex:781–802` | 多出的键为未进候选的正例 | 一致 |
+| DBLP Bootstrap Recall CI | `content_original.tex:789–798` | JSON 为 `[-0.0320366,-0.0067720]`，正文为 `[-0.0318,-0.0066]` | **不一致，必须重生成** |
+| DBLP latency P95 | `content_original.tex:759,826` | summary 为 504.43 ms，analysis 为 504.448 ms | 计算口径未说明 |
+| PAWS latency P95 | `content_original.tex:859,891` | summary 为 615.08 ms，analysis 为 615.22 ms | 计算口径未说明 |
+| 案例 pair | `content_original.tex:1145–1158` | `case_study.csv` 四行完全对应 | 一致 |
 
 ## 六、图表、排版、引用与写作硬伤
 
-- PDF 第 1 页的中英文标题横向裁切，第 2 页存在身份占位字段。日志 `thesis_original.log:1642,1647` 报告 134.07495 pt 与 249.73376 pt Overfull hbox，英文标题页 `:1659` 有 106.74445 pt。已通过渲染 PDF 前两页确认。
-- 日志还报告 Overfull vbox 最大 228.96573 pt，见 `thesis_original.log:1963,1989`；案例表超宽 2.2433 pt，见 `:2009` 与 `content_original.tex:1156–1166`。验收报告记录编译成功，但成功编译不等于版面合格。
-- 18 张图、18 张表、3 个算法的编号和题注可由 `content_original.tex:233–1216`、PDF 图表目录与正文引用核对。全部图的坐标轴、图例、字体和每页表格视觉质量是否均合格，无法从现有核查确认，须逐页人工检查。
-- 最终参考文献列表位于 `body/graduate/post/references_original.tex`，共 64 条。主文件输入该文件，`body/ref.bib` 并非最终 PDF 使用的参考文献源。逐条外部核验真实性、引用语境及出版信息，无法从现有材料确认；重点核实 2025–2026 年条目及预印本状态。
-- 第二章 2.5–2.10 连续讨论比较维度、统一框架、目标区别、指标、研究空缺和矩阵规则，见 `content_original.tex:174–204` 及 PDF 目录第 III 页，重复感明显。
-- 第五、六章重复交代 Anchor 无召回增益、PAWS 负收益、Pet 无真实 VLM、Token 不等于金额，见 `content_original.tex:1170–1195,1228–1238`。透明披露需要保留，但多次复述挤占分析篇幅。
-- “Anchor 主要用于防漂移稳定”属于设计解释，缺少独立漂移指标，见 `content_original.tex:1086–1090,1228`。
+最终 PDF 第 2 页仍有模板占位字段。最新日志仍有封面标题 `Overfull \\hbox` 8.33191 pt 和 28.1795 pt，`thesis_original.log:1642,1647`。Pet 图表第 52–53 页已人工核验完整显示，`THESIS_ACCEPTANCE_REPORT.md:71–75`。全部 18 图坐标轴、图例、单位和打印可读性无法从现有材料完全确认。
 
-## 七、模拟答辩委员会连环追问
+静态扫描发现以下标签只出现于题注定义，正文没有规范 `\\ref` 引用。图 3.1，图 5.4、5.6、5.7、5.8、5.9、5.11、5.13、5.14、5.15、5.16，以及表 2.1、3.1、3.2、4.1、5.1、5.2、5.3、5.4、5.7、6.1。扫描范围为 `content_original.tex:120–1216`。
 
-| 问题 | 评委考察点 | 现有材料下稳妥回答边界与证据 |
-|---|---|---|
-| 1. 去掉成熟组件后，独立算法贡献是什么？ | 创新是否被工程包装放大 | 只能主张残差校准、困难负例与 Anchor 的组合设计及指定数据上的经验结果，不能主张新理论或普遍优越性。`content_original.tex:348–390,1213` |
-| 2. DBLP 左右对象跨分区重叠，为何结果可解释为泛化？ | 划分有效性 | 应承认 pair-level 随机划分，不声称未见对象泛化。`data/dblp_acm_join/split_members.json`、`prepare_dblp_acm_data.py:30,93–135` |
-| 3. 正式入口是否在盲测前读测试标签？ | 协议真实性 | 当前代码显示空标签构候选，推理和哈希后读标签；遗留 `run_e2e_v2.py` 不是论文正式入口。`run_multimodal_v2.py:224–226,304–372` |
-| 4. Anchor 防漂移的直接测量是什么？ | 归因与证据边界 | 当前只有候选召回消融，无独立漂移量化；Full R@10 也不高于 w/o Anchor。`content_original.tex:1086–1090,1228` |
-| 5. PAWS 多 118 次 review 且 Token Savings 低于 B1，部署价值是什么？ | 负收益是否回避 | 只能按应用召回偏好讨论；Recall 区间为正但 F1 区间跨零，不能称全面优于 B1。`analysis_outputs/ch5_analysis.json`、`content_original.tex:1230,1236` |
-| 6. Pet 哪些数字来自真实 VLM？ | Mock Oracle 边界 | 没有真实 VLM 调用；R@K 是候选指标，F1 是理想 Mock Oracle 上界。摘要 PDF 第 I 页、`summary_pet_test_blind.json`、`content_original.tex:1110` |
-| 7. Token Savings 为什么不能换算费用？ | 成本定义 | 没有价格表、生产重试或完整账单信息。`content_original.tex:691,871,899` |
-| 8. PAWS Bootstrap 10954 比 union JSONL 多 1 是什么？ | 统计总体 | 一个测试正例未进 Top-5 union 候选，但纳入 pair 重采样，不产生请求。`content_original.tex:793,814` |
-| 9. DBLP 校准器训练 5 epoch 后 best_epoch=0，训练收益在哪里？ | 训练效果与目标 | audit 显示 epoch 0 Recall@10 已为 1.0，后续未更高；不能用 loss 下降替代候选收益。`results_v2/dblp_acm_test_deepseek/summary_v2.json` 的 `calibrator_audit` |
-| 10. B3 概率恰为 0.5 时接受还是拒绝？ | 边界定义 | 代码最终接受，伪代码拒绝优先；实际概率及受影响数量无法从 JSON 确认。`routing_v2.py:122–126`、`content_original.tex:472–475` |
-| 11. Bootstrap 能证明跨划分稳定吗？ | 统计显著性范围 | 不能，只是固定 pair 总体的经验区间。`analysis_outputs/ch5_analysis.json`、`content_original.tex:1188,1238` |
-| 12. 文本候选召回饱和时，空间校准主要价值是什么？ | 研究问题与结果是否对应 | 文本结果主要支撑概率分流与工作量折中，显著候选提升出现在 Pet 候选层。`content_original.tex:748,844,1234` |
+第二章 `content_original.tex:174–204` 重复讨论任务对象、真值、成本单位和评价分母。第五、六章重复说明 Anchor 无额外召回收益、PAWS 负收益、Pet 无真实 VLM 和 Token 不等于账单金额，位置为 `content_original.tex:897–918,1008–1030,1135–1203`。必要边界应保留，重复警示应压缩。
 
-## 八、按严重程度排序的返修清单
+64 条参考文献均被源稿引用。`references_original.tex:12` 的 SemJoin 条目缺页码和 DOI，`references_original.tex:64` 的 DeepSeek 技术报告格式与其他条目不统一。条目的真实性、出版状态和引用语境无法仅凭仓库完全确认。
 
-### P0（送审前必须修）
+## 七、模拟答辩委员会问题
 
-1. **修复封面和提交字段。**位置：PDF 第 1–2 页、`thesis_original.tex:3–20`。问题：标题被裁切、身份字段占位、盲审开关未处理。验证标准：按实际提交与匿名要求填字段并重编译，逐页渲染后标题完整在版心内，PDF 不再出现模板占位文字。
-2. **处理 DBLP–ACM 对象重叠。**位置：`prepare_dblp_acm_data.py:30,93–135`、`split_members.json`、`content_original.tex:629–650,1188`。问题：pair split 重用了大量左右对象。验证标准：增加对象隔离评测并报告 R@K、F1、成本；若本轮无法补实验，则在摘要、结论和有效性声明中明确限定为 pair-level 结果。
-3. **统一 B3 相等阈值语义。**位置：`routing_v2.py:122–126`、`content_original.tex:472–475,666`。问题：`p=0.5` 的源码与伪代码决策冲突。验证标准：明确唯一规则，同步代码和算法框，并用边界单元测试验证。
+1. 去掉 GBDT、Platt、UDF 和哈希协议后，独立算法贡献是什么？只能主张组合式空间适配，不能主张新理论或普遍优越性，证据为 `content_original.tex:525,1213`。
+2. DBLP–ACM 对象跨分片重复，为什么仍谈泛化？应承认只代表 pair-level 条件，证据为 `content_original.tex:639`。
+3. 测试对象向量是否参与困难负例挖掘？代码 `run_multimodal_v2.py:206–214` 支持存在 transductive 风险。
+4. Anchor 的实证收益在哪里？只能回答为设计动机，R@10 由 w/o Anchor 略高，证据为 `ablation_summary.json`。
+5. PAWS Ours 比 B1 多 118 次 review 且 Token Savings 更低，部署价值是什么？只能按召回偏好解释，不能称全面优于 B1。
+6. Pet 哪些数字来自真实 VLM？回答为没有真实 VLM 调用，证据为 `summary_pet_test_blind.json:protocol.real_vlm_called=false`。
+7. Token Savings 为什么不能换算费用？当前没有价格、重试计费和生产硬件口径，证据为 `content_original.tex:677–680,1164`。
+8. PAWS 的 10954 与 10953 分别是什么？回答为 Bootstrap 总体与 union 请求，额外正例不产生请求，证据为 `content_original.tex:781–802`。
+9. DBLP 校准器 epoch 0 已达到 R@10=1.0，训练收益在哪里？只能承认该数据集候选空间已饱和，证据为 `summary_v2.json:calibrator_audit`。
+10. B3 的 `p=0.5` 接受还是拒绝？源码先判断 `>= tau_h`，因此接受。受影响样本数量无法确认，证据为 `routing_v2.py:122–126`。
+11. Bootstrap 能证明跨划分稳定吗？不能，它只描述固定 pair 总体，证据为 `analyze_thesis_ch5.py:33–47`。
+12. 文本候选召回饱和时，空间校准带来什么？主要支撑 Platt 路由的工作量分析，显著候选提升只出现在 Pet 候选层。
 
-### P1（强烈建议修）
+## 八、返修清单
 
-1. **补充组件消融或收窄因果语言。**位置：`content_original.tex:1050–1100,1178,1228`。问题：组件独立收益与“防漂移”没有充分证据。验证标准：固定其余设置逐项消融，报告多种子均值、样本标准差和配对差区间；若不补实验，将防漂移表述限定为设计动机。
-2. **压缩第二章重复框架。**位置：`content_original.tex:174–204`。验证标准：合并重复小节，每节保留具体文献对照结论，而非重复复述比较规则。
-3. **明确 ECE 的验证集属性。**位置：`content_original.tex:748,844` 与 `routing_v2.py:46–76`。验证标准：图题、表题、正文统一标记为 val_select ECE；如报告测试 ECE，必须说明其仅事后诊断、不用于调参。
-4. **逐页核验图表。**位置：PDF 图表目录 IV–VI、`content_original.tex:233–1216`。验证标准：对 18 图、18 表、3 算法逐项记录引用、刻度、单位、图例、可读性与边界，修复所有越出版心项目。
-5. **逐条核验 64 篇参考文献。**位置：`body/graduate/post/references_original.tex`。验证标准：与 DOI 或出版方记录核对作者、标题、年份、卷期页码、出处和正文引用语境，重点核查 2025–2026 年文献与预印本。
+### P0
 
-### P2（排版与说明优化）
+1. **封面字段与匿名设置**。位置为 `thesis_original.tex:4–19` 和 PDF 第 1–2 页。验证标准是最终 PDF 不出现模板占位文字，匿名设置与提交要求一致。
+2. **处理 DBLP 对象重叠和 transductive 训练**。位置为 `split_members.json`、`run_multimodal_v2.py:206–214` 和 `content_original.tex:639`。验证标准是补充对象互斥重跑，或明确全文只支持 pair-level/transductive 结论。
+3. **修复表 6.1 表号**。位置为 `content_original.tex:1182–1186` 和 PDF 第 70 页。验证标准是表 6.1 的每个证据定位都指向实际 PDF 表格。
+4. **同步 Bootstrap CI 和延迟 P95**。位置为 `content_original.tex:789–798,826,859`、`ch5_analysis.json` 和 `summary_v2.json`。验证标准是统一脚本重新生成正文、图表和 JSON，数值逐项一致。
 
-1. **减少重复局限说明。**位置：`content_original.tex:1170–1195,1228–1238`。验证标准：结果章节保留一次误差分析，第六章集中总结限制，摘要只留必要边界。
-2. **说明困难负例不足时的处理。**位置：`content_original.tex:367–390`、`calibrator_v2.py:133–155`。验证标准：给出最小可用负例数或明确不足时跳过/报错规则，并提供对应测试。
-3. **修正案例表和浮动体留白。**位置：`content_original.tex:1156–1166`、日志 `:1989,2009`。验证标准：表格完整处于版心，分页无异常大块留白，相关 Overfull 提示消除。
+### P1
+
+1. 增加对象级或实体簇级 bootstrap，位置为 `analyze_thesis_ch5.py:33–47`。
+2. 增加 Anchor 漂移指标和固定其余条件的组件消融，位置为 `content_original.tex:1030–1045`。
+3. 修复困难负例不足时的固定形状重排错误，位置为 `calibrator_v2.py:145–169`。
+4. 在每个 ECE 图题和表头中标明 `val_select` 或 `test_blind`。
+5. 为全部图表补齐规范正文引用，并校正第 5 章表号映射。
+6. 逐条核验 64 篇参考文献，尤其是 2025–2026 年条目。
+
+### P2
+
+1. 消除封面标题 Overfull hbox，位置为 `thesis_original.log:1642,1647`。
+2. 压缩第五、六章重复的限制性说明。
+3. 统一源稿表标签命名，使标签与实际章节表号一致。
+
+## 结论
+
+当前稿件具备较完整的工程实现、审计日志和结果披露，正式盲测的标签读取顺序也有代码证据支持。封面占位、表号错引、数字不同步、DBLP 对象级协议缺陷和方法创新归因不足，任何一项都可能在盲审或答辩中触发实质性追问。建议完成全部 P0 项，并至少完成对象隔离说明、统计口径统一和 Anchor 归因收窄后，再提交外审。
