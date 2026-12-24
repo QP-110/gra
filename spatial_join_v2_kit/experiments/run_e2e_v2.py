@@ -1,12 +1,15 @@
 """
-Spatial Join v2 端到端实验与 5 组基线消融脚本
-严格四分片防泄漏协议：train_fit / train_cal (自然分布) / val_select / test_blind
+Spatial Join v2 端到端实验与 5 组基线消融脚本（早期调试/遗留入口）。
+本脚本读取 tableA/tableB/test.csv，不用于生成论文 v2 test_blind 盲测结果。
+论文正式文本盲测入口为 experiments/run_multimodal_v2.py，该入口在完成五变体预测
+及 SHA-256 落盘后才读取 test_blind.csv。Pet 冻结确认入口为
+experiments/confirm_pet_blind.py。
 
 用法示例：
   # 1. 本地使用 DeepMatcher 格式数据集 + Mock UDF 快速联调
   python3 experiments/run_e2e_v2.py --data_dir data/dblp_acm --out_dir results_v2/dblp_acm --udf mock
 
-  # 2. 正式标签盲运行（接入 DeepSeek API）
+  # 2. 本示例仅供遗留数据格式联调，不是论文正式盲测运行方式
   export DEEPSEEK_API_KEY="sk-..."
   python3 experiments/run_e2e_v2.py --data_dir data/dblp_acm --out_dir results_v2/dblp_acm --udf deepseek --top_k 10
 """

@@ -6,7 +6,7 @@
 
 针对非结构化对象连接中候选空间庞大、通用向量相似度与连接谓词不一致以及昂贵复核负担较高的问题，本文提出并实现一种可审计的空间校准连接流程。该流程以锚点/恒等正则约束的轻量残差校准器调整表示空间，使用自然分布 Platt 概率校准进行分流，并通过双阈值将候选划分为自动接受、自动拒绝和 UDF 复核区域；五组变体共享一次去重后的 UDF 并集请求，并以 JSONL 哈希锁定预测后再读取冻结测试标签。
 
-在 DBLP--ACM 的 text、test\_blind、DeepSeek 评测中，Ours 的 F1 为 0.6260，相比 B0 的 0.5988 提升 +0.0272；实际调用 957 次，ReviewRate=0.1506，Token 节省率为 85.0227%。BGE 的 Top-3 候选召回已为 1.0000，ECE 从 0.02722 降至 0.01170。PAWS 的 Ours 在 3292/7500 个候选进入复核，ReviewRate=0.4389，F1=0.4497，Token 节省率为 56.2424%，ECE 从 0.05295 降至 0.04318，Top-5 Recall=0.9985。对 DBLP--ACM 和 PAWS 这类强文本编码器场景，主要收益来自自然分布 Platt 分流降本，Ours 与 B1 的调用量在 DBLP--ACM 持平、在 PAWS 略高。对细粒度视觉连接 Oxford--IIIT Pet，空间校准使 test\_blind 的 Top-10 Recall 从 0.4617 提升至 0.6569（+19.52 pp），Top-20 从 0.6186 提升至 0.8281，ECE 从 0.32206 降至 0.01532；alpha=0.05/0.15 的自动拒绝正例错误率分别为 0.0423/0.1349，AutoAccept 均为 0。Pet 五种子消融中，Calibrated w/o Anchor 与 Calibrated Full 在 R@10 分别为 0.6393±0.0107 和 0.6386±0.0122，未见显著差异；相对 Naive Adapter 的主要增益来自轻量残差结构、动态困难负例和 train\_cal 早停，Anchor 项主要用于防漂移稳定。上述 Pet 结果不是 VLM 端到端 F1。
+在 DBLP--ACM 的 text、test\_blind、DeepSeek 评测中，Ours 的 F1 为 0.6260，相比 B0 的 0.5988 提升 +0.0272；Ours 单策略复核 957 次（五变体并集 API 账本共 6,355 条记录），ReviewRate=0.1506，Token Savings 为 85.0227%。Token Savings 不等同于实际账单金额。BGE 的 Top-3 候选召回已为 1.0000，ECE 从 0.02722 降至 0.01170。PAWS 的 Ours 在 3292/7500 个候选进入复核，ReviewRate=0.4389，F1=0.4497，Token Savings 为 56.2424%，ECE 从 0.05295 降至 0.04318，Top-5 Recall=0.9985。对 DBLP--ACM 和 PAWS 这类强文本编码器场景，主要收益来自自然分布 Platt 分流降本，Ours 与 B1 的调用量在 DBLP--ACM 持平、在 PAWS 略高。Pet 的离线候选召回与 Mock Oracle 理想上界分析（未调用真实 VLM）显示，空间校准使 test\_blind 的 Top-10 Recall 从 0.4617 提升至 0.6569（+19.52 pp），Top-20 从 0.6186 提升至 0.8281，ECE 从 0.32206 降至 0.01532；alpha=0.05/0.15 的自动拒绝正例错误率分别为 0.0423/0.1349，AutoAccept 均为 0。Pet 五种子消融中，Calibrated w/o Anchor 与 Calibrated Full 在 R@10 分别为 0.6393±0.0107 和 0.6386±0.0122，未见显著差异；相对 Naive Adapter 的主要增益来自轻量残差结构、动态困难负例和 train\_cal 早停，Anchor 项主要用于防漂移稳定。上述 Pet 结果不是 VLM 端到端 F1。
 
 **关键词：** 非结构化数据连接；空间校准；残差正则；Platt 校准；双阈值分流；UDF 复核；质量—工作量折中
 
@@ -57,7 +57,7 @@
 围绕上述挑战，本文提出以下研究问题：
 
 1. **RQ1：** 空间校准对真实连接的候选覆盖有何影响？
-2. **RQ2：** 轻量残差结构、保形正则与早停对校准器泛化有何作用？
+2. **RQ2：** 轻量残差结构、恒等锚定正则（Anchor/Identity MSE 正则）与早停对校准器泛化有何作用？
 3. **RQ3：** 自然分布概率校准对双阈值风险分流有何影响？
 4. **RQ4：** 双阈值分流与跨变体并集去重/缓存对远程复核工作量有何影响？
 5. **RQ5：** 标签盲评测与哈希锁定协议是否支持结果可复核？
@@ -96,7 +96,7 @@
 
 端到端实体解析综述把数据准备、实体索引、候选生成、匹配与结果处理放回同一工作流考察，强调真实任务的规模、多样性和数据质量会共同影响系统设计[22]。神经实体匹配综述则按 ER 流程环节梳理神经网络的使用方式，说明学习模型不只用于最终二分类，也可能介入表示、阻塞及其他阶段[23]。这两类综述补充了本文的系统定位：评估对象应是明确任务协议下的流水线，而不是脱离候选来源和复核规则的孤立分类器。与此同时，综述覆盖的任务与方法远广于本文原型；WDC 双部图转换和 oracle 复核属于 v1 历史诊断设置；v2 还在 DBLP--ACM、PAWS 和 Oxford--IIIT Pet 上按冻结协议评估，不能把任何单一数据集结果外推为综述中端到端方法的普遍验证。
 
-AutoBlock 通过学习相似性保持表示并执行近邻检索来生成候选[3]。DIAL 将 blocker 与 matcher 联合纳入主动学习过程，并比较多种 blocker 训练目标；其结果提示对比式目标在其设定中优于三元组目标[4]。这些工作说明监督空间变换与近邻候选生成已有直接先例，本文不能把“学习表示后做近邻检索”单独作为未经对照的创新。本文 v2 采用冻结 BGE/CLIP 编码器上的轻量残差校准与对比学习，训练包含动态困难负例、Anchor/Identity 保形正则，并以 train\_cal Recall@10 早停；相关工作仅作为设计参照。
+AutoBlock 通过学习相似性保持表示并执行近邻检索来生成候选[3]。DIAL 将 blocker 与 matcher 联合纳入主动学习过程，并比较多种 blocker 训练目标；其结果提示对比式目标在其设定中优于三元组目标[4]。这些工作说明监督空间变换与近邻候选生成已有直接先例，本文不能把“学习表示后做近邻检索”单独作为未经对照的创新。本文 v2 采用冻结 BGE/CLIP 编码器上的轻量残差校准与对比学习，训练包含动态困难负例、Anchor/Identity 恒等锚定正则（Anchor/Identity MSE 正则），并以 train\_cal Recall@10 早停；相关工作仅作为设计参照。
 
 这些方法之间的关键差异不只在网络结构，还在训练监督和优化对象。AutoBlock 关注如何自动学习 blocker，并在候选生成环节减少不必要的比较[3]；DIAL 将主动标注循环、索引式 blocker 和 matcher 放在联动流程中考察[4]；DeepER 和 Ditto 则分别代表记录级分布式表示结合 blocking、以及基于序列化记录对的预训练语言模型判别[19][20]。因此，本文的残差校准器不应被理解为替代所有匹配器，而是一个针对候选邻域的轻量表示适配模块。要证明其边际作用，需要在相同数据划分、候选预算和后续判定流程下比较 raw cosine 与校准表示；单独引用这些论文的结果不能替代本文消融。
 
@@ -152,7 +152,7 @@ LOTUS 将语义操作纳入声明式数据处理，并研究 reference algorithm
 
 #### 2.6.1 表示学习目标与候选目标的区别
 
-对比学习塑造表示空间的相对关系，候选召回则检验真值是否进入指定 Top-k 和缺口预算[26][27]。本文冻结 BGE/CLIP 编码器，仅训练带恒等路径的轻量残差校准器，并加入 Anchor/Identity 保形正则、动态困难负例和 train\_cal 早停。该设计用于隔离空间适配作用，不能由训练损失直接推出候选覆盖或跨域泛化。
+对比学习塑造表示空间的相对关系，候选召回则检验真值是否进入指定 Top-k 和缺口预算[26][27]。本文冻结 BGE/CLIP 编码器，仅训练带恒等路径的轻量残差校准器，并加入 Anchor/Identity 恒等锚定正则（Anchor/Identity MSE 正则）、动态困难负例和 train\_cal 早停。该设计用于隔离空间适配作用，不能由训练损失直接推出候选覆盖或跨域泛化。
 
 当前原型使用精确矩阵检索，以分离表示误差和近似索引误差；候选数量减少不等于底层检索计算量同比下降。若改用 ANN，还需另行报告索引资源和近邻召回[28]。
 
@@ -164,7 +164,7 @@ LOTUS 将语义操作纳入声明式数据处理，并研究 reference algorithm
 
 #### 2.6.3 本文研究空缺的可检验表述
 
-本文的组合空缺被表述为五个可检验问题：RQ1 评估空间校准对候选覆盖的影响；RQ2 评估轻量残差结构、保形正则与早停对校准器泛化的作用；RQ3 评估自然分布概率校准对双阈值风险分流的影响；RQ4 评估双阈值分流与跨变体并集去重/缓存对远程复核工作量的影响；RQ5 评估标签盲评测与哈希锁定协议的可复核性。WDC 只提供 v1 历史诊断证据，v2 证据来自 DBLP–ACM、PAWS 和 Oxford–IIIT Pet 的冻结运行。
+本文的组合空缺被表述为五个可检验问题：RQ1 评估空间校准对候选覆盖的影响；RQ2 评估轻量残差结构、恒等锚定正则（Anchor/Identity MSE 正则）与早停对校准器泛化的作用；RQ3 评估自然分布概率校准对双阈值风险分流的影响；RQ4 评估双阈值分流与跨变体并集去重/缓存对远程复核工作量的影响；RQ5 评估标签盲评测与哈希锁定协议的可复核性。WDC 只提供 v1 历史诊断证据，v2 证据来自 DBLP–ACM、PAWS 和 Oxford–IIIT Pet 的冻结运行。
 
 #### 2.6.4 文献比较矩阵的使用规则
 
@@ -286,11 +286,13 @@ $$q=\mathrm{normalize}\left(x+f_2(\mathrm{drop}(\mathrm{GELU}(\mathrm{LN}(f_1(x)
 
 $$L_{\mathrm{contrast}}=-\frac{1}{|\mathcal{B}|}\sum_{i\in\mathcal{B}}\log\frac{\exp(q_i^\top p_i/\tau)}{\exp(q_i^\top p_i/\tau)+\sum_{m=1}^{M}\exp(q_i^\top n_{i,m}/\tau)},\qquad M=24,\;\tau=0.12.$$
 
-总损失在对比损失之外加入 Anchor/Identity 正则。该正则同时作用于 batch 内的 anchor $q$、正例 $p$ 和 $M$ 个困难负例 $n$，并在样本与特征维度上取均方误差（MSE）：
+总损失在对比损失之外加入恒等锚定正则（Anchor/Identity MSE 正则）。该正则同时作用于 batch 内的 anchor $q$、正例 $p$ 和 $M$ 个困难负例 $n$，并在样本与特征维度上取均方误差（MSE）：
 
-$$\begin{aligned}L&=L_{\mathrm{contrast}}+\lambda_{reg}\frac{1}{(2+M)|\mathcal{B}|D}\\&\quad\cdot\sum_{i\in\mathcal{B}}\sum_{d=1}^{D}\left[(q_{i,d}-x_{i,d})^2+(p_{i,d}-x^+_{i,d})^2+\sum_{m=1}^{M}(n_{i,m,d}-x^-_{i,m,d})^2\right],\\&\lambda_{reg}=0.5.\end{aligned}$$
+$$\begin{array}{l}L_{\mathrm{total}}=L_{\mathrm{contrast}}+\lambda_{reg}\cdot\frac{1}{(2+M)|\mathcal{B}|D}\\[2pt]\qquad\sum_{i\in\mathcal{B}}\sum_{d=1}^{D}\Bigl[(q_{i,d}-x_{i,d})^2+(p_{i,d}-x^+_{i,d})^2\\[2pt]\qquad\qquad+\sum_{m=1}^{M}(n_{i,m,d}-x^-_{i,m,d})^2\Bigr],\qquad\lambda_{reg}=0.5.\end{array}$$
 
 该项将原始预训练空间作为锚点，降低小样本训练把冻结编码器几何拉离有效区域的风险。每轮结束在与 train\_fit 成员无关的 train\_cal 候选上计算 Recall@10，并保存最佳 checkpoint。epoch 0 保留原始 CLIP/BGE 空间，因此早停最差也可退回 raw 表示。
+
+上述 64 维隐藏层、温度 $0.12$ 和早停设置对应 DBLP--ACM 与 Pet 的当前默认配置。PAWS 冻结 DeepSeek 主结果沿用早期配置（hidden\_dim=256、temperature=0.07、epochs=30），受真实 API 预算限制保留为冻结结果；该结果的审计 JSON 未记录早停 monitor 或 dynamic\_negatives 字段，因此不据字段缺失推断其开关状态。
 
 #### 算法 4.1 动态困难负例与 Anchor 正则的残差校准训练
 
@@ -481,7 +483,7 @@ HNSW 等近似检索以图索引构建和查询遍历替代精确全量比较，
 
 原型实现包含冻结多模态编码、残差空间校准、Top-k 近邻候选生成、自然分布 GBDT/Platt 概率校准、双阈值路由和可替换 Pair-UDF。v1 的 WDC 实验保留为诊断基线与历史对照，用于说明候选覆盖、分流和缓存账本的分析方法；本章不把 v1 的 oracle callback 当作真实 API 费用，也不以其旧指标覆盖 v2 的冻结结果。
 
-所有 v2 实验采用四分片协议：train\_fit 用于拟合，train\_cal 用于早停和校准，val\_select 用于阈值选择，test\_blind 只用于最终一次计分。成员清单不含标签；正式 test\_blind 运行遵循预测先落盘哈希、后唯一一次读取标签的顺序。
+所有 v2 实验采用四分片协议：train\_fit 用于拟合，train\_cal 用于早停和校准，val\_select 用于阈值选择，test\_blind 只用于最终一次计分。正式文本盲测入口为 `experiments/run_multimodal_v2.py`，Pet 冻结确认入口为 `experiments/confirm_pet_blind.py`。前者以空标签集合构造 test\_blind 候选，完成五组变体推理、预测文件落盘并计算各自 SHA-256 后，才一次性读取 `test_blind.csv`；遗留调试入口 `experiments/run_e2e_v2.py` 不用于论文 v2 盲测结果。
 
 表 5-1 汇总本地数据文件中的四分片行数和正例数。DBLP--ACM 的左右表来自原始 DeepMatcher 的 tableA/tableB，代码把 title、authors、venue、year 依次拼接为 payload，连接真值沿用原始 split CSV 中 label=1 的对象对；左右表规模为 2616 和 2294。PAWS 的左表是 sentence1，右表是 sentence2，真值为原始 PAWS label=1，左右表各有 4500 行。Oxford--IIIT Pet 的左右表是图片路径，代码按 37 个品种构造严格互斥的左右侧，同一品种跨侧对象组成真值，左右表各有 1480 行。训练阶段候选生成只在内存中使用，当前结果目录没有保存 train\_fit 和 train\_cal 的候选计数，训练阶段候选在内存中动态生成，未落盘静态计数，因此对应单元以破折号表示。
 
@@ -504,6 +506,8 @@ HNSW 等近似检索以图索引构建和查询遍历替代精确全量比较，
 
 
 表注：DBLP--ACM 的 split CSV 同时包含正负样本；PAWS 与 Oxford--IIIT Pet 的 split CSV 仅存储正例对，因此后两者表中的样本数等于正例对数。PAWS 的 val\_select 结果使用 `top_k=10`，test\_blind 结果使用 `top_k=5`，所以候选数分别为 15000 和 7500。
+
+校准器配置说明：DBLP--ACM 与 Pet 使用当前默认配置（hidden\_dim=64、temperature=0.12、dynamic\_negatives=true、early\_stopping=true）。PAWS 冻结 DeepSeek 主结果由早期配置（hidden\_dim=256、temperature=0.07、epochs=30）生成，受真实 API 预算限制保留为冻结结果；其 JSON 未记录 monitor 与 dynamic\_negatives 字段，不据此推断相关开关状态。
 表 5-2 给出五组变体的正式定义。B0 的阈值范围覆盖全部候选，因而只用于全量 Pair-UDF 复核对照；B3 使用固定的 0.5 分界且不调用 UDF。test\_blind 上各变体的 review pair 由共享 Pair-UDF 取并集后请求一次。
 
 **表 5-2 五组变体定义**
@@ -825,6 +829,8 @@ DeepSeek FP 则出现在 review 路径，说明高层语言判断仍可能过宽
 | PAWS Ours–B1 | Recall | +0.0136 | [0.0030, 0.0249] | 否 |
 
 Bootstrap 重采样总体由两变体预测 pair 并集及 test_blind 正例键构成，缺失预测按负处理。DBLP–ACM 的 Ours 与 B0 差异区间不跨 0，表现为 Precision/F1 上升但 Recall 下降。Ours 与 B1 文件逐 pair 相同。PAWS 的 Ours 与 B0 的三项区间均触及 0；相对 B1，Recall 差异为正但 F1、Precision 区间跨零，结论应限于冻结候选集合内部。
+
+表注：PAWS 的 `n_pairs=10954` 包含 1 个未进入 Top-5 union 候选的 `test_blind` 正例键，该键不产生 API 请求。
 
 **表 5-12 真实预测案例与错误机制**
 
