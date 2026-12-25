@@ -86,3 +86,14 @@
 - 在 `_thesis_review_bundle_stage/zjuthesis/` 连续运行两遍 `xelatex -interaction=nonstopmode thesis_original.tex`，退出码分别为 `0` 和 `0`。最终 `thesis_original.log` 未检出 `LaTeX Error`、`Missing character`、`Undefined reference` 或未定义 citation。
 - 对 `_thesis_review_bundle_stage/` 文本文件扫描 `504.43`，命中数为 `0`。本轮未调用外部 API，未修改 `spatial_join_v2_kit/results_v2/` 中任何既有结果 JSON，未改动 `calibrator_v2.py`、`routing_v2.py` 核心逻辑，封面个人信息占位符保持不变。编译辅助目录未纳入版本控制。
 
+
+## 2026-12-25 封面信息更新
+
+- 已填写申请人姓名：李振涛。
+- 已填写学号：22451323，并同步显示于中文封面顶部学号栏。
+- 已填写指导教师：杨智慧。
+- 已填写所在学院：软件学院。
+- 专业保持为人工智能，研究方向保持为非结构化数据连接，年级参数保持为 2026。
+- 合作导师、中国图书分类号、密级与保密期限、论文递交日期均按作者要求留空。
+- `BlindReview=false` 保持不变，表示当前生成普通提交版封面并显示已填写的个人信息。
+- 连续运行两遍 `xelatex -interaction=nonstopmode thesis_original.tex`，退出码均为 0。未发现 `LaTeX Error`、`Missing character`、未定义引用或未定义 citation。
