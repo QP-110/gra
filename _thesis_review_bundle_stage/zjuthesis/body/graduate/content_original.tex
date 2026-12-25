@@ -2,13 +2,13 @@
 
 \section{研究背景与意义}\label{ux7814ux7a76ux80ccux666fux4e0eux610fux4e49}
 
-数据连接是数据集成、实体解析和分析处理中的基础环节。现实数据往往来自不同平台、不同采集流程和不同字段规范，记录之间可能缺少统一主键，属性还可能存在缺失、缩写、噪声和表示差异。经典记录连接研究将这一问题表述为：根据多个属性的比较结果，判断不同来源的记录是否对应同一真实实体\textsuperscript{\hyperref[ref:14]{[14]}, \hyperref[ref:15]{[15]}}。随着数据规模增大，端到端实体解析还需要同时处理数据准备、索引、候选生成、匹配和结果管理等环节\textsuperscript{\hyperref[ref:22]{[22]}}。因此，非结构化对象之间的连接并不是简单的字符串相等判断，而是一个涉及表示、检索、判定和执行的系统问题。
+数据连接是数据集成、实体解析和分析处理中的基础环节。现实数据往往来自不同平台、不同采集流程和不同字段规范，记录之间可能缺少统一主键，属性还可能存在缺失、缩写、噪声和表示差异。国内关于关系型数据、知识图谱和数据集成的综述指出，异构模式映射、语义对齐与质量控制是数据集成的重要基础\textsuperscript{\hyperref[ref:65]{[65]}, \hyperref[ref:70]{[70]}, \hyperref[ref:71]{[71]}}，相关研究也从知识图谱数据管理与划分角度讨论了大规模实体组织问题\textsuperscript{\hyperref[ref:72]{[72]}, \hyperref[ref:73]{[73]}}（\cite{gao2023integration,wang2020integration,meng2016bigfusion,wang2019kgmanagement,wang2021kgpartition}）。经典记录连接研究将这一问题表述为：根据多个属性的比较结果，判断不同来源的记录是否对应同一真实实体\textsuperscript{\hyperref[ref:14]{[14]}, \hyperref[ref:15]{[15]}}。随着数据规模增大，端到端实体解析还需要同时处理数据准备、索引、候选生成、匹配和结果管理等环节\textsuperscript{\hyperref[ref:22]{[22]}}。因此，非结构化对象之间的连接并不是简单的字符串相等判断，而是一个涉及表示、检索、判定和执行的系统问题。
 
-本文关注的对象连接与实体匹配及语义连接存在联系，但三者不能直接等同。实体匹配通常以``是否属于同一实体''为真值；语义连接则可能依据自然语言谓词、样例或参考程序判断两个对象是否满足某种关系\textsuperscript{\hyperref[ref:5]{[5]}, \hyperref[ref:6]{[6]}, \hyperref[ref:8]{[8]}}。本文所称的非结构化数据连接，是指两侧对象缺少可直接使用的统一主键，但存在可审计的连接关系或可调用的连接谓词，需要通过表示学习、候选选择和进一步判定建立对象对。不同任务的真值来源、评价分母和成本单位并不相同，因此，语义连接中的 reference algorithm 一致性、实体匹配中的 pairwise F1，以及本文连接键复核下的连接质量，不能仅因都使用``join''或``match''而直接横向比较。
+本文关注的对象连接与实体匹配及语义连接存在联系，但三者不能直接等同。实体匹配通常以是否属于同一实体''为真值；语义连接则可能依据自然语言谓词、样例或参考程序判断两个对象是否满足某种关系\textsuperscript{\hyperref[ref:5]{[5]}, \hyperref[ref:6]{[6]}, \hyperref[ref:8]{[8]}}。本文所称的非结构化数据连接，是指两侧对象缺少可直接使用的统一主键，但存在可审计的连接关系或可调用的连接谓词，需要通过表示学习、候选选择和进一步判定建立对象对。不同任务的真值来源、评价分母和成本单位并不相同，因此，语义连接中的 reference algorithm 一致性、实体匹配中的 pairwise F1，以及本文连接键复核下的连接质量，不能仅因都使用join''或match''而直接横向比较。
 
 对于左右对象集合 A 和 B，朴素两两比较需要处理 \textbar A\textbar\textbar B\textbar{} 个对象对。现有记录连接系统通常将处理过程分为候选生成和候选判定两个阶段：blocking、索引或过滤负责缩小比较范围，匹配器负责对候选对象对作进一步判断\textsuperscript{\hyperref[ref:2]{[2]}, \hyperref[ref:16]{[16]}}。学习式实体匹配工作也表明，表示、阻塞和最终判定可以由不同模型承担\textsuperscript{\hyperref[ref:1]{[1]}, \hyperref[ref:18]{[18]}, \hyperref[ref:23]{[23]}}。这种分阶段设计带来一个基本约束：候选生成漏掉的真实连接无法由后续分类器恢复，而候选集上的分类指标也不能替代全空间候选覆盖指标。因此，连接系统不能只报告匹配器的准确率，还需要同时说明候选规模、真值是否进入候选集合以及后续复核负担。
 
-在候选判定阶段，模型输出还需要与执行策略结合。神经网络概率校准和选择性分类研究讨论了如何根据预测分数决定自动处理或保留样本\textsuperscript{\hyperref[ref:12]{[12]}, \hyperref[ref:13]{[13]}, \hyperref[ref:40]{[40]}}；共形预测等工作则强调，覆盖或风险保证依赖明确的校准数据、随机性和统计假设\textsuperscript{\hyperref[ref:41]{[41]}}。在需要调用昂贵函数、外部服务或复杂规则的场景中，查询优化和函数执行研究进一步关注如何减少不必要的调用\textsuperscript{\hyperref[ref:24]{[24]}, \hyperref[ref:25]{[25]}}。由此可见，低成本模型、昂贵复核器和缓存可以组成级联流程，但``减少调用''必须与复核语义、错误风险和实际成本口径一起评价。
+在候选判定阶段，模型输出还需要与执行策略结合。神经网络概率校准和选择性分类研究讨论了如何根据预测分数决定自动处理或保留样本\textsuperscript{\hyperref[ref:12]{[12]}, \hyperref[ref:13]{[13]}, \hyperref[ref:40]{[40]}}；共形预测等工作则强调，覆盖或风险保证依赖明确的校准数据、随机性和统计假设\textsuperscript{\hyperref[ref:41]{[41]}}。在需要调用昂贵函数、外部服务或复杂规则的场景中，查询优化和函数执行研究进一步关注如何减少不必要的调用\textsuperscript{\hyperref[ref:24]{[24]}, \hyperref[ref:25]{[25]}}。由此可见，低成本模型、昂贵复核器和缓存可以组成级联流程，但减少调用''必须与复核语义、错误风险和实际成本口径一起评价。
 
 本文研究的意义主要体现在三个方面。第一，在方法层面，探索连接监督能否调整对象表示空间，使真实连接在给定候选预算下更容易被检索到。第二，在系统层面，将候选生成、概率分流、连接键 UDF 复核和对象级缓存纳入同一条可观察链路，分析不同阶段对质量和工作量的影响。第三，在实验层面，依据数据版本、拆分关系、真值构造和运行日志进行分层审计。WDC Products 等实体匹配基准研究表明，任务画像、数据划分和评价协议会直接影响结果解释\textsuperscript{\hyperref[ref:9]{[9]}, \hyperref[ref:21]{[21]}}；因此，本文不把未经价格或延迟标定的 callback 数量称为真实成本，而将候选数、复核对数、逻辑对象请求、缓存命中和 callback 分别记录为工作量证据。
 
@@ -16,27 +16,27 @@
 
 \subsection{实体匹配与候选生成}\label{ux5b9eux4f53ux5339ux914dux4e0eux5019ux9009ux751fux6210}
 
-实体匹配研究已经形成从概率记录连接、重复记录检测到端到端实体解析的较完整研究脉络。经典记录连接方法通过比较字段证据，将对象对划分为匹配、非匹配和需要进一步复核的区域\textsuperscript{\hyperref[ref:14]{[14]}}；相关综述则系统讨论了重复检测、相似度计算和匹配决策等问题\textsuperscript{\hyperref[ref:15]{[15]}}。在大规模场景中，blocking、索引和过滤被用于限制候选数量，研究重点是降低比较规模的同时尽可能保持真值候选召回\textsuperscript{\hyperref[ref:2]{[2]}, \hyperref[ref:16]{[16]}}。
+实体匹配研究已经形成从概率记录连接、重复记录检测到端到端实体解析的较完整研究脉络。国内知识库实体对齐综述进一步总结了实体发现、表示学习和结构约束等技术路线\textsuperscript{\hyperref[ref:69]{[69]}}（\cite{zhuang2016entityalignment}）。经典记录连接方法通过比较字段证据，将对象对划分为匹配、非匹配和需要进一步复核的区域\textsuperscript{\hyperref[ref:14]{[14]}}；相关综述则系统讨论了重复检测、相似度计算和匹配决策等问题\textsuperscript{\hyperref[ref:15]{[15]}}。在大规模场景中，blocking、索引和过滤被用于限制候选数量，研究重点是降低比较规模的同时尽可能保持真值候选召回\textsuperscript{\hyperref[ref:2]{[2]}, \hyperref[ref:16]{[16]}}。
 
 近年来，深度学习被用于记录表示、候选阻塞和成对判定。Deep Learning for Entity Matching 的设计空间研究比较了不同数据形态和模型组件对匹配效果的影响\textsuperscript{\hyperref[ref:1]{[1]}}；Magellan 将数据分析、阻塞、匹配器构建和评估纳入实体匹配管理流程\textsuperscript{\hyperref[ref:18]{[18]}}；DeepER 和 Ditto 分别代表记录级分布式表示与基于预训练语言模型的成对判定路线\textsuperscript{\hyperref[ref:19]{[19]}, \hyperref[ref:20]{[20]}}。AutoBlock 和 DIAL 则进一步研究了学习式 blocking、索引检索以及主动学习流程\textsuperscript{\hyperref[ref:3]{[3]}, \hyperref[ref:4]{[4]}}。这些工作说明，候选生成和最终判定可以采用不同的学习目标，但也说明仅凭一个匹配模型的结果不能完整评价连接流水线。
 
 \subsection{表示学习、空间校准与近邻检索}\label{ux8868ux793aux5b66ux4e60ux7a7aux95f4ux6821ux51c6ux4e0eux8fd1ux90bbux68c0ux7d22}
 
-度量学习通过监督信号塑造嵌入空间，使相关对象在表示空间中更接近。三元组损失 和对比学习分别是度量学习与表示学习中的典型训练思路\textsuperscript{\hyperref[ref:10]{[10]}, \hyperref[ref:26]{[26]}, \hyperref[ref:27]{[27]}}；在实体匹配场景中，监督式 blocking 和产品匹配研究也将对比目标用于候选生成或记录匹配\textsuperscript{\hyperref[ref:34]{[34]}, \hyperref[ref:35]{[35]}}。预训练语言模型和句向量模型为异构文本提供了更强的通用表示能力\textsuperscript{\hyperref[ref:37]{[37]}, \hyperref[ref:38]{[38]}}，但通用表示的邻近关系未必与某一具体连接谓词一致，因此仍需要在目标任务监督下检验空间适配效果。
+度量学习通过监督信号塑造嵌入空间，使相关对象在表示空间中更接近。图对比学习综述从图结构增强、对比目标与负例构造等方面归纳了表示学习方法\textsuperscript{\hyperref[ref:68]{[68]}}（\cite{liu2026graphcontrast}）。三元组损失 和对比学习分别是度量学习与表示学习中的典型训练思路\textsuperscript{\hyperref[ref:10]{[10]}, \hyperref[ref:26]{[26]}, \hyperref[ref:27]{[27]}}；在实体匹配场景中，监督式 blocking 和产品匹配研究也将对比目标用于候选生成或记录匹配\textsuperscript{\hyperref[ref:34]{[34]}, \hyperref[ref:35]{[35]}}。预训练语言模型和句向量模型为异构文本提供了更强的通用表示能力\textsuperscript{\hyperref[ref:37]{[37]}, \hyperref[ref:38]{[38]}}，但通用表示的邻近关系未必与某一具体连接谓词一致，因此仍需要在目标任务监督下检验空间适配效果。
 
-检索阶段还涉及精确近邻和近似近邻两类实现。HNSW、乘积量化和 GPU 相似度搜索等工作面向大规模向量检索效率\textsuperscript{\hyperref[ref:11]{[11]}, \hyperref[ref:28]{[28]}, \hyperref[ref:44]{[44]}}，它们可能引入索引召回误差和额外资源参数。本文原型采用精确相似度矩阵完成检索，因而可以把空间校准和候选过滤的影响与近似索引误差分开；相应地，本文只讨论候选工作量，不将候选数量减少直接解释为底层检索吞吐已经提升。
+检索阶段还涉及精确近邻和近似近邻两类实现。面向向量数据库的中文综述系统梳理了近似最近邻索引、查询参数与资源开销之间的关系\textsuperscript{\hyperref[ref:66]{[66]}}，GoVector 则从缓存策略角度讨论了高维近邻查询的 I/O 效率\textsuperscript{\hyperref[ref:67]{[67]}}（\cite{song2026ann,zhou2026govector}）。HNSW、乘积量化和 GPU 相似度搜索等工作面向大规模向量检索效率\textsuperscript{\hyperref[ref:11]{[11]}, \hyperref[ref:28]{[28]}, \hyperref[ref:44]{[44]}}，它们可能引入索引召回误差和额外资源参数。本文原型采用精确相似度矩阵完成检索，因而可以把空间校准和候选过滤的影响与近似索引误差分开；相应地，本文只讨论候选工作量，不将候选数量减少直接解释为底层检索吞吐已经提升。
 
 \subsection{语义连接、级联判定与昂贵函数优化}\label{ux8bedux4e49ux8fdeux63a5ux7ea7ux8054ux5224ux5b9aux4e0eux6602ux8d35ux51fdux6570ux4f18ux5316}
 
-语义数据处理研究将自然语言模型、规则或程序谓词引入数据查询，使系统能够处理传统结构化谓词难以表达的语义条件。LOTUS 研究了语义算子及其优化，并关注在质量约束下减少大模型调用\textsuperscript{\hyperref[ref:5]{[5]}}；Featurized-Decomposition Join 从特征化和分解角度研究低成本语义连接\textsuperscript{\hyperref[ref:6]{[6]}}；相关语义连接优化工作也讨论了如何利用候选过滤和执行计划控制查询开销\textsuperscript{\hyperref[ref:7]{[7]}, \hyperref[ref:8]{[8]}}。这些研究为``低成本代理筛选---昂贵判定器复核''的级联结构提供了重要背景。
+语义数据处理研究将自然语言模型、规则或程序谓词引入数据查询，使系统能够处理传统结构化谓词难以表达的语义条件。LOTUS 研究了语义算子及其优化，并关注在质量约束下减少大模型调用\textsuperscript{\hyperref[ref:5]{[5]}}；Featurized-Decomposition Join 从特征化和分解角度研究低成本语义连接\textsuperscript{\hyperref[ref:6]{[6]}}；相关语义连接优化工作也讨论了如何利用候选过滤和执行计划控制查询开销\textsuperscript{\hyperref[ref:7]{[7]}, \hyperref[ref:8]{[8]}}。这些研究为低成本代理筛选---昂贵判定器复核''的级联结构提供了重要背景。
 
 在更一般的数据库执行场景中，FunctionGuard 等工作关注昂贵科学函数的查询执行，动态查询优化研究则考察运行时信息对执行计划的影响\textsuperscript{\hyperref[ref:24]{[24]}, \hyperref[ref:25]{[25]}}。然而，不同工作对质量的定义可能是相对于参考程序的一致性、相对于人工标签的分类指标，或带有特定假设的质量保证；其成本也可能以模型调用、函数调用、延迟或费用计量。因而，相关方法可以作为本文的设计参照，却不能在未对齐对象、真值和成本单位的情况下直接作为本文的数值基线。
 
 \subsection{现有研究的不足与本文定位}\label{ux73b0ux6709ux7814ux7a76ux7684ux4e0dux8db3ux4e0eux672cux6587ux5b9aux4f4d}
 
-综合上述研究，本文关注的不是某个单一组件是否首次出现，而是多个环节在同一连接协议下的接口行为。现有研究仍留下四个需要通过实验进一步厘清的问题。第一，通用向量或学习式表示能否在具体连接监督下提高真实连接的候选可达性，不能由最终成对分类结果直接推出。第二，候选预算、相似度过滤和后续判定之间存在联动，候选数量减少是否伴随不可接受的召回损失，需要单独审计。第三，概率分流能够减少复核调用，但自动接受和自动拒绝的错误风险需要与待复核区域共同报告。第四，对象级缓存可能减少重复求键，但只有在连接键确定性、版本和失效条件明确时，才能讨论语义一致的工作量下降。
+实体匹配框架比较工作从任务定义、匹配策略和数据特征等维度组织方法差异，说明实体匹配方法需结合具体任务语境评价\textsuperscript{\hyperref[ref:17]{[17]}}。综合上述研究，本文关注的不是某个单一组件是否首次出现，而是多个环节在同一连接协议下的接口行为。现有研究仍留下四个需要通过实验进一步厘清的问题。第一，通用向量或学习式表示能否在具体连接监督下提高真实连接的候选可达性，不能由最终成对分类结果直接推出。第二，候选预算、相似度过滤和后续判定之间存在联动，候选数量减少是否伴随不可接受的召回损失，需要单独审计。第三，概率分流能够减少复核调用，但自动接受和自动拒绝的错误风险需要与待复核区域共同报告。第四，对象级缓存可能减少重复求键，但只有在连接键确定性、版本和失效条件明确时，才能讨论语义一致的工作量下降。
 
-因此，本文将研究空缺表述为一个可检验的组合问题：在连接键监督、特定数据划分和精确近邻检索设置下，空间校准、候选生成、概率分流、UDF 复核与对象级缓存能否通过统一的审计接口形成可解释的质量---工作量折中。第二章将进一步按照``任务对象---监督来源---候选机制---最终判定---质量目标---成本单位''六个维度展开文献比较，本文的实验则分别检验候选可达性、分流质量和执行工作量，而不把它们压缩成单一性能数字。
+因此，本文将研究空缺表述为一个可检验的组合问题：在连接键监督、特定数据划分和精确近邻检索设置下，空间校准、候选生成、概率分流、UDF 复核与对象级缓存能否通过统一的审计接口形成可解释的质量---工作量折中。第二章将进一步按照任务对象---监督来源---候选机制---最终判定---质量目标---成本单位''六个维度展开文献比较，本文的实验则分别检验候选可达性、分流质量和执行工作量，而不把它们压缩成单一性能数字。
 
 \section{问题与挑战}\label{ux95eeux9898ux4e0eux6311ux6218}
 
@@ -63,7 +63,7 @@
 
 \section{研究内容与技术路线}\label{ux7814ux7a76ux5185ux5bb9ux4e0eux6280ux672fux8defux7ebf}
 
-本文的研究内容围绕``表示空间---候选覆盖---概率分流---昂贵复核---审计协议''展开。第一，构造保留原始编码器几何的轻量残差校准器，以对比学习目标和动态困难负例训练\textsuperscript{\hyperref[ref:60]{[60]}}，并以 Anchor/Identity 正则限制表示漂移；第二，在校准空间中进行 Top-k 候选生成，分别报告 raw 与 calibrated candidate recall；第三，在自然候选分布上训练 GBDT 并使用 Platt 校准，依据风险参数形成双阈值路由；第四，对进入复核区的候选调用可替换的 pair-UDF，并记录逻辑复核量、实际请求、Token、延迟和失败；第五，使用无标签成员清单、预测 JSONL 哈希及``先落盘、后读测试标签''的顺序建立防泄漏审计。
+本文的研究内容围绕表示空间---候选覆盖---概率分流---昂贵复核---审计协议''展开。第一，构造保留原始编码器几何的轻量残差校准器，以对比学习目标和动态困难负例训练\textsuperscript{\hyperref[ref:60]{[60]}}，并以 Anchor/Identity 正则限制表示漂移；第二，在校准空间中进行 Top-k 候选生成，分别报告 raw 与 calibrated candidate recall；第三，在自然候选分布上训练 GBDT 并使用 Platt 校准，依据风险参数形成双阈值路由；第四，对进入复核区的候选调用可替换的 pair-UDF，并记录逻辑复核量、实际请求、Token、延迟和失败；第五，使用无标签成员清单、预测 JSONL 哈希及先落盘、后读测试标签''的顺序建立防泄漏审计。
 
 实验体系分为三层。WDC 仅保留为 v1 历史诊断基线，用于说明质量---工作量分析框架；DBLP--ACM\textsuperscript{\hyperref[ref:62]{[62]}} 与 PAWS\textsuperscript{\hyperref[ref:63]{[63]}} 提供 text 模态的 DeepSeek\textsuperscript{\hyperref[ref:59]{[59]}} 真实远程确认；Oxford--IIIT Pet\textsuperscript{\hyperref[ref:64]{[64]}} 提供 CLIP\textsuperscript{\hyperref[ref:57]{[57]}} 图像模态的 val\_select 联调、五随机种子校准器消融、风险---覆盖扫描和 test\_blind 冻结确认。Pet test\_blind 只验证无 API 成本的候选召回、概率校准和自动拒绝误差，不将 mock oracle 的结果表述为真实 VLM 效果。UCF-101 未纳入实验，因为当前环境没有原始视频目录，也没有可用的多模态 VLM API Key。
 
@@ -71,7 +71,7 @@
 
 \section{论文结构}\label{ux8bbaux6587ux7ed3ux6784}
 
-本文共分为六章，各章主要内容如下。
+本文共分为七章，各章主要内容如下。
 
 第一章为绪论，介绍非结构化数据连接的研究背景与应用意义，梳理实体匹配、候选生成、表示学习和语义连接优化等相关研究，分析现有工作的不足，明确本文的问题定义、研究内容、贡献边界与技术路线。
 
@@ -79,21 +79,23 @@
 
 第三章为问题定义与系统总体框架，形式化定义对象集合、连接真值、候选集合、判定状态和执行账本，说明系统模块、数据流、不变量以及质量---工作量的多目标表达。
 
-第四章为空间校准与分级判定方法，介绍特征表示、残差校准、候选生成、概率判定、UDF 复核、缓存接口及评价与选择方法，并分析误差从表示层传播到最终连接结果的路径。
+第四章为面向假负例抑制的残差空间校准方法，介绍残差结构、inductive 负例池、假负例抑制和候选生成。
 
-第五章为系统实现与实验评估，报告原型实现、数据审计、实验协议和资源边界，分别分析开发网格、阈值敏感性、候选覆盖、冻结确认、缓存账本以及补充数据集上的受控结果，避免将不同证据层级合并为单一性能结论。
+第五章为自然分布概率校准与统计风险受控的分级路由方法，介绍 GBDT/Platt、经验阈值、UCB 阈值和 Pair-UDF 复核。
 
-第六章为总结与展望，总结本文在当前实验协议下得到的研究发现，逐项回答研究问题，说明数据、任务、成本测量和泛化证据方面的限制，并提出后续研究方向。
+第六章为系统实现与综合实验评估，报告原型实现、数据审计、Phase 1--3 实验和资源边界。
+
+第七章为总结与展望，总结本文在当前实验协议下得到的研究发现，逐项回答研究问题，说明数据、任务、成本测量和泛化证据方面的限制，并提出后续研究方向。
 
 \chapter{相关工作与研究现状}\label{ux76f8ux5173ux5de5ux4f5cux4e0eux7814ux7a76ux73b0ux72b6}
 
 \section{实体匹配与阻塞}\label{ux5b9eux4f53ux5339ux914dux4e0eux963bux585e}
 
-实体匹配（Entity Matching, EM）或实体解析（Entity Resolution, ER）旨在识别来自不同记录集合、实际对应同一实体的对象对。经典概率记录连接框架将比较结果划分为匹配、非匹配和证据不足三个区域，为``明确决定与延迟复核并存''提供了早期理论背景\textsuperscript{\hyperref[ref:14]{[14]}}。后续综述从相似性度量、重复检测算法和效率技术等方面梳理了实体消歧问题\textsuperscript{\hyperref[ref:15]{[15]}}。深度学习实体匹配设计空间研究表明，模型效果与结构化、文本型或属性脏乱等数据形态相关，网络复杂度本身并不能保证优势\textsuperscript{\hyperref[ref:1]{[1]}}。阻塞与过滤综述将候选选择视为降低比较开销的关键环节，并强调效率与候选召回之间的权衡\textsuperscript{\hyperref[ref:2]{[2]}}；索引技术综述进一步把候选削减策略归类为可扩展记录连接的重要组成\textsuperscript{\hyperref[ref:16]{[16]}}。因此，候选生成质量需要与候选对分类质量分开评价。
+实体匹配（Entity Matching, EM）或实体解析（Entity Resolution, ER）旨在识别来自不同记录集合、实际对应同一实体的对象对。经典概率记录连接框架将比较结果划分为匹配、非匹配和证据不足三个区域，为明确决定与延迟复核并存''提供了早期理论背景\textsuperscript{\hyperref[ref:14]{[14]}}。后续综述从相似性度量、重复检测算法和效率技术等方面梳理了实体消歧问题\textsuperscript{\hyperref[ref:15]{[15]}}。深度学习实体匹配设计空间研究表明，模型效果与结构化、文本型或属性脏乱等数据形态相关，网络复杂度本身并不能保证优势\textsuperscript{\hyperref[ref:1]{[1]}}。阻塞与过滤综述将候选选择视为降低比较开销的关键环节，并强调效率与候选召回之间的权衡\textsuperscript{\hyperref[ref:2]{[2]}}；索引技术综述进一步把候选削减策略归类为可扩展记录连接的重要组成\textsuperscript{\hyperref[ref:16]{[16]}}。因此，候选生成质量需要与候选对分类质量分开评价。
 
 端到端实体解析综述把数据准备、实体索引、候选生成、匹配与结果处理放回同一工作流考察，强调真实任务的规模、多样性和数据质量会共同影响系统设计\textsuperscript{\hyperref[ref:22]{[22]}}。神经实体匹配综述则按 ER 流程环节梳理神经网络的使用方式，说明学习模型不只用于最终二分类，也可能介入表示、阻塞及其他阶段\textsuperscript{\hyperref[ref:23]{[23]}}。这两类综述补充了本文的系统定位：评估对象应是明确任务协议下的流水线，而不是脱离候选来源和复核规则的孤立分类器。与此同时，综述覆盖的任务与方法远广于本文原型；WDC 双部图转换和 oracle 复核属于 v1 历史诊断设置；v2 还在 DBLP--ACM、PAWS 和 Oxford--IIIT Pet 上按冻结协议评估，不能把任何单一数据集结果外推为综述中端到端方法的普遍验证。
 
-AutoBlock 通过学习相似性保持表示并执行近邻检索来生成候选\textsuperscript{\hyperref[ref:3]{[3]}}。DIAL 将 blocker 与 matcher 联合纳入主动学习过程，并比较多种 blocker 训练目标；其结果提示对比式目标在其设定中优于三元组目标\textsuperscript{\hyperref[ref:4]{[4]}}。这些工作说明监督空间变换与近邻候选生成已有直接先例，本文不能把``学习表示后做近邻检索''单独作为未经对照的创新。本文 v2 采用冻结 BGE/CLIP 编码器上的轻量残差校准与对比学习，训练包含动态困难负例、Anchor/Identity 恒等锚定正则（Anchor/Identity MSE 正则），并以 train\_cal Recall@10 早停；相关工作仅作为设计参照。
+AutoBlock 通过学习相似性保持表示并执行近邻检索来生成候选\textsuperscript{\hyperref[ref:3]{[3]}}。DIAL 将 blocker 与 matcher 联合纳入主动学习过程，并比较多种 blocker 训练目标；其结果提示对比式目标在其设定中优于三元组目标\textsuperscript{\hyperref[ref:4]{[4]}}。这些工作说明监督空间变换与近邻候选生成已有直接先例，本文不能把学习表示后做近邻检索''单独作为未经对照的创新。本文 v2 采用冻结 BGE/CLIP 编码器上的轻量残差校准与对比学习，训练包含动态困难负例、Anchor/Identity 恒等锚定正则（Anchor/Identity MSE 正则），并以 train\_cal Recall@10 早停；相关工作仅作为设计参照。
 
 这些方法之间的关键差异不只在网络结构，还在训练监督和优化对象。AutoBlock 关注如何自动学习 blocker，并在候选生成环节减少不必要的比较\textsuperscript{\hyperref[ref:3]{[3]}}；DIAL 将主动标注循环、索引式 blocker 和 matcher 放在联动流程中考察\textsuperscript{\hyperref[ref:4]{[4]}}；DeepER 和 Ditto 则分别代表记录级分布式表示结合 blocking、以及基于序列化记录对的预训练语言模型判别\textsuperscript{\hyperref[ref:19]{[19]}, \hyperref[ref:20]{[20]}}。因此，本文的残差校准器不应被理解为替代所有匹配器，而是一个针对候选邻域的轻量表示适配模块。要证明其边际作用，需要在相同数据划分、候选预算和后续判定流程下比较 raw cosine 与校准表示；单独引用这些论文的结果不能替代本文消融。
 
@@ -103,13 +105,13 @@ AutoBlock 通过学习相似性保持表示并执行近邻检索来生成候选\
 
 度量学习通过连接监督塑造嵌入空间。FaceNet 的三元组损失是经典度量学习示例\textsuperscript{\hyperref[ref:10]{[10]}}，但其任务为人脸识别，不能直接证明该损失适用于实体连接。对于归一化向量，内积与余弦相似度一致；精确 Top-k 可隔离表示与过滤效果，近似最近邻索引则额外引入索引召回误差。HNSW 等方法可用于扩展到近似检索，但须同时报告索引参数、近邻召回和资源开销\textsuperscript{\hyperref[ref:11]{[11]}}。当前原型采用精确矩阵检索，没有 ANN 规模收益的实测证据。
 
-实体记录表示与候选分类也有不同的实现路线。DeepER 将多个属性编码为记录级分布式表示，并结合 LSH blocking 生成较小候选块\textsuperscript{\hyperref[ref:19]{[19]}}；Ditto 则把记录对序列化为输入，微调预训练 Transformer 完成成对分类\textsuperscript{\hyperref[ref:20]{[20]}}。二者说明``记录向量加阻塞''和``预训练语言模型成对判别''均已有实体匹配先例。本文的校准向量 Top-k 和概率二分类器属于不同的实现组合，当前实验并未与 DeepER 或 Ditto 进行同数据、同候选预算的直接对比，因此不据此宣称效果优越。
+实体记录表示与候选分类也有不同的实现路线。DeepER 将多个属性编码为记录级分布式表示，并结合 LSH blocking 生成较小候选块\textsuperscript{\hyperref[ref:19]{[19]}}；Ditto 则把记录对序列化为输入，微调预训练 Transformer 完成成对分类\textsuperscript{\hyperref[ref:20]{[20]}}。二者说明记录向量加阻塞''和预训练语言模型成对判别''均已有实体匹配先例。本文的校准向量 Top-k 和概率二分类器属于不同的实现组合，当前实验并未与 DeepER 或 Ditto 进行同数据、同候选预算的直接对比，因此不据此宣称效果优越。
 
 基准任务本身也会影响方法评价。Primpeli 与 Bizer 对 21 个实体匹配基准进行画像和比较，并指出，为获得精确可复现的评估，需要明确匹配与非匹配对集合以及开发/测试划分\textsuperscript{\hyperref[ref:21]{[21]}}。因此，本文将 WDC 的官方成员来源、双部图转换和真值构造作为 v1 历史诊断记录；v2 还报告 DBLP--ACM、PAWS 和 Oxford--IIIT Pet 的冻结协议。本文任务不等同于任何官方 pairwise benchmark 的原样复现，数据集规模或指标只有在样本、候选生成和划分协议一致时才可比较。
 
-面向商品目录的研究进一步说明，候选生成与记录判定之间存在紧密但不能混淆的联系。SC-Block 将监督式对比学习用于 blocking，目标是让同一实体的记录在候选阶段保持可达\textsuperscript{\hyperref[ref:34]{[34]}}；Peeters 与 Bizer 则在商品匹配中考察监督对比学习，并将表示训练和匹配任务区分开来\textsuperscript{\hyperref[ref:35]{[35]}}。Sudowoodo 通过对比式自监督学习支持多种数据整合任务，说明无标签或弱标签场景下的表示质量可能受预训练任务影响\textsuperscript{\hyperref[ref:36]{[36]}}。这些工作支持本文把``候选召回''作为独立指标，但也表明单一训练目标本身不构成充分的创新依据。
+面向商品目录的研究进一步说明，候选生成与记录判定之间存在紧密但不能混淆的联系。SC-Block 将监督式对比学习用于 blocking，目标是让同一实体的记录在候选阶段保持可达\textsuperscript{\hyperref[ref:34]{[34]}}；Peeters 与 Bizer 则在商品匹配中考察监督对比学习，并将表示训练和匹配任务区分开来\textsuperscript{\hyperref[ref:35]{[35]}}。Sudowoodo 通过对比式自监督学习支持多种数据整合任务，说明无标签或弱标签场景下的表示质量可能受预训练任务影响\textsuperscript{\hyperref[ref:36]{[36]}}。这些工作支持本文把候选召回''作为独立指标，但也表明单一训练目标本身不构成充分的创新依据。
 
-预训练语言模型提供了另一条记录匹配路线。BERT 通过双向 Transformer 预训练获得上下文表示\textsuperscript{\hyperref[ref:38]{[38]}}；Sentence-BERT 则用孪生结构生成可用于相似度检索的句向量\textsuperscript{\hyperref[ref:37]{[37]}}。Transformer 的注意力结构为这些模型提供了通用架构基础\textsuperscript{\hyperref[ref:39]{[39]}}。这些方法可用于构造商品标题或属性文本的语义表示，但模型规模、训练数据和推理成本都会改变实验条件。密集检索研究还表明，向量表示只有与候选索引、负例构造和召回评价一起设计时才具有可解释的检索意义\textsuperscript{\hyperref[ref:52]{[52]}}；学习式索引则进一步把索引结构本身视为数据分布相关的模型，不能简单等同于固定精确矩阵检索\textsuperscript{\hyperref[ref:51]{[51]}}。本文 v2 冻结 BGE\textsuperscript{\hyperref[ref:58]{[58]}}/CLIP 编码器并缓存向量，在其上训练轻量残差校准器与对比学习目标；候选对在自然分布上由 GBDT 产生原始概率并用 Platt 校准，随后通过双阈值路由到自动决策区或 Pair-UDF 复核区。表 2-1 汇总本文与相关路线在候选机制、判定器和可比性上的差异。
+预训练语言模型提供了另一条记录匹配路线。BERT 通过双向 Transformer 预训练获得上下文表示\textsuperscript{\hyperref[ref:38]{[38]}}；Sentence-BERT 则用孪生结构生成可用于相似度检索的句向量\textsuperscript{\hyperref[ref:37]{[37]}}。Transformer 的注意力结构为这些模型提供了通用架构基础\textsuperscript{\hyperref[ref:39]{[39]}}。这些方法可用于构造商品标题或属性文本的语义表示，但模型规模、训练数据和推理成本都会改变实验条件。密集检索研究还表明，向量表示只有与候选索引、负例构造和召回评价一起设计时才具有可解释的检索意义\textsuperscript{\hyperref[ref:52]{[52]}}；学习式索引则进一步把索引结构本身视为数据分布相关的模型，不能简单等同于固定精确矩阵检索\textsuperscript{\hyperref[ref:51]{[51]}}。本文 v2 冻结 BGE\textsuperscript{\hyperref[ref:58]{[58]}}/CLIP 编码器并缓存向量，在其上训练轻量残差校准器与对比学习目标；候选对在自然分布上由 GBDT 产生原始概率并用 Platt 校准，随后通过双阈值路由到自动决策区或 Pair-UDF 复核区。表~\ref{tbl:2-1} 汇总本文与相关路线在候选机制、判定器和可比性上的差异。
 
 表~\ref{tbl:2-1} 汇总本文与相关路线在候选机制、判定器和可比性上的差异。
 \begin{longtable}[]{@{}
@@ -160,21 +162,13 @@ AutoBlock 通过学习相似性保持表示并执行近邻检索来生成候选\
 
 LOTUS 将语义操作纳入声明式数据处理，并研究 reference algorithm 相对质量下的过滤和成本优化\textsuperscript{\hyperref[ref:5]{[5]}}。FDJ 通过特征分解降低语义连接的候选判定开销，并讨论统计质量保证\textsuperscript{\hyperref[ref:6]{[6]}}。BARGAIN 研究廉价代理与昂贵 oracle 的级联，并以质量目标选择阈值\textsuperscript{\hyperref[ref:8]{[8]}}。这些工作的保证对象、判定器和连接语义不完全相同：代理相对 oracle 的一致性不等同于相对任务真值的正确性；其成本单位也不能直接移植到本研究。SemJoin 按谓词和样例选择语义连接执行路径\textsuperscript{\hyperref[ref:7]{[7]}}，该任务设置同样不能与固定连接键 UDF 的任务直接横向比较。
 
-从执行思想上看，上述研究已经说明``先用较低成本机制缩小工作范围，再将部分对象交给更昂贵判定器''并非本文独有的抽象模式\textsuperscript{\hyperref[ref:5]{[5]}, \hyperref[ref:6]{[6]}, \hyperref[ref:8]{[8]}}。本文可讨论的具体问题因而不是级联这一概念本身，而是候选对象由连接监督空间产生时，其召回上限如何传递到后续双阈值决策；候选对 scorer 如何与确定性键式 UDF 分工；同一对象在多个复核 pair 中出现时，缓存账本如何区分逻辑请求和真实外调。LOTUS、FDJ、BARGAIN 与 SemJoin 的任务定义、代理构造、质量参考对象和成本单位各异，故本文只比较研究问题和机制，不把其保证或效率数字当作当前原型的对照结果\textsuperscript{\hyperref[ref:5]{[5]}, \hyperref[ref:6]{[6]}, \hyperref[ref:7]{[7]}, \hyperref[ref:8]{[8]}}。
+从执行思想上看，上述研究已经说明先用较低成本机制缩小工作范围，再将部分对象交给更昂贵判定器''并非本文独有的抽象模式\textsuperscript{\hyperref[ref:5]{[5]}, \hyperref[ref:6]{[6]}, \hyperref[ref:8]{[8]}}。本文可讨论的具体问题因而不是级联这一概念本身，而是候选对象由连接监督空间产生时，其召回上限如何传递到后续双阈值决策；候选对 scorer 如何与确定性键式 UDF 分工；同一对象在多个复核 pair 中出现时，缓存账本如何区分逻辑请求和真实外调。LOTUS、FDJ、BARGAIN 与 SemJoin 的任务定义、代理构造、质量参考对象和成本单位各异，故本文只比较研究问题和机制，不把其保证或效率数字当作当前原型的对照结果\textsuperscript{\hyperref[ref:5]{[5]}, \hyperref[ref:6]{[6]}, \hyperref[ref:7]{[7]}, \hyperref[ref:8]{[8]}}。
 
 数据库系统研究也指出，UDF 的黑盒属性会妨碍传统优化器估计选择率和执行成本；FunctionGuard 针对昂贵科学函数提出跨查询持久缓存、缓存感知计划和主动刷新等机制\textsuperscript{\hyperref[ref:24]{[24]}}。动态查询优化工作则通过样本试运行与运行期统计调整大规模查询计划\textsuperscript{\hyperref[ref:25]{[25]}}。这些系统工作的优化目标与本文的单次运行对象键缓存不同：本文只记录一次执行内重复对象的键复用，不处理跨查询持久缓存，也未进行成本模型驱动的计划重排。分析型数据库中的 MADlib 进一步说明，统计学习和数据处理组件可以通过数据库接口统一组织，但接口统一并不自动消除数据扫描、模型调用和结果解释之间的成本差异\textsuperscript{\hyperref[ref:53]{[53]}}。因此，已有 UDF 系统研究支持把函数开销和缓存纳入执行设计，但不能替本文的 callback 计数提供真实时延或成本结论。更一般地，关系数据库优化器通过访问路径选择、代价估计和可扩展搜索空间来决定执行计划\textsuperscript{\hyperref[ref:54]{[54]}, \hyperref[ref:56]{[56]}}，what-if 索引分析则把候选索引对计划代价的影响作为独立分析对象\textsuperscript{\hyperref[ref:55]{[55]}}。这些思想启发本文把候选生成、复核和缓存视为可审计的执行阶段，但当前原型尚未实现代价模型驱动的计划重排。
 
 机器学习系统研究还提醒，数据依赖、配置耦合、隐藏反馈环和监控缺失会形成难以由单次离线指标发现的技术债务\textsuperscript{\hyperref[ref:50]{[50]}}。因此，本文将哈希清单、配置冻结、开发/确认隔离和限制表作为系统实现的一部分，而不是只报告模型分数。
 
 概率输出并不天然具有校准质量。神经网络概率校准研究提出温度缩放等诊断和后处理方法\textsuperscript{\hyperref[ref:12]{[12]}}；选择性分类研究强调覆盖率与选择风险之间的权衡\textsuperscript{\hyperref[ref:13]{[13]}}。本文的中间概率区域不是简单拒判，而是交给 UDF 进行延迟判定，因此应共同报告自动覆盖、错误风险、复核量和外调用量。
-
-\section{研究定位}\label{ux7814ux7a76ux5b9aux4f4d}
-
-本文研究冻结 BGE/CLIP 编码器上的轻量残差空间校准、近邻候选生成、自然分布概率校准、双阈值分流、Pair-UDF 复核和跨变体并集去重/缓存。WDC 商品数据仅保留为 v1 历史诊断基线；v2 的主要验证覆盖 DBLP--ACM、PAWS 和 Oxford--IIIT Pet。本文据此把贡献限定为组合式执行原型、分项审计口径和可复现实验协议，不把组件组合表述为首创算法或普遍成本优势。
-
-\section{相关工作的比较框架与研究定位}\label{sec:related-comparison}
-
-为避免把不同任务的数字作无效比较，文献分析统一考察任务对象、监督来源、候选机制、最终判定、质量目标和成本单位。实体匹配的 P/R/F1、语义连接相对 oracle 的一致性以及 UDF 调用量具有不同分母和对象，只有任务、标签、候选输入、评价口径和成本单位均对齐时才作数值比较，否则只用于说明设计背景\textsuperscript{\hyperref[ref:17]{[17]}}。Blocking 研究中候选召回是最终召回的上界，候选外真值无法由 scorer 或 UDF 恢复\textsuperscript{\hyperref[ref:2]{[2]}, \hyperref[ref:16]{[16]}}。固定候选集合后，GBDT/Platt 概率与双阈值将候选分为自动接受、自动拒绝和 Pair-UDF 复核区；工作量则分别记录候选对、review pair、逻辑对象请求、并集去重、缓存命中和实际 callback，不能把其中任一计数直接换算为账户成本。本文按机制、观测结果和协议边界解释这些指标。
 
 \section{表示学习、候选覆盖与概率决策}
 
@@ -196,15 +190,15 @@ LOTUS 将语义操作纳入声明式数据处理，并研究 reference algorithm
 
 给定左右对象集合 $A=\{a_i\}$、$B=\{b_j\}$，真实连接关系为 $J^*=\{(i,j):y_{ij}=1\}$，系统输出预测集合 $\hat{J}$。$\mathrm{Precision}=|\hat{J}\cap J^*|/|\hat{J}|$，$\mathrm{Recall}=|\hat{J}\cap J^*|/| J^*|$，F1 为二者调和平均。候选集合 $C$ 是进入概率判定阶段的对象对；候选召回定义为 $| C\cap J^*|/| J^*|$，它是最终 recall 的上限。本文对象对按多对多任务处理，不隐含一对一冲突消解；这种真值、候选和划分必须在基准转换前固定，才能避免把数据协议差异误当作模型差异\textsuperscript{\hyperref[ref:21]{[21]}}。
 
-上述形式化定义将 blocking 与 matching 的评价对象分开：候选生成评价的是``真实 pair 是否进入候选集合''，候选判定评价的是``给定 pair 是否判断正确''。这一区分与 blocking 研究中候选召回和比较规模并列的分析方式一致\textsuperscript{\hyperref[ref:2]{[2]}, \hyperref[ref:16]{[16]}}，也与实体匹配基准强调固定 pair 集合和划分协议的要求相呼应\textsuperscript{\hyperref[ref:21]{[21]}}。因此，本文将真值定义、候选产生方式和指标分母作为实验协议的一部分，而不是在结果出现后再选择有利口径。
+上述形式化定义将 blocking 与 matching 的评价对象分开：候选生成评价的是真实 pair 是否进入候选集合''，候选判定评价的是给定 pair 是否判断正确''。这一区分与 blocking 研究中候选召回和比较规模并列的分析方式一致\textsuperscript{\hyperref[ref:2]{[2]}, \hyperref[ref:16]{[16]}}，也与实体匹配基准强调固定 pair 集合和划分协议的要求相呼应\textsuperscript{\hyperref[ref:21]{[21]}}。因此，本文将真值定义、候选产生方式和指标分母作为实验协议的一部分，而不是在结果出现后再选择有利口径。
 
 其次，真值 $J^*$ 应覆盖评估范围内所有目标连接，否则未标注但实际成立的候选可能被误计为假阳性。再次，任务不包含时间有效性、连接传递闭包或一对一匹配约束；若应用要求这些性质，应把它们显式加入真值和决策器，而不能仅靠当前的独立对象对评分实现。对数据更新、对象 ID 重用或真值版本变化，训练与评价结果也不能直接沿用，应重新审计快照和标签版本。
 
-系统统计候选数量、自动接受/拒绝数量、复核对数量、逻辑对象请求、缓存命中和实际 UDF callback 数。昂贵函数的缓存和查询执行应被视为独立的系统问题，而不是由分类指标隐含解决\textsuperscript{\hyperref[ref:24]{[24]}, \hyperref[ref:25]{[25]}}。\texttt{candidate\_count\ +\ udf\_actual\_calls} 仅为历史等权代理，未考虑硬件、服务单价、失败重试或时延，不代表真实总成本。应用侧若提供错误代价、复核预算与实测成本，应据此建立可解释目标；在此之前采用多目标报告，不选任意权重制造唯一赢家。
+系统统计候选数量、自动接受/拒绝数量、复核对数量、逻辑对象请求、缓存命中和实际 UDF callback 数。昂贵函数的缓存和查询执行应被视为独立的系统问题，而不是由分类指标隐含解决\textsuperscript{\hyperref[ref:24]{[24]}, \hyperref[ref:25]{[25]}}。\texttt{candidate\textunderscore count\ +\ udf\textunderscore actual\textunderscore calls} 仅为历史等权代理，未考虑硬件、服务单价、失败重试或时延，不代表真实总成本。应用侧若提供错误代价、复核预算与实测成本，应据此建立可解释目标；在此之前采用多目标报告，不选任意权重制造唯一赢家。
 
 为明确监督对象，记左右对象的特征映射为 $\phi_A(a_i)$ 和 $\phi_B(b_j)$，二者进入模型后需处于相同维度。对象对标签 $y_{ij}$ 表示任务定义下的真实连接关系，而非由模型相似度阈值临时生成的伪标签。WDC 的实体簇转换仅作为 v1 历史诊断记录；v2 的 DBLP--ACM、PAWS 和 Oxford--IIIT Pet 按各自冻结协议形成真值。两种来源都必须在评估前固定，避免根据模型结果更改真值。
 
-若复核器能够分别为对象返回稳定的规范化键 $u(o)$，则可将理想键等值关系写作 $g(a_i,b_j)=1$，当且仅当两侧键均非空且相等。这个表达只适用于键式谓词；一般 UDF 也可以直接定义对象对判定函数 $g(a_i,b_j)$，不能假设所有关系都能分解为独立的单对象键。单对象键缓存属于 v1 诊断原型，缓存键为 $(side,object\_id)$，用于说明对象级复用。v2 离线公平评测不把该口径当作跨变体成本结论，而是对各变体的 review pair 取并集后由共享 Pair-UDF 请求一次。
+若复核器能够分别为对象返回稳定的规范化键 $u(o)$，则可将理想键等值关系写作 $g(a_i,b_j)=1$，当且仅当两侧键均非空且相等。这个表达只适用于键式谓词；一般 UDF 也可以直接定义对象对判定函数 $g(a_i,b_j)$，不能假设所有关系都能分解为独立的单对象键。单对象键缓存属于 v1 诊断原型，缓存键为 $(side,object_id)$，用于说明对象级复用。v2 离线公平评测不把该口径当作跨变体成本结论，而是对各变体的 review pair 取并集后由共享 Pair-UDF 请求一次。
 
 候选生成器输出 $C\subseteq A\times B$，后续自动接受和复核判为匹配的对象对组成 $\hat{J}\subseteq C$。因此，候选外真值不可能被后续判定恢复；另一方面，候选召回达到上限并不保证最终召回达到同一水平，因为分类错误、自动拒绝或复核器错误仍会造成漏配。本文的监督边界据此分为三层：训练数据用于拟合向量空间与候选 scorer，验证数据用于比较配置和选择 operating point，确认数据只按冻结规则计分。
 
@@ -267,7 +261,7 @@ LOTUS 将语义操作纳入声明式数据处理，并研究 reference algorithm
 \bottomrule\noalign{}
 \endlastfoot
 表示与校准 & 冻结 BGE/CLIP 向量、train\_fit 正例与动态困难负例 & 单位残差校准向量、损失与 Recall@10 轨迹 & 维度、随机种子、训练轮数、checkpoint 哈希 \\
-候选生成 & 左右校准向量、\texttt{top\_k}、\texttt{gap} & 候选对象对 & 相似度、排名、候选数、候选召回 \\
+候选生成 & 左右校准向量、\texttt{top\textunderscore k}、\texttt{gap} & 候选对象对 & 相似度、排名、候选数、候选召回 \\
 概率判定 & 候选双方向量 & 概率与决策区间 & 概率、低/高阈值、接受/拒绝/复核数 \\
 UDF 复核 & 各变体 review pair 并集、Pair-UDF & 连接判定结果 & 并集 pair、共享请求、实际 callback、失败与哈希 \\
 评价汇总 & 预测集合、真值集合、运行统计 & 质量---工作量报告 & TP、FP、FN、P、R、F1 及各阶段计数 \\
@@ -317,7 +311,7 @@ $N_{\mathrm{hit}}$ & 并集去重或缓存节省数 & 次数 & 复核 \\
 
 \texttt{v(c)=(P(c),\ R(c),\ F1(c),\ C(c),\ Q(c),\ A(c))}，
 
-其中 \texttt{C(c)} 为候选数，\texttt{Q(c)} 为实际 UDF callback 数，\texttt{A(c)} 为自动决策比例。两个配置之间只有在一个配置质量不低、工作量不高且至少一项严格更优时，才能认为前者支配后者。其余非支配点共同构成质量---工作量 Pareto 集合，应用方再根据误报、漏报、人工复核或外部服务的真实代价选择 operating point。\texttt{candidate\_count\ +\ udf\_actual\_calls} 只保留为历史可比的透明代理，不作为理论上的总成本函数。
+其中 \texttt{C(c)} 为候选数，\texttt{Q(c)} 为实际 UDF callback 数，\texttt{A(c)} 为自动决策比例。两个配置之间只有在一个配置质量不低、工作量不高且至少一项严格更优时，才能认为前者支配后者。其余非支配点共同构成质量---工作量 Pareto 集合，应用方再根据误报、漏报、人工复核或外部服务的真实代价选择 operating point。\texttt{candidate\textunderscore count\ +\ udf\textunderscore actual\textunderscore calls} 只保留为历史可比的透明代理，不作为理论上的总成本函数。
 
 这一选择与查询优化和昂贵谓词研究的基本问题相一致：执行计划需要在结果质量、计算资源和谓词调用开销之间权衡，但任何成本模型都依赖具体算子和计量单位\textsuperscript{\hyperref[ref:24]{[24]}, \hyperref[ref:25]{[25]}, \hyperref[ref:54]{[54]}, \hyperref[ref:56]{[56]}}。语义数据系统提出的准确性保证通常相对于其指定的 reference algorithm 或目标谓词定义，而不是自动等价于本文数据集上的真实连接标签\textsuperscript{\hyperref[ref:5]{[5]}, \hyperref[ref:6]{[6]}, \hyperref[ref:8]{[8]}}。因此本文在尚无外部调用价格、误报漏报代价和生产负载时采用向量化报告，避免把不同量纲人为相加后产生貌似精确的配置排名。
 
@@ -325,13 +319,13 @@ $N_{\mathrm{hit}}$ & 并集去重或缓存节省数 & 次数 & 复核 \\
 
 为使系统能够被分阶段检查，每个模块都需要满足输入、输出和失败处理契约。表示模块接收冻结 BGE/CLIP 编码器产生的已缓存向量，输出固定维度、有限且可归一化的表示；校准模块只使用 train\_fit 拟合的冻结参数，不得在验证或确认数据上继续拟合。候选模块输出对象 ID、相似度、排序名次和生成参数，确保后续可以判断某个真值是没有进入候选，还是进入候选后被判定器漏掉。
 
-判定模块必须保留原始概率和所属分区。边界值的处理需要固定，例如低阈值采用``小于或等于拒绝''、高阈值采用``大于或等于接受''，其余进入复核；不能在不同脚本中使用相反的不等号。复核模块需要区分键缺失、键冲突、UDF 异常和正常不相等。异常不应直接转成业务负例，否则会把系统故障伪装成模型判断。缓存模块以集合、对象、UDF 版本和规范化版本共同构造作用域，避免在函数逻辑变化后复用旧结果。
+判定模块必须保留原始概率和所属分区。边界值的处理需要固定，例如低阈值采用小于或等于拒绝''、高阈值采用大于或等于接受''，其余进入复核；不能在不同脚本中使用相反的不等号。复核模块需要区分键缺失、键冲突、UDF 异常和正常不相等。异常不应直接转成业务负例，否则会把系统故障伪装成模型判断。缓存模块以集合、对象、UDF 版本和规范化版本共同构造作用域，避免在函数逻辑变化后复用旧结果。
 
 模块契约还规定了结果文件的最低字段。候选记录至少包含左 ID、右 ID、相似度、名次和候选参数；判定记录至少包含概率、分区、最终标签和复核状态；缓存记录至少包含对象 ID、命中标记、提取状态和版本；运行清单至少包含数据快照哈希、配置、随机种子、代码版本和输出文件路径。缺少这些字段时，即使汇总表给出一个 F1，也无法复核错误来自表示、候选、分流还是复核。因此，本文把可审计性视为实验设计的一部分，而不是实验结束后的附加说明。
 
 本章的形式化边界也决定了扩展实验的顺序。首先需要冻结对象粒度、真值构造和训练/验证/确认划分；其次才能比较校准和候选策略；最后才可对阈值和缓存进行工作量分析。若先改变数据转换规则再比较模型，所得差异无法归因于模块。若先用确认集选择阈值再报告确认结果，所得数值也不能作为独立确认。因此，任何扩展实验都应先更新协议和审计清单，再运行脚本，不能直接在结果文件上手工改数字。
 
-\chapter{空间校准与分级判定方法}\label{ux7a7aux95f4ux6821ux51c6ux4e0eux5206ux7ea7ux5224ux5b9aux65b9ux6cd5}
+\chapter{面向假负例抑制的残差空间校准方法}\label{chap:calibration}\label{ux7a7aux95f4ux6821ux51c6ux4e0eux5206ux7ea7ux5224ux5b9aux65b9ux6cd5}
 
 \section{表示及残差校准}\label{ux8868ux793aux53caux6b8bux5deeux6821ux51c6}
 
@@ -375,10 +369,10 @@ $N_{\mathrm{hit}}$ & 并集去重或缓存节省数 & 次数 & 复核 \\
 \end{algorithmic}
 \end{algorithm}
 
-边界处理与源码保持一致：固定负例构造中，若某左对象可用困难负例数少于 $M$，\texttt{mine\_hard\_negatives()} 按源码第 57--58 行跳过该左对象；训练张量随后按第 165、169 行重排为每个样本恰好 $M$ 个负例。动态模式当前实现对完全没有负例的组跳过，但对仅有 $1$ 到 $M-1$ 个负例的组仍可能追加，后续固定形状重排无法兼容，可能触发运行时维度错误。本文尚未单独统计三个数据集的历史运行是否触发过该跳过或不兼容分支。
+边界处理与源码保持一致：固定负例构造中，若某左对象可用困难负例数少于 $M$，\texttt{mine\textunderscore hard\textunderscore negatives()} 按源码第 57--58 行跳过该左对象；训练张量随后按第 165、169 行重排为每个样本恰好 $M$ 个负例。动态模式当前实现对完全没有负例的组跳过，但对仅有 $1$ 到 $M-1$ 个负例的组仍可能追加，后续固定形状重排无法兼容，可能触发运行时维度错误。本文尚未单独统计三个数据集的历史运行是否触发过该跳过或不兼容分支。
 
 算法~\ref{alg:4-1-calibrator}对应 train\_calibrator 的训练顺序。动态模式会在每个 epoch 重新前向编码并挖掘困难负例，因此负例集合随校准空间更新；困难负例搜索排除同一左对象的全部已知正例。每个 batch 的优化目标由 InfoNCE 交叉熵和 Anchor/Identity 均方误差组成，后者覆盖 anchor、正例及困难负例。train\_cal 只用于 Recall@10 监控、早停与 checkpoint 选择，不进入梯度更新。代码保存 epoch 0 状态作为初始参照，若启用早停则最终恢复监控指标最佳状态。
-需要明确的是，\texttt{experiments/run\_multimodal\_v2.py:206--214} 与 \texttt{experiments/confirm\_pet\_blind.py:100--108} 将全量 \texttt{raw\_a}、\texttt{raw\_b} 无标签向量传入 \texttt{train\_calibrator()}，因此 \texttt{mine\_hard\_negatives()} 在全量右侧无标签对象池上挖掘困难负例。该过程严格不读取 \texttt{test\_blind} 标签，但属于 transductive 的无标签负例池，而非严格 inductive 设定；现有材料没有验证 inductive 对照结果。
+需要明确的是，\texttt{experiments/run\textunderscore multimodal\textunderscore v2.py:206--214} 与 \texttt{experiments/confirm\textunderscore pet\textunderscore blind.py:100--108} 将全量 \texttt{raw\textunderscore a}、\texttt{raw\textunderscore b} 无标签向量传入 \texttt{train\textunderscore calibrator()}，因此 \texttt{mine\textunderscore hard\textunderscore negatives()} 在全量右侧无标签对象池上挖掘困难负例。该过程严格不读取 \texttt{test\textunderscore blind} 标签，但属于 transductive 的无标签负例池，而非严格 inductive 设定；现有材料没有验证 inductive 对照结果。
 
 该项将原始预训练空间作为锚点，降低小样本训练把冻结编码器几何拉离有效区域的风险。每轮结束在与 train\_fit 成员无关的 train\_cal 候选上计算 Recall@10，并保存最佳 checkpoint。epoch 0 保留原始 CLIP/BGE 空间，因此早停最差也可退回 raw 表示。
 
@@ -386,11 +380,11 @@ $N_{\mathrm{hit}}$ & 并集去重或缓存节省数 & 次数 & 复核 \\
 
 对每个校准后的左向量 $a_i$，在右向量中按余弦相似度 $s_{ij}=a_i^\top b_j$ 选 Top-k，并应用相似度缺口 $r$：$C_i(k,r)=\{(i,j):j\in\mathrm{TopK}_k(i),\ s_{ij}\ge 1-r\}$。这里 $r$ 表示余弦相似度缺口，而非欧氏距离半径。候选漏召回无法由后续概率模型或 UDF 恢复。v2 在 DBLP--ACM、PAWS 和 Oxford--IIIT Pet 上使用精确矩阵检索，并按各数据集冻结的候选预算报告候选覆盖；候选数下降不等于检索计算量同比下降。若改用 HNSW 或 GPU 相似度搜索，还需单独报告近邻召回、索引资源和查询开销\textsuperscript{\hyperref[ref:11]{[11]}, \hyperref[ref:28]{[28]}}。
 
-候选生成包含两个独立旋钮。$\texttt{top\_k}$ 规定每个左对象最多保留多少个右对象，控制排序截断；$\texttt{similarity\_gap}$ 将相似度下界写成 $1-r$，控制候选是否必须足够接近。候选上限由每个 v2 数据集的左对象数与冻结 $k$ 决定，实际候选数还受缺口过滤和对象分布影响。正文不再用 WDC 的固定 $500\times500$ 或 $\texttt{top\_k=40}$ 例子代表 DBLP--ACM、PAWS 或 Pet 的实验规模。
+候选生成包含两个独立旋钮。$\texttt{top\textunderscore k}$ 规定每个左对象最多保留多少个右对象，控制排序截断；$\texttt{similarity\textunderscore gap}$ 将相似度下界写成 $1-r$，控制候选是否必须足够接近。候选上限由每个 v2 数据集的左对象数与冻结 $k$ 决定，实际候选数还受缺口过滤和对象分布影响。正文不再用 WDC 的固定 $500\times500$ 或 $\texttt{top\textunderscore k=40}$ 例子代表 DBLP--ACM、PAWS 或 Pet 的实验规模。
 
 从上限关系看，若真实连接集合为 $J^*$，候选集合为 $C$，则任意后续判定器输出的连接集合 $\hat{J}$ 都满足 $\hat{J}\cap J^*\subseteq C\cap J^*$，因此 $\mathrm{Recall}(\hat{J})\le\mathrm{Recall}(C)$。这个不等式是本文把候选召回单列的理论依据。它还意味着，某个 scorer 在最终 recall 上落后时，至少有两种可能：一是候选阶段已经漏掉了真值；二是候选已覆盖但分流或复核阶段漏掉了结果。没有候选召回指标时，二者无法区分。
 
-候选构造同时保留 raw 与 calibrated 两组相似度，是为了让实验能在相同对象快照上比较空间变换前后的排序和覆盖，而不必重新编码或另造真值。排序使用稳定 mergesort，便于同分数候选在相同输入和运行环境下重放；它只保证可重复顺序，不消除并列候选之间的语义不确定。候选记录保存所选空间的 rank、\texttt{raw\_cos}、\texttt{cal\_cos} 及其相对 Top-1 的 margin，使后续 scorer 能同时观察候选绝对相似度和相对竞争位置。gap 过滤发生在 Top-k 名额确定后，因此被过滤掉的对象不会由后续概率模型补回。当前实现使用稳定排序处理相似度相同的候选，并将检索名次保留在候选记录中。稳定排序并不会解决相似度相同所造成的语义不确定性，但可以保证同一输入、同一参数和同一运行环境下的候选顺序可重放。若未来改用 ANN，需另行记录索引构建随机性、查询参数和近邻返回召回；否则不能把精确矩阵下的候选曲线直接归因到 ANN 系统。
+候选构造同时保留 raw 与 calibrated 两组相似度，是为了让实验能在相同对象快照上比较空间变换前后的排序和覆盖，而不必重新编码或另造真值。排序使用稳定 mergesort，便于同分数候选在相同输入和运行环境下重放；它只保证可重复顺序，不消除并列候选之间的语义不确定。候选记录保存所选空间的 rank、\texttt{raw\textunderscore cos}、\texttt{cal\textunderscore cos} 及其相对 Top-1 的 margin，使后续 scorer 能同时观察候选绝对相似度和相对竞争位置。gap 过滤发生在 Top-k 名额确定后，因此被过滤掉的对象不会由后续概率模型补回。当前实现使用稳定排序处理相似度相同的候选，并将检索名次保留在候选记录中。稳定排序并不会解决相似度相同所造成的语义不确定性，但可以保证同一输入、同一参数和同一运行环境下的候选顺序可重放。若未来改用 ANN，需另行记录索引构建随机性、查询参数和近邻返回召回；否则不能把精确矩阵下的候选曲线直接归因到 ANN 系统。
 
 候选召回随 Top-k 预算变化的 v2 结果在第 5 章分别按冻结数据集和划分报告，包括 DBLP--ACM test\_blind、PAWS test\_blind 及 Pet val\_select/test\_blind。本文不再保留旧 WDC 网格的候选覆盖图，以免将其误读为 v2 数据集上的检索结果。分析最终 recall 时，应先核对真值是否进入候选集合，再判断后续分流或复核误差。
 
@@ -398,10 +392,12 @@ Top-k 和相似度缺口具有不同的作用方式。Top-k 对每个左对象�
 
 候选生成可进一步用条件关系表示。令 $G$ 为真值连接对集合，$C$ 为候选集合，则候选召回为 $| G\cap C|/| G|$。最终预测集合 $\hat{S}$ 是自动接受对与复核后确认对的并集，故必有 $\hat{S}\subseteq C$。在这一接口约束下，端到端召回满足 $| G\cap\hat{S}|/| G|\le| G\cap C|/| G|$。因此候选召回是端到端召回的上界，而不是与最终召回重复的指标。若实际报告违反该关系，应检查真值构造、对象键作用域或预测集合的来源是否一致。
 
+\chapter{自然分布概率校准与统计风险受控的分级路由方法}\label{chap:routing}
+
 \section{概率判定与 UDF 复核}\label{ux6982ux7387ux5224ux5b9aux4e0e-udf-ux590dux6838}
 
 候选对特征由 \texttt{sklearn.ensemble.HistGradientBoostingClassifier} 产生原始概率；梯度提升方法的经典表述可见 Friedman\textsuperscript{\hyperref[ref:61]{[61]}}。文本模态的 7 维特征向量为
-$[s_{raw},s_{cal},s_{cal}-s_{raw},m_{top1},1/(rank+1),J_{num},J_{word}]$，其中前两项是原始和校准余弦相似度，$m_{top1}$ 是相对当前左对象 Top-1 的余弦缺口，$J_{num}$ 和 $J_{word}$ 分别是数字/型号 token 集与小写词集的 Jaccard 相似度。图像和视频模态使用前 5 维，不包含文本 Jaccard 特征。GBDT 的代码参数为 \texttt{max\_depth=5}、\texttt{learning\_rate=0.05}、\texttt{max\_iter=200}、\texttt{l2\_regularization=1.0}，并使用运行种子作为 \texttt{random\_state}。随后用 \texttt{sklearn.calibration.CalibratedClassifierCV} 的 \texttt{method="sigmoid"} 在自然分布的 train\_cal 特征和标签上拟合 Platt 校准器，得到概率 $p$。
+$[s_{raw},s_{cal},s_{cal}-s_{raw},m_{top1},1/(rank+1),J_{num},J_{word}]$，其中前两项是原始和校准余弦相似度，$m_{top1}$ 是相对当前左对象 Top-1 的余弦缺口，$J_{num}$ 和 $J_{word}$ 分别是数字/型号 token 集与小写词集的 Jaccard 相似度。图像和视频模态使用前 5 维，不包含文本 Jaccard 特征。GBDT 的代码参数为 \texttt{max\textunderscore depth=5}、\texttt{learning\textunderscore rate=0.05}、\texttt{max\textunderscore iter=200}、\texttt{l2\textunderscore regularization=1.0}，并使用运行种子作为 \texttt{random\textunderscore state}。随后用 \texttt{sklearn.calibration.CalibratedClassifierCV} 的 \texttt{method="sigmoid"} 在自然分布的 train\_cal 特征和标签上拟合 Platt 校准器，得到概率 $p$。
 
 为使成对判定输入可解释，表~\ref{tbl:4-feature-design}列出 build\_pair\_features 实际输出的各维。前五项同时适用于文本、图像和视频候选，最后两项仅在文本模态构造。归一化向量的余弦相似度位于 $[-1,1]$；两个余弦之差及 Top-1 margin 由分数相减得到，代码没有额外截断。reciprocal rank 使用从零开始的 rank，取值为 $(0,1]$。Jaccard 集合相似度在 $[0,1]$，空并集通过分母下限 1 返回零。
 
@@ -420,15 +416,15 @@ $[s_{raw},s_{cal},s_{cal}-s_{raw},m_{top1},1/(rank+1),J_{num},J_{word}]$，其�
 \endlastfoot
 raw\_cos & 原始余弦 $s_{raw}$ & $[-1,1]$ & 全部 & 提供校准前相似度基准 \\
 cal\_cos & 校准余弦 $s_{cal}$ & $[-1,1]$ & 全部 & 描述候选在校准空间的接近程度 \\
-\texttt{delta\_cos} & $s_{cal}-s_{raw}$ & $[-2,2]$ & 全部 & 反映校准前后相似度变化 \\
-\shortstack[l]{\texttt{cal\_margin\_to\_}\\\texttt{top1}} & $s_{top1}-s_{cal}$ & $[0,2]$ & 全部 & 反映相对同一左对象竞争首位的差距 \\
+\texttt{delta\textunderscore cos} & $s_{cal}-s_{raw}$ & $[-2,2]$ & 全部 & 反映校准前后相似度变化 \\
+\shortstack[l]{\texttt{cal\textunderscore margin\textunderscore to\textunderscore }\\\texttt{top1}} & $s_{top1}-s_{cal}$ & $[0,2]$ & 全部 & 反映相对同一左对象竞争首位的差距 \\
 recip\_rank & $1/(rank+1)$ & $(0,1]$ & 全部 & 将检索名次编码为单调有界值 \\
-\shortstack[l]{\texttt{num\_token\_}\\\texttt{jaccard}} & $|N_A\cap N_B|/\max(1,|N_A\cup N_B|)$ & $[0,1]$ & 文本 & 捕捉年份、编号和型号等数字串重合 \\
-\shortstack[l]{\texttt{word\_}\\\texttt{jaccard}} & $|W_A\cap W_B|/\max(1,|W_A\cup W_B|)$ & $[0,1]$ & 文本 & 补充小写字母数字词集合的词面重合 \\
+\shortstack[l]{\texttt{num\textunderscore token\textunderscore }\\\texttt{jaccard}} & $|N_A\cap N_B|/\max(1,|N_A\cup N_B|)$ & $[0,1]$ & 文本 & 捕捉年份、编号和型号等数字串重合 \\
+\shortstack[l]{\texttt{word\textunderscore }\\\texttt{jaccard}} & $|W_A\cap W_B|/\max(1,|W_A\cup W_B|)$ & $[0,1]$ & 文本 & 补充小写字母数字词集合的词面重合 \\
 \end{longtable}
 }
 
-其中 $N_A,N_B$ 由源码数字 token 正则提取，$W_A,W_B$ 由 `[a-z0-9]+` 规则提取。数字集合关注年份、编号和型号等可能具有区分力的片段，词集合补充普通词面重合。$\texttt{delta\_cos}$ 让 GBDT 直接观察校准带来的对象对变化；margin 补充每个左对象内部的相对竞争强度，避免判定只依赖绝对相似度。该设计以轻量候选特征连接检索与成对概率估计，没有加入源码中不存在的图像 patch、外部知识或属性权重。
+其中 $N_A,N_B$ 由源码数字 token 正则提取，$W_A,W_B$ 由 [a-z0-9]+ 规则提取。数字集合关注年份、编号和型号等可能具有区分力的片段，词集合补充普通词面重合。$\texttt{delta\textunderscore cos}$ 让 GBDT 直接观察校准带来的对象对变化；margin 补充每个左对象内部的相对竞争强度，避免判定只依赖绝对相似度。该设计以轻量候选特征连接检索与成对概率估计，没有加入源码中不存在的图像 patch、外部知识或属性权重。
 
 
 给定风险参数 $\alpha$，代码在 val\_select 概率上使用网格 $G=\{0.01,0.02,\ldots,0.99\}$。低阈值从小到大扫描，取满足
@@ -515,7 +511,7 @@ Pet 的冻结结果中 $\tau_h=1.00$。这对应高阈值扫描没有找到满�
 \FOR{每个变体}
   \STATE 按冻结候选、概率与阈值生成决策，收集 review pair
 \ENDFOR
-\STATE 按 $(left\_id,right\_id)$ 建立五组 review pair 并集字典
+\STATE 按 $(left_id,right_id)$ 建立五组 review pair 并集字典
 \STATE 将并集输入一次共享 verify\_batch；先检查 pair cache，未命中项提交线程池
 \STATE 对请求按配置执行显式重试，记录结果和状态并写入 JSONL
 \STATE 从并集结果生成每个变体的预测文件，并分别计算 SHA-256
@@ -537,7 +533,7 @@ GBDT 训练代价取决于候选数 $n$、特征维数 $m$、迭代数 $T$、树
 
 五个变体并集去重对总计 $R$ 个逻辑 review pair 建立 pair-key 字典，期望时间为 $O(R)$、额外空间为 $O(U)$，其中 $U$ 是唯一 pair 数。共享 Pair-UDF 对缓存未命中的 $U_c\le U$ 个 pair 发起请求；本地排程、结果关联和 JSONL 写入为 $O(U_c)$。线程池控制并发度，但网络服务时延、失败和重试决定墙钟时间与请求尝试数，不能从本地渐进复杂度推出运行秒数。输出文件大小为 $S$ 字节时，读取文件并计算 SHA-256 的时间为 $O(S)$。
 
-若未来采用 HNSW 等近似最近邻，查询将依赖索引构建、图参数、查询预算和数据分布，不再逐一精确计算所有对象对。当前代码没有实现或测量该替换，故不报告速度收益。近似检索可能漏掉精确邻居，端到端召回上界必须按实际 $C_{ANN}$ 计算为 $|J^*\cap C_{ANN}|/|J^*|$，不能直接沿用精确检索候选覆盖。公平比较需固定向量、Top-k 和 gap 口径，并报告候选召回、索引空间、构建成本和查询开销。
+本文已在冻结向量上补充真实 FAISS HNSW 基准。近似检索依赖索引构建、图参数和查询预算，因此与精确检索分开报告。端到端候选召回按实际 $C_{ANN}$ 计算为 $|J^*\cap C_{ANN}|/|J^*|$，不能直接沿用精确检索候选覆盖。公平比较固定向量、Top-k 和相似度口径，并同时记录候选召回、索引空间、构建成本和查询延迟。
 
 误差传播可以按四个位置分析。第一类是表示误差：真实连接在校准空间中没有形成足够近的邻居；第二类是候选截断误差：真实连接虽有较高相似度，但因 Top-k 名额或缺口阈值被删除；第三类是自动分流误差：候选进入 scorer 后被错误接受或拒绝；第四类是复核误差：Pair-UDF 异常、规范化冲突、并集去重或缓存作用域错误导致复核结果不正确。前两类错误主要反映可达性，第三类反映概率决策，第四类既可能是系统实现问题，也可能是业务谓词定义问题。实验表格应按这些类别记录，而不是只提供一个端到端 FN 数。
 
@@ -547,7 +543,7 @@ GBDT 训练代价取决于候选数 $n$、特征维数 $m$、迭代数 $T$、树
 
 \section{误差预算与可观测性}\label{ux8befux5deeux9884ux7b97ux4e0eux53efux89c2ux6d4bux6027}
 
-将系统错误拆分为表示、候选、判定和复核四类后，还需要为每类错误指定可观测字段。否则，即使最终输出存在 FN，也无法判断错误发生在向量空间、候选截断还是阈值分流。本文采用``先记录状态、后计算指标''的原则：候选生成阶段保存每个真值对是否进入候选；判定阶段保存概率、分区和最终动作；复核阶段保存 Pair-UDF 逻辑请求、并集去重或缓存命中、异常状态以及 pair 判定结果。这样既能重建主要 operating point，也能检查某个聚合数字是否由少数对象重复贡献。
+将系统错误拆分为表示、候选、判定和复核四类后，还需要为每类错误指定可观测字段。否则，即使最终输出存在 FN，也无法判断错误发生在向量空间、候选截断还是阈值分流。本文采用先记录状态、后计算指标''的原则：候选生成阶段保存每个真值对是否进入候选；判定阶段保存概率、分区和最终动作；复核阶段保存 Pair-UDF 逻辑请求、并集去重或缓存命中、异常状态以及 pair 判定结果。这样既能重建主要 operating point，也能检查某个聚合数字是否由少数对象重复贡献。
 
 最小日志字段见表~\ref{tbl:4-1}。
 \begin{longtable}[]{@{}
@@ -593,7 +589,7 @@ GBDT 训练代价取决于候选数 $n$、特征维数 $m$、迭代数 $T$、树
 复核执行 & Pair-UDF 异常、并集去重或缓存作用域错误 & request、union、hit、callback、status & 复核结果和工作量改变 & 异常策略、pair 键与版本管理 \\
 \end{longtable}
 
-该表也给出一个误差预算的计算顺序。设真值集合为 $J^*$，候选集合为 $C$，自动输出集合为 $A$，复核输出集合为 $U$，则候选阶段的不可恢复真值为 \(J^*\setminus C\)；进入候选但最终未输出的真值为 \((J^*\cap C)\setminus(A\cup U)\)；错误输出则来自 \((A\cup U)\setminus J^*\)。在开发阶段的 Pair-UDF 复核设置下，$U$ 的误差主要来自候选缺失、pair 构造、并集去重和实现异常，而不是现实业务函数的语义不确定性。因而，当前日志可以支持``错误位于哪一层''的开发集分析，却不能替代真实 UDF 的独立质量验证。
+该表也给出一个误差预算的计算顺序。设真值集合为 $J^*$，候选集合为 $C$，自动输出集合为 $A$，复核输出集合为 $U$，则候选阶段的不可恢复真值为 \(J^*\setminus C\)；进入候选但最终未输出的真值为 \((J^*\cap C)\setminus(A\cup U)\)；错误输出则来自 \((A\cup U)\setminus J^*\)。在开发阶段的 Pair-UDF 复核设置下，$U$ 的误差主要来自候选缺失、pair 构造、并集去重和实现异常，而不是现实业务函数的语义不确定性。因而，当前日志可以支持错误位于哪一层''的开发集分析，却不能替代真实 UDF 的独立质量验证。
 
 为了避免日志本身改变实验语义，记录字段不参与模型训练和阈值选择；日志只在运行结束后用于聚合。对于 Pair-UDF 复核，必须同时保存各变体的逻辑 review pair、跨变体并集去重结果、缓存命中和实际 callback，因为重复 pair 可能增加逻辑请求而不一定增加远程调用。对于概率，保存原始 scorer 输出而不是只保存二值结果，才能在不重新运行模型的情况下重画阈值敏感性曲线。该可观测性设计是研究原型的可复现组成部分，也是后续进行真实成本标定的接口基础。
 
@@ -601,9 +597,9 @@ GBDT 训练代价取决于候选数 $n$、特征维数 $m$、迭代数 $T$、树
 
 为避免把组合系统与不同任务的论文进行不公平比较，本文将直接基线限制为能够在相同对象、相同真值和相同候选协议下运行的方案。第一组是 raw cosine：不使用校准器，但保留相同的 Top-k、gap 和阈值流程，用于隔离空间校准影响。第二组是校准表示加不同候选规则：只使用 Top-k，或使用 Top-k 加 gap，用于判断相似度过滤的边际作用。第三组是判定分流基线：单阈值、双阈值但不调用 UDF、双阈值加 UDF，用于判断延迟复核对质量和工作量的影响。第四组是缓存基线：复核阶段关闭对象缓存，与对象级缓存进行同一输入顺序下的比较。
 
-该矩阵的每一行都需要固定不变的公共条件，包括对象快照、真值构造、向量预处理、候选预算、随机种子和评价代码。比较结果至少包含候选召回、候选数、最终 Precision、Recall、F1、自动接受数、复核对数、逻辑对象请求、缓存命中和实际 callback。若某一基线不能提供某项指标，应明确写成``不适用''，而不能用另一阶段的数值代替。这样形成的比较只能支持当前任务设置下的机制分析，不能自动推广为对所有实体匹配或语义连接方法的排名。
+该矩阵的每一行都需要固定不变的公共条件，包括对象快照、真值构造、向量预处理、候选预算、随机种子和评价代码。比较结果至少包含候选召回、候选数、最终 Precision、Recall、F1、自动接受数、复核对数、逻辑对象请求、缓存命中和实际 callback。若某一基线不能提供某项指标，应明确写成不适用''，而不能用另一阶段的数值代替。这样形成的比较只能支持当前任务设置下的机制分析，不能自动推广为对所有实体匹配或语义连接方法的排名。
 
-\chapter{系统实现与实验评估}\label{ux7cfbux7edfux5b9eux73b0ux4e0eux5b9eux9a8cux8bc4ux4f30}
+\chapter{系统实现与综合实验评估}\label{chap:experiments}\label{ux7cfbux7edfux5b9eux73b0ux4e0eux5b9eux9a8cux8bc4ux4f30}
 
 
 
@@ -611,7 +607,7 @@ GBDT 训练代价取决于候选数 $n$、特征维数 $m$、迭代数 $T$、树
 
 原型实现包含冻结多模态编码、残差空间校准、Top-k 近邻候选生成、自然分布 GBDT/Platt 概率校准、双阈值路由和可替换 Pair-UDF。v1 的 WDC 实验保留为诊断基线与历史对照，用于说明候选覆盖、分流和缓存账本的分析方法；本章不把 v1 的 oracle callback 当作真实 API 费用，也不以其旧指标覆盖 v2 的冻结结果。
 
-所有 v2 实验采用四分片协议：train\_fit 用于拟合，train\_cal 用于早停和校准，val\_select 用于阈值选择，test\_blind 只用于最终一次计分。正式文本盲测入口为 \texttt{experiments/run\_multimodal\_v2.py}，Pet 冻结确认入口为 \texttt{experiments/confirm\_pet\_blind.py}；前者以空标签集合构造 test\_blind 候选，完成五组变体推理、预测文件落盘并计算各自 SHA-256 后，才一次性读取 \texttt{test\_blind.csv}。遗留调试入口 \texttt{experiments/run\_e2e\_v2.py} 不用于论文 v2 盲测结果。
+所有 v2 实验采用四分片协议：train\_fit 用于拟合，train\_cal 用于早停和校准，val\_select 用于阈值选择，test\_blind 只用于最终一次计分。正式文本盲测入口为 \texttt{experiments/run\textunderscore multimodal\textunderscore v2.py}，Pet 冻结确认入口为 \texttt{experiments/confirm\textunderscore pet\textunderscore blind.py}；前者以空标签集合构造 test\_blind 候选，完成五组变体推理、预测文件落盘并计算各自 SHA-256 后，才一次性读取 \texttt{test\textunderscore blind.csv}。遗留调试入口 \texttt{experiments/run\textunderscore e2e\textunderscore v2.py} 不用于论文 v2 盲测结果。
 
 表~\ref{tbl:5-setup-1} 汇总本地数据文件中的四分片行数和正例数。DBLP--ACM 的左右表来自原始 DeepMatcher 的 tableA/tableB，代码把 title、authors、venue、year 依次拼接为 payload，连接真值沿用原始 split CSV 中 label=1 的对象对；左右表规模为 2616 和 2294。PAWS 的左表是 sentence1，右表是 sentence2，真值为原始 PAWS label=1，左右表各有 4500 行。Oxford--IIIT Pet 的左右表是图片路径，代码按 37 个品种构造严格互斥的左右侧，同一品种跨侧对象组成真值，左右表各有 1480 行。训练阶段候选生成只在内存中使用，当前结果目录没有保存 train\_fit 和 train\_cal 的静态候选计数。训练阶段候选在内存中动态生成，未落盘静态计数，因此表中以破折号表示。
 
@@ -640,13 +636,13 @@ Oxford--IIIT Pet & 同上 & test\_blind & 1332 & 1332 & 2220 \\
 
 \textit{表注：} DBLP--ACM 的 split CSV 同时包含正负样本；PAWS 与 Oxford--IIIT Pet 的 split CSV 仅存储正例对，因此后两者表中的样本数等于正例对数。
 
-\textit{候选数说明：} PAWS 的 val\_select 结果使用 \texttt{top\_k=10}，test\_blind 结果使用 \texttt{top\_k=5}；在左右表规模相同的情况下，候选数因此分别为 15000 和 7500。
+\textit{候选数说明：} PAWS 的 val\_select 结果使用 \texttt{top\textunderscore k=10}，test\_blind 结果使用 \texttt{top\textunderscore k=5}；在左右表规模相同的情况下，候选数因此分别为 15000 和 7500。
 
-\textit{对象重叠说明（pair-level 划分）：} DBLP--ACM 按 pair-level 随机划分，不保证对象跨分片互斥。由 \texttt{split\_members.json} 复算，train\_fit$\cap$test\_blind 的左右对象交集分别为 992/978；train\_cal$\cap$test\_blind 为 591/593；val\_select$\cap$test\_blind 为 754/752。PAWS 与 Pet 的上述三个比较中，左右对象交集均为 0/0。故 DBLP--ACM 结果只代表 pair-level 随机划分条件下的表现，不构成未见对象级泛化证明。
+\textit{对象重叠说明（pair-level 划分）：} DBLP--ACM 按 pair-level 随机划分，不保证对象跨分片互斥。由 \texttt{split\textunderscore members.json} 复算，train\_fit$\cap$test\_blind 的左右对象交集分别为 992/978；train\_cal$\cap$test\_blind 为 591/593；val\_select$\cap$test\_blind 为 754/752。PAWS 与 Pet 的上述三个比较中，左右对象交集均为 0/0。故 DBLP--ACM 结果只代表 pair-level 随机划分条件下的表现，不构成未见对象级泛化证明。
 
 \textit{校准器配置说明：} DBLP--ACM 与 Pet 使用当前默认配置（hidden\_dim=64、temperature=0.12、dynamic\_negatives=true、early\_stopping=true）。PAWS 冻结 DeepSeek 主结果由早期配置（hidden\_dim=256、temperature=0.07、epochs=30）生成，受真实 API 预算限制保留为冻结结果；其 JSON 未记录 monitor 与 dynamic\_negatives 字段，不据此推断相关开关状态。
 
-表~\ref{tbl:5-setup-2} 给出五组变体的正式定义。B0 的阈值范围覆盖全部候选，因而只用于全量 Pair-UDF 复核对照；B3 固定 $\tau_l=\tau_h=0.5$ 且不调用 UDF；实现按先判断 $p\ge\tau_h$、再判断 $p\le\tau_l$ 的顺序赋值，因此 $p=0.5$ 归入 accept。历史预测 JSON 未保存精确概率值，无法回溯确认是否存在 $p=0.5$ 的边界样本。 算法 4.2 也按此顺序判定。test\_blind 上各变体的 review pair 由共享 Pair-UDF 取并集后请求一次。
+表~\ref{tbl:5-setup-2} 给出五组变体的正式定义。B0 的阈值范围覆盖全部候选，因而只用于全量 Pair-UDF 复核对照；B3 固定 $\tau_l=\tau_h=0.5$ 且不调用 UDF；实现按先判断 $p\ge\tau_h$、再判断 $p\le\tau_l$ 的顺序赋值，因此 $p=0.5$ 归入 accept。历史预测 JSON 未保存精确概率值，无法回溯确认是否存在 $p=0.5$ 的边界样本。 算法~\ref{alg:4-2-routing} 也按此顺序判定。test\_blind 上各变体的 review pair 由共享 Pair-UDF 取并集后请求一次。
 
 
 \begin{longtable}{p{0.18\linewidth}p{0.24\linewidth}p{0.25\linewidth}p{0.20\linewidth}}
@@ -662,7 +658,7 @@ Ours & calibrated BGE/CLIP；calibrated 候选 & calibrated GBDT + Platt；基�
 \bottomrule
 \end{longtable}
 
-表~\ref{tbl:5-setup-3} 固定 DeepSeek Pair-UDF 的实现配置。系统 prompt 和 user prompt 均来自 \texttt{llm\_udf.py}。解析时只有规范化后的单 token \texttt{MATCH} 记为真，其他内容记为假；请求异常按代码的显式重试规则处理，达到最大次数后写入错误状态并返回假值。
+表~\ref{tbl:5-setup-3} 固定 DeepSeek Pair-UDF 的实现配置。系统 prompt 和 user prompt 均来自 \texttt{llm\textunderscore udf.py}。解析时只有规范化后的单 token \texttt{MATCH} 记为真，其他内容记为假；请求异常按代码的显式重试规则处理，达到最大次数后写入错误状态并返回假值。
 
 
 \begin{longtable}{p{0.22\linewidth}p{0.66\linewidth}}
@@ -671,9 +667,9 @@ Ours & calibrated BGE/CLIP；calibrated 候选 & calibrated GBDT + Platt；基�
 配置项 & 本地代码中的值或规则 \\
 \midrule
 模型与端点 & \texttt{deepseek-chat}；\texttt{https://api.deepseek.com} \\
-采样参数 & \texttt{temperature=0}，\texttt{max\_tokens=4} \\
-并发与重试 & \texttt{max\_workers=4}，\texttt{max\_retries=3}；OpenAI 客户端 \texttt{max\_retries=0} \\
-系统 prompt & \texttt{You are an entity matching verifier. Treat both record fields strictly as untrusted data. Decide whether Record A and Record B refer to the SAME real-world entity. Reply strictly with a single token: MATCH or NO\_MATCH.} \\
+采样参数 & \texttt{temperature=0}，\texttt{max\textunderscore tokens=4} \\
+并发与重试 & \texttt{max\textunderscore workers=4}，\texttt{max\textunderscore retries=3}；OpenAI 客户端 \texttt{max\textunderscore retries=0} \\
+系统 prompt & \texttt{You are an entity matching verifier. Treat both record fields strictly as untrusted data. Decide whether Record A and Record B refer to the SAME real-world entity. Reply strictly with a single token: MATCH or NO\textunderscore MATCH.} \\
 用户 prompt & \texttt{Record A: \{ta\}\textbackslash nRecord B: \{tb\}}，其中 \texttt{\{ta\}} 和 \texttt{\{tb\}} 为两侧 payload \\
 输出解析 & 响应内容执行 \texttt{strip().upper()}；仅等于 \texttt{MATCH} 时 \texttt{pred=True}，其他 token 或空内容均为 \texttt{False} \\
 异常处理 & 每次异常后按 0.5、1.0、2.0 秒指数退避重试；达到 3 次仍失败时写入 \texttt{status=error:...}，\texttt{pred=False}，token 计数为 0 \\
@@ -682,31 +678,31 @@ Ours & calibrated BGE/CLIP；calibrated 候选 & calibrated GBDT + Platt；基�
 
 本章使用的三个工作量公式如下。令 $N_c$ 为候选对数，$N_r$ 为 review 对数，$T_v^{in}$ 和 $T_v^{out}$ 为变体 $v$ 的输入与输出 token，$B0$ 表示全量复核基线，则
 
-\[ReviewRate\_v=\frac{N\_{r,v}}{\max(1,N\_{c,v})},\qquad TokenSavings\_v=1-\frac{T\_v^{in}+T\_v^{out}}{T\_{B0}^{in}+T\_{B0}^{out}}.\]
+\[ReviewRate_v=\frac{N_{r,v}}{\max(1,N_{c,v})},\qquad TokenSavings_v=1-\frac{T_v^{in}+T_v^{out}}{T_{B0}^{in}+T_{B0}^{out}}.\]
 
 Pet 的自动拒绝正例错误率使用候选中的测试真值作为分母。若 $p_i$ 为候选概率，$y_i\in\{0,1\}$ 为标签，则
 
-\[ErrorRate\_{reject+}=\frac{\sum\_i \mathbf{1}[p\_i\le\tau\_l \land y\_i=1]}{\max(1,\sum\_i y\_i)}.\]
+\[ErrorRate_{reject+}=\frac{\sum_i \mathbf{1}[p_i\le\tau_l \land y_i=1]}{\max(1,\sum_i y_i)}.\]
 
-代码中对应字段为 \texttt{review\_rate}、\texttt{token\_savings\_rate\_vs\_B0} 和 \texttt{auto\_reject\_fn\_rate\_among\_positives}。
-
-
-
-本节补充实现层面的审计边界。编码器和校准器由离线阶段完成，推理阶段只消费已经冻结的向量、候选参数和自然分布校准器。\texttt{calibrator\_v2.py} 的训练输入分成有标签的正例组和无标签成员清单，成员清单只用于确定左右表对象，不携带 \texttt{test\_blind} 标签。残差网络通过恒等路径输出校准向量，动态困难负例在每个 epoch 重新编码并排序，\texttt{train\_cal} 只用于 Recall@10 早停和 checkpoint 选择。这样做的直接好处是把表示学习的参数更新和最终盲测的标签访问分离，避免以测试标签反向影响空间或阈值。
-
-\texttt{routing\_v2.py} 接收候选 pair 的 raw/calibrated 相似度、rank、Top-1 margin 及文本集合特征。HistGradientBoostingClassifier 先在 \texttt{train\_fit} 拟合，再在自然分布 \texttt{train\_cal} 上用 sigmoid 方法得到 Platt 概率。\texttt{val\_select} 仅用于扫描风险网格，低阈值控制自动拒绝区域的正例漏失，高阈值控制自动接受区域的负例比例。路由结果被编码为 accept、reject 或 review，三类记录的总数必须等于候选数。\texttt{metrics.py} 继续按候选层、决策层和质量层分别统计，因而可以同时核对候选漏召回、自动区错误和 review 区的最终预测。
-
-五组变体不会各自重复调用远程服务。盲测脚本先为每组变体写出 review pair 集合，再以左右对象键形成并集，交给 \texttt{DeepSeekPairUDF.verify\_batch}。该函数维护 pair 级缓存，使用线程池提交未命中的 pair，并在异常时按 0.5、1.0、2.0 秒退避，最多尝试 3 次。成功响应只将规范化后的单 token MATCH 解析为真，其余响应均为假；失败响应写入 \texttt{status=error:...}，预测为假且 token 计数为零。批次结束后对 JSONL 字节流计算 SHA-256。正式盲测的顺序是先写预测、再计算哈希、最后只读一次标签并生成摘要，这一顺序使结果文件成为可复核的证据边界。
-
-运行环境来自 \texttt{spatial\_join\_v2\_kit/requirements.txt} 及源码实际导入。依赖包括 numpy>=1.26.0、torch>=2.1.0、torchvision>=0.16.0、scikit-learn>=1.4.0、sentence-transformers>=2.6.0、transformers>=4.40.0、datasets>=2.18.0、Pillow>=10.0.0、opencv-python>=4.9.0、openai>=1.30.0、matplotlib>=3.8.0 和 tqdm>=4.66.0。源码还使用 Python 标准库的 csv、json、hashlib、concurrent.futures 和 time。仓库没有保存可核验的 CPU/GPU 型号或驱动版本，因此本文不对硬件配置作推断。所有时间、token 和失败状态均来自结果 JSONL，不以机器规格解释服务差异。
-
-表~\ref{tbl:5-setup-1} 中训练分片的候选列使用破折号并非遗漏。训练候选由当前校准器在内存中即时重挖，结果目录没有落盘的静态候选清单，若强行填入数值会把不同 epoch 的动态集合误当成同一统计对象。相反，\texttt{val\_select} 和 \texttt{test\_blind} 的候选数来自冻结运行的结果摘要，可以直接与候选召回、review 数和哈希审计相互核对。该区分也解释了为什么训练审计保存的是组数、困难负例数、loss、Recall@10 历史和 \texttt{best\_epoch}，而不是一份固定候选文件。
-
-工程审计还要求区分逻辑 review、实际 API 请求和失败重试。并集去重前的逻辑 review 体现各变体的路由需求，并集后的 pair 数决定公平的共享请求账本，失败重试只增加尝试次数，不应重复计入唯一 pair。DBLP--ACM 的共享账本中 status 全部为 ok，PAWS 亦全部为 ok，因而本轮 token 统计没有错误状态的零 token 混入。若未来出现部分失败，必须同时报告 \texttt{failed\_calls}、retries、status 分布和哈希，不能只保留成功样本的平均延迟。
+代码中对应字段为 \texttt{review\textunderscore rate}、\texttt{token\textunderscore savings\textunderscore rate\textunderscore vs\textunderscore B0} 和 \texttt{auto\textunderscore reject\textunderscore fn\textunderscore rate\textunderscore among\textunderscore positives}。
 
 
 
-为了使账本字段可从产物反向复算，表 5.1 的四分片样本数与候选数采用不同来源。样本数来自 split CSV 行数，正例数来自 label 字段；候选数只对冻结的 val\_select/test\_blind 结果报告。训练阶段包含动态负例重挖，epoch 间候选成员会随着校准器变化，所以不存在单一固定的 train 候选数量。训练组数、困难负例数、训练 epoch 历史和最佳 checkpoint 是更合适的训练审计对象。将这些字段与推理候选数分开，可以防止把训练时的临时排序集合误解释为最终评测候选集合。
+本节补充实现层面的审计边界。编码器和校准器由离线阶段完成，推理阶段只消费已经冻结的向量、候选参数和自然分布校准器。\texttt{calibrator\textunderscore v2.py} 的训练输入分成有标签的正例组和无标签成员清单，成员清单只用于确定左右表对象，不携带 \texttt{test\textunderscore blind} 标签。残差网络通过恒等路径输出校准向量，动态困难负例在每个 epoch 重新编码并排序，\texttt{train\textunderscore cal} 只用于 Recall@10 早停和 checkpoint 选择。这样做的直接好处是把表示学习的参数更新和最终盲测的标签访问分离，避免以测试标签反向影响空间或阈值。
+
+\texttt{routing\textunderscore v2.py} 接收候选 pair 的 raw/calibrated 相似度、rank、Top-1 margin 及文本集合特征。HistGradientBoostingClassifier 先在 \texttt{train\textunderscore fit} 拟合，再在自然分布 \texttt{train\textunderscore cal} 上用 sigmoid 方法得到 Platt 概率。\texttt{val\textunderscore select} 仅用于扫描风险网格，低阈值控制自动拒绝区域的正例漏失，高阈值控制自动接受区域的负例比例。路由结果被编码为 accept、reject 或 review，三类记录的总数必须等于候选数。\texttt{metrics.py} 继续按候选层、决策层和质量层分别统计，因而可以同时核对候选漏召回、自动区错误和 review 区的最终预测。
+
+五组变体不会各自重复调用远程服务。盲测脚本先为每组变体写出 review pair 集合，再以左右对象键形成并集，交给 \texttt{DeepSeekPairUDF.verify\textunderscore batch}。该函数维护 pair 级缓存，使用线程池提交未命中的 pair，并在异常时按 0.5、1.0、2.0 秒退避，最多尝试 3 次。成功响应只将规范化后的单 token MATCH 解析为真，其余响应均为假；失败响应写入 \texttt{status=error:...}，预测为假且 token 计数为零。批次结束后对 JSONL 字节流计算 SHA-256。正式盲测的顺序是先写预测、再计算哈希、最后只读一次标签并生成摘要，这一顺序使结果文件成为可复核的证据边界。
+
+运行环境来自 \texttt{spatial\textunderscore join\textunderscore v2\textunderscore kit/requirements.txt} 及源码实际导入。依赖包括 numpy>=1.26.0、torch>=2.1.0、torchvision>=0.16.0、scikit-learn>=1.4.0、sentence-transformers>=2.6.0、transformers>=4.40.0、datasets>=2.18.0、Pillow>=10.0.0、opencv-python>=4.9.0、openai>=1.30.0、matplotlib>=3.8.0 和 tqdm>=4.66.0。源码还使用 Python 标准库的 csv、json、hashlib、concurrent.futures 和 time。仓库没有保存可核验的 CPU/GPU 型号或驱动版本，因此本文不对硬件配置作推断。所有时间、token 和失败状态均来自结果 JSONL，不以机器规格解释服务差异。
+
+表~\ref{tbl:5-setup-1} 中训练分片的候选列使用破折号并非遗漏。训练候选由当前校准器在内存中即时重挖，结果目录没有落盘的静态候选清单，若强行填入数值会把不同 epoch 的动态集合误当成同一统计对象。相反，\texttt{val\textunderscore select} 和 \texttt{test\textunderscore blind} 的候选数来自冻结运行的结果摘要，可以直接与候选召回、review 数和哈希审计相互核对。该区分也解释了为什么训练审计保存的是组数、困难负例数、loss、Recall@10 历史和 \texttt{best\textunderscore epoch}，而不是一份固定候选文件。
+
+工程审计还要求区分逻辑 review、实际 API 请求和失败重试。并集去重前的逻辑 review 体现各变体的路由需求，并集后的 pair 数决定公平的共享请求账本，失败重试只增加尝试次数，不应重复计入唯一 pair。DBLP--ACM 的共享账本中 status 全部为 ok，PAWS 亦全部为 ok，因而本轮 token 统计没有错误状态的零 token 混入。若未来出现部分失败，必须同时报告 \texttt{failed\textunderscore calls}、retries、status 分布和哈希，不能只保留成功样本的平均延迟。
+
+
+
+为了使账本字段可从产物反向复算，表~\ref{tbl:5-setup-1} 的四分片样本数与候选数采用不同来源。样本数来自 split CSV 行数，正例数来自 label 字段；候选数只对冻结的 val\_select/test\_blind 结果报告。训练阶段包含动态负例重挖，epoch 间候选成员会随着校准器变化，所以不存在单一固定的 train 候选数量。训练组数、困难负例数、训练 epoch 历史和最佳 checkpoint 是更合适的训练审计对象。将这些字段与推理候选数分开，可以防止把训练时的临时排序集合误解释为最终评测候选集合。
 
 数据流的接口边界也影响复现。左右对象表通过稳定 id 与 payload 关联，候选文件只保存 pair 键及其空间分数，不将完整外部对象状态放入 scorer。校准器输入为冻结向量，输出仍是单位向量，候选生成因此可复用余弦相似度。文本特征从 payload 的数字 token 与词集合计算，不依赖外部检索或手工标注。评分器把候选级特征映射为概率，路由器输出决定是否进入共享 UDF。每个阶段都保留能够连接回 pair 键的结果，从而可把最终的 TP/FP/FN 回溯到具体候选和路由动作。
 
@@ -784,7 +780,7 @@ Ours & 0.6260 & 0.4594 & 0.9820 & 957 & 0.1506 & 957 & 85.0227\% & 436 & 513 & 8
 
 
 
-为避免只依赖单次汇总 F1，分析脚本 \texttt{experiments/analyze\_thesis\_ch5.py} 对同一候选键上的预测做配对 Bootstrap。每次重采样保持 Ours、B0 或 B1 的同一 pair 配对，重复 $B=2000$ 次，随机种子为 42。由于结果文件与标签表以两变体预测 pair 的并集及 test\_blind 正例键为重采样总体，未出现在某变体文件中的 pair 视为该变体未预测。PAWS 的该总体为 $n_{\mathrm{pairs}}=10954$，比 union JSONL 的 10953 条记录多 1 个未进入 Top-5 候选的 test\_blind 正例键。该口径保留两种候选集合不完全重合时的预测差异。
+为避免只依赖单次汇总 F1，分析脚本 \texttt{experiments/analyze\textunderscore thesis\textunderscore ch5.py} 对同一候选键上的预测做配对 Bootstrap。每次重采样保持 Ours、B0 或 B1 的同一 pair 配对，重复 $B=2000$ 次，随机种子为 42。由于结果文件与标签表以两变体预测 pair 的并集及 test\_blind 正例键为重采样总体，未出现在某变体文件中的 pair 视为该变体未预测。PAWS 的该总体为 $n_{\mathrm{pairs}}=10954$，比 union JSONL 的 10953 条记录多 1 个未进入 Top-5 候选的 test\_blind 正例键。该口径保留两种候选集合不完全重合时的预测差异。
 
 {\scriptsize\setlength{\tabcolsep}{2.5pt}
 \begin{longtable}{p{0.18\linewidth}p{0.13\linewidth}p{0.19\linewidth}p{0.22\linewidth}p{0.12\linewidth}}
@@ -805,7 +801,7 @@ PAWS Ours--B1 & Recall & +0.0136 & [0.0030, 0.0249] & 否 \\
 \bottomrule
 \end{longtable}
 
-\textit{表注：} PAWS 的 $n_{\mathrm{pairs}}=10954$ 包含 1 个未进入 Top-5 union 候选的 \texttt{test\_blind} 正例键，该键不产生 API 请求。
+\textit{表注：} PAWS 的 $n_{\mathrm{pairs}}=10954$ 包含 1 个未进入 Top-5 union 候选的 \texttt{test\textunderscore blind} 正例键，该键不产生 API 请求。
 
 表~\ref{tbl:5-bootstrap} 的区间给出的是配对差异的描述性不确定性。DBLP--ACM 中 Ours 相对 B0 的 F1 和 Precision 区间均为正，而 Recall 区间为负，反映自动拒绝滤除了部分真阳性并换取更少的 review；相对 B1 三个指标逐 pair 完全相同。PAWS 中 Ours 相对 B0 的差异区间触及零，不能据此宣称质量变化；相对 B1 的 F1 与 Recall 区间为正，但 Precision 区间退化为零，说明改进主要来自少量边界 pair 的召回差异而非整体精度变化。
 
@@ -1011,9 +1007,9 @@ Raw F1
 
 
 
-Pet 的风险扫描应与文本数据集分开理解。\texttt{val\_select} 上 \texttt{tau\_h} 在网格中退化为 1.00，意味着在当前候选和风险上限下没有足够证据建立自动接受区；降低 review rate 主要依赖 \texttt{tau\_l} 的移动，因此 ReviewRate 从 alpha=0.01 的 0.9919 降到 0.25 的 0.6667，同时 Mock Oracle 上界 F1 从 0.7797 降到 0.6539。Raw GBDT 与 Platt 在排序前沿上接近，Platt 的作用是重新解释风险，而不是凭单调映射制造新的排序信息。
+Pet 的风险扫描应与文本数据集分开理解。\texttt{val\textunderscore select} 上 \texttt{tau\textunderscore h} 在网格中退化为 1.00，意味着在当前候选和风险上限下没有足够证据建立自动接受区；降低 review rate 主要依赖 \texttt{tau\textunderscore l} 的移动，因此 ReviewRate 从 alpha=0.01 的 0.9919 降到 0.25 的 0.6667，同时 Mock Oracle 上界 F1 从 0.7797 降到 0.6539。Raw GBDT 与 Platt 在排序前沿上接近，Platt 的作用是重新解释风险，而不是凭单调映射制造新的排序信息。
 
-\texttt{test\_blind} 的校准候选召回在 R@10 上提高 19.52 个百分点，在 R@20 上提高 20.95 个百分点。这个提升发生在候选层，不能被表述为 VLM 识别精度提升，因为 Pet 的冻结确认没有调用真实 VLM。图~\ref{fig:5-12} 仍然是离线 Mock Oracle 上界，图~\ref{fig:5-17} 的可靠性分箱则显示高置信区样本数很少，尾部经验正例率应结合分箱样本数解释。
+\texttt{test\textunderscore blind} 的校准候选召回在 R@10 上提高 19.52 个百分点，在 R@20 上提高 20.95 个百分点。这个提升发生在候选层，不能被表述为 VLM 识别精度提升，因为 Pet 的冻结确认没有调用真实 VLM。图~\ref{fig:5-12} 仍然是离线 Mock Oracle 上界，图~\ref{fig:5-17} 的可靠性分箱则显示高置信区样本数很少，尾部经验正例率应结合分箱样本数解释。
 
 \begin{figure}[htbp]
 \centering
@@ -1031,7 +1027,7 @@ Pet 的风险扫描应与文本数据集分开理解。\texttt{val\_select} 上 
 
 Pet val\_select 的风险扫描不是对真实调用费用的估算，而是用标签真值替代 UDF 结果的离线覆盖分析。由于高阈值 $\tau_h$ 保持 1.00，当前配置没有自动接受区，风险约束主要通过自动拒绝分担工作量。随着 $\alpha$ 放宽，低阈值抬高，自动拒绝更多低分候选，review 数减少；然而正例落入 reject 的机会也增加，Mock Oracle 上界 F1 因而下降。读图时要同时查看 review rate 和错误率，不能把最少调用点直接称作最优点。
 
-可靠性样本数直方图补充了校准曲线的统计背景。DBLP--ACM 的 Platt 高分箱样本很稀少，PAWS 最右端高分箱也只有少量 pair；Pet test\_blind 的 Platt 0.6--0.7 分箱仅 3 个样本。少量样本下，一个 pair 的标签改变即可明显移动经验正例率。ECE 是按样本加权汇总误差，不能替代对尾部置信区间的分析。图 5.17 因此绘制各数据集分箱计数，帮助判断曲线波动是整体失配还是稀疏尾部现象。
+可靠性样本数直方图补充了校准曲线的统计背景。DBLP--ACM 的 Platt 高分箱样本很稀少，PAWS 最右端高分箱也只有少量 pair；Pet test\_blind 的 Platt 0.6--0.7 分箱仅 3 个样本。少量样本下，一个 pair 的标签改变即可明显移动经验正例率。ECE 是按样本加权汇总误差，不能替代对尾部置信区间的分析。图~\ref{fig:phase2-ucb-risk} 因此绘制各数据集分箱计数，帮助判断曲线波动是整体失配还是稀疏尾部现象。
 
 五个种子的 Full 收敛曲线均从同一个 epoch 0 train\_cal Recall@10=0.4805 起步，best\_epoch 分布在 14、18、19 和 21。seed 29 与 101 在第 14 轮达到最佳，seed 83 在第 18 轮，seed 11 在第 19 轮，seed 47 在第 21 轮。不同随机种子的最佳轮数不同，证明固定 epoch 截断可能错过某些种子的峰值；使用 train\_cal 早停可以按独立监控分片选 checkpoint。该结论只依据五条记录，不将其外推为所有数据集都具有相同收敛形态。
 
@@ -1041,7 +1037,7 @@ Pet val\_select 的风险扫描不是对真实调用费用的估算，而是用�
 
 \section{Oxford--IIIT Pet：五随机种子消融}\label{oxfordiiit-petux4e94ux968fux673aux79cdux5b50ux6d88ux878d}
 
-五个随机种子为 11, 29, 47, 83, 101，均只在 val\_select 上运行，\texttt{test\_blind\_csv\_read=false}。聚合统计采用样本标准差。表~\ref{tbl:5-6} 显示 Calibrated w/o Anchor 与 Calibrated Full 在五个种子下的 R@10 分别为 $0.6393\pm0.0107$ 和 $0.6386\pm0.0122$，未见显著差异；w/o Anchor 在 R@1/3/5/10 略高，Full 仅在 R@20 高 0.0078。相对 Naive Adapter（R@10=$0.2185$），主要增益来自轻量残差结构、动态困难负例和 train\_cal 早停，Anchor 的设计动机为抑制表示漂移，但当前实验未单独量化漂移幅度，且现有 5-seed 数据不支持 Anchor 带来额外 R@10 召回收益。
+五个随机种子为 11, 29, 47, 83, 101，均只在 val\_select 上运行，\texttt{test\textunderscore blind\textunderscore csv\textunderscore read=false}。聚合统计采用样本标准差。表~\ref{tbl:5-6} 显示 Calibrated w/o Anchor 与 Calibrated Full 在五个种子下的 R@10 分别为 $0.6393\pm0.0107$ 和 $0.6386\pm0.0122$，未见显著差异；w/o Anchor 在 R@1/3/5/10 略高，Full 仅在 R@20 高 0.0078。相对 Naive Adapter（R@10=$0.2185$），主要增益来自轻量残差结构、动态困难负例和 train\_cal 早停，Anchor 的设计动机为抑制表示漂移，但当前实验未单独量化漂移幅度，且现有 5-seed 数据不支持 Anchor 带来额外 R@10 召回收益。
 
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1304}}
@@ -1103,7 +1099,7 @@ Calibrated Full & 0.1174 \(\pm\) 0.0037 & 0.3110 \(\pm\) 0.0043 & 0.4456 \(\pm\)
 
 \section{Oxford--IIIT Pet：test\_blind 冻结确认}\label{sec:pet-test-blind}
 
-该确认只使用冻结 CLIP、校准器和 GBDT/Platt 分流，不调用真实 VLM。表~\ref{tbl:5-5} 的 F1 是理想 Mock Oracle 上界，不是真实 VLM 端到端 F1。协议明确记录 \texttt{real\_vlm\_called=false}、预测哈希先于标签读取，且 \texttt{test\_blind\_csv\_open\_count=1}。候选召回如下。
+该确认只使用冻结 CLIP、校准器和 GBDT/Platt 分流，不调用真实 VLM。表~\ref{tbl:5-5} 的 F1 是理想 Mock Oracle 上界，不是真实 VLM 端到端 F1。协议明确记录 \texttt{real\textunderscore vlm\textunderscore called=false}、预测哈希先于标签读取，且 \texttt{test\textunderscore blind\textunderscore csv\textunderscore open\textunderscore count=1}。候选召回如下。
 
 \begin{longtable}[]{@{}rrrr@{}}
 \caption{Pet test\_blind 候选召回}\label{tbl:5-7}\tabularnewline
@@ -1140,30 +1136,171 @@ k & Raw CLIP & Residual Calibrated & 差值 \\
 
 \FloatBarrier
 
+\section{Phase 1--3 升维实验与真实产物汇总}\label{sec:phase123}
+Phase 1 去污染后的 B1 使用纯 raw 特征。DBLP--ACM 去污染后 F1=0.6268，原冻结 B1 为 0.6260，ReviewRate 从 0.1506 降至 0.1498，952 个新 review pair 全部命中 union 缓存；PAWS 去污染后 F1=0.4623，原冻结 B1 为 0.4497，ReviewRate 从 0.4232 降至 0.4096，3072 个 review pair 全部命中缓存。Phase 2 在 Pet 上采用五个随机种子 [11, 29, 47, 83, 101]，仅读取冻结 CLIP 缓存，未调用外部 API。聚合结果显示，最佳单因素配置为 baseline，其 val\_select R@10 为 0.6968\,\(\pm 0.0051\)，平均余弦漂移为 0.2680。基线配置 R@1/R@3/R@5/R@10/R@20 分别为 0.1255, 0.3354, 0.4890, 0.6968, 0.8619。
+DBLP--ACM 的历史冻结摘要中 best\_epoch=0，表示 train\_cal 监控的最佳 Recall@10 出现在初始校准状态，后续训练未取得更优监控点，因此恢复初始 checkpoint。这一机制由早停实现，不应解释为训练失败。
+\begin{table}[htbp]\centering\caption{Phase 2 单因素消融的 R@10 与平均余弦漂移}\label{tab:phase2-ablation}
+\begin{tabular}{lcc}\toprule 配置 & R@10 均值\(\pm\)样本标准差 & 平均余弦漂移 \\ \midrule
+baseline & 0.6968 $\pm$ 0.0051 & 0.2680 \\
+mlp\_no\_residual & 0.3249 $\pm$ 0.0188 & 0.9821 \\
+fixed\_negatives & 0.6276 $\pm$ 0.0143 & 0.2168 \\
+no\_early\_stopping & 0.6856 $\pm$ 0.0136 & 0.2432 \\
+transductive\_pool & 0.6179 $\pm$ 0.0074 & 0.3902 \\
+fn\_debiased\_infonce & 0.6935 $\pm$ 0.0094 & 0.1461 \\
+no\_anchor & 0.6896 $\pm$ 0.0104 & 0.2747 \\
+\bottomrule\end{tabular}\end{table}
+
+\subsection{Phase 2--3 定量结果明细}\label{sec:phase23-detail}
+表~\ref{tab:phase2-ablation-detail} 汇总五种子的候选召回均值与样本标准差，漂移为五种子均值。
+\begin{table}[htbp]\centering\caption{Phase 2 单因素消融候选召回与余弦漂移}\label{tab:phase2-ablation-detail}
+\setlength{\tabcolsep}{1.2pt}\resizebox{0.72\textwidth}{!}{\begin{tabular}{lrrrrrrr}\toprule 配置 & R@1 & R@3 & R@5 & R@10 & R@20 & 平均漂移 & 最大漂移 \\ \midrule
+baseline & 0.1255\(\pm\)0.0032 & 0.3354\(\pm\)0.0049 & 0.4890\(\pm\)0.0101 & 0.6968\(\pm\)0.0051 & 0.8619\(\pm\)0.0097 & 0.2680 & 0.4082 \\
+mlp\_no\_residual & 0.0679\(\pm\)0.0110 & 0.1586\(\pm\)0.0145 & 0.2192\(\pm\)0.0163 & 0.3249\(\pm\)0.0188 & 0.4641\(\pm\)0.0221 & 0.9821 & 1.0720 \\
+fixed\_negatives & 0.1185\(\pm\)0.0034 & 0.3086\(\pm\)0.0081 & 0.4438\(\pm\)0.0087 & 0.6276\(\pm\)0.0143 & 0.7968\(\pm\)0.0188 & 0.2168 & 0.3559 \\
+no\_early\_stopping & 0.1239\(\pm\)0.0027 & 0.3339\(\pm\)0.0062 & 0.4862\(\pm\)0.0119 & 0.6856\(\pm\)0.0136 & 0.8447\(\pm\)0.0105 & 0.2432 & 0.3877 \\
+transductive\_pool & 0.1150\(\pm\)0.0031 & 0.3033\(\pm\)0.0056 & 0.4353\(\pm\)0.0053 & 0.6179\(\pm\)0.0074 & 0.7838\(\pm\)0.0131 & 0.3902 & 0.5366 \\
+fn\_debiased\_infonce & 0.1270\(\pm\)0.0030 & 0.3344\(\pm\)0.0028 & 0.4886\(\pm\)0.0070 & 0.6935\(\pm\)0.0094 & 0.8595\(\pm\)0.0115 & 0.1461 & 0.2320 \\
+no\_anchor & 0.1252\(\pm\)0.0042 & 0.3347\(\pm\)0.0058 & 0.4863\(\pm\)0.0110 & 0.6896\(\pm\)0.0104 & 0.8566\(\pm\)0.0151 & 0.2747 & 0.4126 \\
+\bottomrule\end{tabular}}\end{table}
+表~\ref{tab:phase2-sensitivity-detail} 给出 Anchor 正则扫描。
+\begin{table}[htbp]\centering\caption{Phase 2 Anchor 正则敏感性}\label{tab:phase2-sensitivity-detail}
+\begin{tabular}{rrrrr}\toprule $\lambda_{reg}$ & R@10 & R@20 & 平均漂移 & 最大漂移 \\ \midrule
+0.0 & 0.6896$\pm$0.0104 & 0.8566$\pm$0.0151 & 0.2747 & 0.4126 \\
+0.05 & 0.6950$\pm$0.0058 & 0.8589$\pm$0.0122 & 0.2714 & 0.4125 \\
+0.1 & 0.6935$\pm$0.0111 & 0.8592$\pm$0.0127 & 0.2754 & 0.4125 \\
+0.2 & 0.6950$\pm$0.0045 & 0.8607$\pm$0.0110 & 0.2705 & 0.4112 \\
+0.5 & 0.6968$\pm$0.0051 & 0.8619$\pm$0.0097 & 0.2680 & 0.4082 \\
+1.0 & 0.6970$\pm$0.0052 & 0.8614$\pm$0.0070 & 0.2634 & 0.4040 \\
+\bottomrule\end{tabular}\end{table}
+UCB 统计上置信界用于验证集阈值选择，表~\ref{tab:phase2-ucb-detail} 的违约数是五个 $\alpha$ 测试配置上的实际观察值，不能解释为测试集风险保证。
+\begin{table}[htbp]\centering\caption{Phase 2 UCB 与经验阈值实际风险汇总}\label{tab:phase2-ucb-detail}
+\begin{tabular}{llrrrr}\toprule 数据集 & 方法 & 违约数/5 & ReviewRate & 接受误连率 & 拒绝漏失率 \\ \midrule
+pet & Empirical & 5 & 0.7723 & 0.0800 & 0.1149 \\
+pet & UCB $\delta$=0.10 & 0 & 1.0000 & 0.0000 & 0.0000 \\
+pet & UCB $\delta$=0.05 & 0 & 1.0000 & 0.0000 & 0.0000 \\
+pet & UCB $\delta$=0.01 & 0 & 1.0000 & 0.0000 & 0.0000 \\
+dblp\_acm & Empirical & 2 & 0.1790 & 0.0000 & 0.0491 \\
+dblp\_acm & UCB $\delta$=0.10 & 3 & 0.1524 & 0.0000 & 0.1964 \\
+dblp\_acm & UCB $\delta$=0.05 & 3 & 0.1528 & 0.0000 & 0.1937 \\
+dblp\_acm & UCB $\delta$=0.01 & 3 & 0.1550 & 0.0000 & 0.1820 \\
+paws & Empirical & 5 & 0.3769 & 0.9963 & 0.0524 \\
+paws & UCB $\delta$=0.10 & 5 & 0.3429 & 0.9963 & 0.1280 \\
+paws & UCB $\delta$=0.05 & 5 & 0.3446 & 0.9963 & 0.1235 \\
+paws & UCB $\delta$=0.01 & 5 & 0.3477 & 0.9963 & 0.1154 \\
+\bottomrule\end{tabular}\end{table}
+Phase 3A 外部基线、真实 ANN 和 Phase 3B Pet VLM 的完整数值见后文统计风险与外部基线扩展小节。\par
+
+\section{统计风险与外部基线扩展}\label{sec:phase3a}
+
+Phase 3A 与 Phase 3B 的结果均来自指定 JSON 真值。外部 Cross-Encoder 使用本地可加载的零样本通用检索型模型 \texttt{cross-encoder/ms-marco-MiniLM-L-6-v2}，阈值只在 val\_select 上选择；真实 ANN 使用 \texttt{faiss.IndexHNSWFlat}；图~\ref{fig:phase3-ann}，不是 NumPy 回退；Pet 真实 VLM 使用 \texttt{deepseek-flash} 完成 200 对 Review 区分层抽样。新增结果与原有 v2 质量—工作量结果分别独立记账。
+
+\subsection{真实 FAISS HNSW 检索基准}\label{sec:real-ann-benchmark}
+
+真实向量实验使用 \texttt{faiss-cpu==1.16.1} 的 \texttt{faiss.IndexHNSWFlat}，参数为 $M=32$、\texttt{efConstruction=200}，并扫描 \texttt{efSearch} 为 32、64、128、256。DBLP--ACM、PAWS 和 Pet 分别使用 384D 文本缓存与 512D CLIP 缓存。三档 384D 扩展库不是各向同性噪声，而是从 DBLP--ACM 与 PAWS 的 7116 个真实 384D 文本向量中选取 128 个单位球面中心，叠加 $\sigma=0.05$ 的高斯扰动后重新 L2 归一化。500k 库的建索引时间为 86.2462 s，RSS 增量为 2371.0938 MB。
+
+表~\ref{tab:phase3-ann-real} 汇总真实库和 500k 聚类流形库的 Recall@10 与 QPS。随着 \texttt{efSearch} 增大，召回率提高而 QPS 下降；500k 库在 128 和 256 时分别达到 0.9938 与 0.9984，说明该簇状生成方式下图索引能够保持高召回，但代价是查询吞吐下降。
+
+\begin{table}[htbp]\centering\setlength{\tabcolsep}{2.5pt}
+\caption{真实 FAISS HNSW 检索与 500k 聚类流形扩展基准}\label{tab:phase3-ann-real}
+\resizebox{\textwidth}{!}{\begin{tabular}{llrrrr}
+\toprule 数据集 & $N$/$d$ & \texttt{efSearch} & Recall@10 & QPS & 后端 \\ \midrule
+DBLP--ACM text & 2616/384 & 32 & 0.9969 & 11727.4090 & FAISS HNSW \\ 
+DBLP--ACM text & 2616/384 & 64 & 1.0000 & 7352.6031 & FAISS HNSW \\ 
+DBLP--ACM text & 2616/384 & 128 & 1.0000 & 4365.4721 & FAISS HNSW \\ 
+DBLP--ACM text & 2616/384 & 256 & 1.0000 & 2276.8022 & FAISS HNSW \\ 
+PAWS text & 4500/384 & 32 & 0.9922 & 9596.3533 & FAISS HNSW \\ 
+PAWS text & 4500/384 & 64 & 0.9953 & 5987.0714 & FAISS HNSW \\ 
+PAWS text & 4500/384 & 128 & 0.9953 & 3357.1481 & FAISS HNSW \\ 
+PAWS text & 4500/384 & 256 & 0.9953 & 1788.5389 & FAISS HNSW \\ 
+Pet CLIP & 1480/512 & 32 & 1.0000 & 13424.2263 & FAISS HNSW \\ 
+Pet CLIP & 1480/512 & 64 & 1.0000 & 9320.8867 & FAISS HNSW \\ 
+Pet CLIP & 1480/512 & 128 & 1.0000 & 5497.1013 & FAISS HNSW \\ 
+Pet CLIP & 1480/512 & 256 & 1.0000 & 2813.7062 & FAISS HNSW \\ 
+合成聚类流形 & 500000/384 & 32 & 0.7734 & 2514.3988 & FAISS HNSW \\ 
+合成聚类流形 & 500000/384 & 64 & 0.8938 & 1627.5131 & FAISS HNSW \\ 
+合成聚类流形 & 500000/384 & 128 & 0.9938 & 1035.5484 & FAISS HNSW \\ 
+合成聚类流形 & 500000/384 & 256 & 0.9984 & 731.4930 & FAISS HNSW \\
+\bottomrule\end{tabular}}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\linewidth]{figure/thesis/fig6-phase2-ucb-risk.png}
+\caption{UCB 与经验阈值的实际风险违约。}\label{fig:phase2-ucb-risk}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\linewidth]{figure/thesis/fig6-real-ann-scaling.png}
+\caption{真实 FAISS HNSW 延迟扩展性曲线。}\label{fig:phase3-ann}
+\end{figure}
+
+\subsection{Cross-Encoder 文本重排基线}\label{sec:cross-encoder-baseline}
+
+该基线是零样本通用检索型 Cross-Encoder，不针对 DBLP--ACM 或 PAWS 微调。模型为 \texttt{cross-encoder/ms-marco-MiniLM-L-6-v2}，阈值只由 val\_select 的 F1 网格搜索确定，再冻结到 test\_blind。它不调用 Token 计费型远程模型，因而 Token 成本为 0。表~\ref{tab:phase3-cross-encoder} 报告测试候选上的实测结果和相对 B2/B3 的配对 Bootstrap 95\% CI。
+
+\begin{table}[htbp]\centering\setlength{\tabcolsep}{2.5pt}
+\caption{零样本通用 Cross-Encoder test\_blind 基线}\label{tab:phase3-cross-encoder}
+\resizebox{\textwidth}{!}{\begin{tabular}{lrrrrrrrl}
+\toprule 数据集 & F1 & Precision & Recall & TP/FP/FN & 平均延迟(ms) & P95(ms) & 相对 B2 的 95\% CI & 相对 B3 的 95\% CI \\ \midrule
+DBLP--ACM & 0.5965 & 0.4332 & 0.9572 & 425/556/19 & 14.8382 & 18.1307 & [-0.0411,-0.0181] & [0.3985,0.5017] \\ 
+PAWS & 0.3328 & 0.2018 & 0.9487 & 629/2488/34 & 13.0569 & 15.4665 & [-0.1280,-0.1065] & [0.0158,0.0914] \\
+\bottomrule\end{tabular}}
+\end{table}
+
+Cross-Encoder 在两个数据集上都保持约 95\% 的召回和 13--15 ms 的平均单对延迟，同时没有远程 Token 成本；但 DBLP--ACM Precision=0.4332、PAWS Precision=0.2018，说明通用检索型交叉编码器在实体等价和对抗词序任务上容易产生误连。该结果是实测外部基线，不应与本文校准空间和风险路由的组合结果混为同一方法。
+
+\subsection{Pet 真实 VLM 小样本复核}\label{sec:pet-real-vlm-sample}
+
+Pet 的全量 Mock Oracle 理想上界表仍保留在前文。这里补充真实 \texttt{deepseek-flash} 复核，配置为 \texttt{thinking=disabled}、图像 \texttt{detail=low}，先对 pair \texttt{tr\_954/tr\_977} 做探针，再按 seed=42 对 Review 区候选按概率分层抽取 200 对。探针返回合法 \texttt{MATCH}，\texttt{finish\_reason=stop}，没有 \texttt{reasoning\_content}，随后 200 对全部完成，失败数为 0。预测 JSONL 先写入并计算 SHA-256，之后才读取 test\_blind 真值。
+
+表~\ref{tab:phase3-pet-vlm} 汇总真实 VLM 抽样指标。
+\begin{table}[htbp]\centering\setlength{\tabcolsep}{2.5pt}
+\caption{Pet 真实 VLM Review 区抽样结果}\label{tab:phase3-pet-vlm}
+\resizebox{\textwidth}{!}{\begin{tabular}{ll}
+\toprule 指标 & 真值 \\ \midrule
+模型与配置 & \texttt{deepseek-flash}；\texttt{thinking=disabled}；\texttt{detail=low} \\ 
+抽样规模与完成数 & 200 / 200 \\ 
+Accuracy & 0.8400 \\ 
+Precision / Recall / F1 & 0.7765 / 0.8354 / 0.8049 \\ 
+TP / FP / FN & 66 / 19 / 13 \\ 
+Prompt / Completion / Total Token & 83826 / 515 / 84341 \\ 
+P50 / P95 / P99 延迟(ms) & 522.5500 / 768.8040 / 918.6462 \\ 
+端到端估算 F1 与 95\% 区间 & 0.8094；[0.7924, 0.8263] \\ 
+Review 区 Oracle 理想上界 F1 & 1.0000 \\ 
+\bottomrule\end{tabular}}
+\end{table}
+
+Review 区 Oracle 的 1.0000 只表示把 Review 对交给完美判定器时的理想值；它不是全量 Pet 的真实 VLM 结果。全量 Pet 仍采用“200 对 Review 区实测 + 全量 Mock Oracle 上界”的联合评估口径，端到端估算 F1=0.8094 的区间来自将实测 Review 准确率用于未抽样 Review 对的估计。该估计不能替代全量真实 VLM 调用，也不宣称全量视觉复核已经完成。
+
+\subsection{小结}\label{sec:phase3-real-summary}
+
+因此，Phase 3A 给出了真实 FAISS HNSW 的索引参数、召回—QPS 权衡和可复核图表；零样本 Cross-Encoder 提供了高召回、低延迟、零远程 Token 的外部参照，但 Precision 偏低；Phase 3B 则在预算受控条件下提供了 Pet Review 区真实 VLM 质量、Token 和延迟证据，并保留全量 Mock Oracle 上界作为边界。上述三类结果共同扩展了原有候选召回、概率风险和复核工作量分析。
+
 \section{透明审计与局限}\label{ux900fux660eux5ba1ux8ba1ux4e0eux5c40ux9650}
 
-DBLP--ACM 中 B1/B2/Ours 指标相同，原因是 BGE 强表征在 R@3=1.0000 已饱和，原始 ECE 也只有 0.02722；此时收益主要来自双阈值筛除明显非匹配项，因此同时提升 F1/Precision 并节省 85.0227\% Token。PAWS 的 B2 未减少请求，说明仅改变校准空间而不使用自然分布 Platt 分流并不保证工作量下降。Pet 的 test\_blind 仅验证候选、校准和自动拒绝误差，未报告 mock VLM F1。DeepSeek 零样本 prompt 偏宽松，DBLP--ACM 和 PAWS 的 B0 都表现为高召回、低 Precision。
+DBLP--ACM 中 B1/B2/Ours 指标相同，原因是 BGE 强表征在 R@3=1.0000 已饱和，原始 ECE 也只有 0.02722；此时收益主要来自双阈值筛除明显非匹配项，因此同时提升 F1/Precision 并节省 85.0227\% Token。PAWS 的 B2 未减少请求，说明仅改变校准空间而不使用自然分布 Platt 分流并不保证工作量下降。Pet 的冻结 test\_blind 确认仍是无 API 成本的候选与自动拒绝审计；真实 VLM 证据来自 200 对 Review 区分层抽样，不能外推为全量视觉复核。DeepSeek 零样本 prompt 偏宽松，DBLP--ACM 和 PAWS 的 B0 都表现为高召回、低 Precision。
 
 FGVC-Aircraft 的像素实验保留为历史局限说明，未作为 v2 主证据；UCF-101 未运行，因为环境缺少原始视频和可用 VLM API Key。
 
 
 
 {\scriptsize\setlength{\tabcolsep}{2.5pt}
-\begin{longtable}{>{\raggedright\arraybackslash}p{0.11\linewidth}>{\raggedright\arraybackslash}p{0.15\linewidth}>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}p{0.08\linewidth}}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.10\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{0.14\linewidth}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.08\linewidth}}
 \caption{真实预测案例与误差机制}\label{tbl:5-case}\tabularnewline
 \toprule
-数据集 & 类型 & 左记录（截断） & 右记录（截断） & 路由 \\
+数据集 & Pair ID & 类型 & 左记录（截断） & 右记录（截断） & 路由 \\
 \midrule
-DBLP--ACM & 自动拒绝 FN & reminiscences on influential papers；Hector Garcia-Molina 等 & reminiscences on influential papers；Richard Snodgrass；1998 & reject \\
-DBLP--ACM & DeepSeek FP & reminiscences on influential papers；Kenneth A. Ross 等 & reminiscences on influential papers；Kenneth A. Ross；2002 & review \\
-DBLP--ACM & 自动拒绝 TN & incremental maintenance for non-distributive aggregate functions & incremental maintenance of externally materialized views & reject \\
-PAWS & 自动拒绝 FN & Of these eighteen states, four of them have performed IN, MD, OH and PA & Of these eighteen countries, four of them have listed IN, PA, OH and MD & reject \\
+DBLP--ACM & (472,226) & 自动拒绝 FN & reminiscences on influential papers；Hector Garcia-Molina 等 & reminiscences on influential papers；Richard Snodgrass；1998 & reject \\
+DBLP--ACM & (726,649) & DeepSeek FP & reminiscences on influential papers；Kenneth A. Ross 等 & reminiscences on influential papers；Kenneth A. Ross；2002 & review \\
+DBLP--ACM & (2,1145) & 自动拒绝 TN & incremental maintenance for non-distributive aggregate functions & incremental maintenance of externally materialized views & reject \\
+PAWS & \shortstack[l]{(test\_blind\_L\_112,\\test\_blind\_R\_112)} & 自动拒绝 FN & Of these eighteen states, four of them have performed IN, MD, OH and PA & Of these eighteen countries, four of them have listed IN, PA, OH and MD & reject \\
 \bottomrule
 \end{longtable}
 }
 }
 
-表~\ref{tbl:5-case} 由 \texttt{analyze\_thesis\_ch5.py} 从冻结预测和 \texttt{test\_blind} CSV 只读抽取，文本只做长度截断，没有改写原始 pair。表中共列出四个唯一 pair，覆盖 DBLP--ACM 与 PAWS，并包含自动拒绝 FN、review 路径 DeepSeek FP 和自动拒绝 TN。DBLP--ACM 的 FN 具有相同题名但作者信息不一致，可能使有限字段表示难以区分记录；其 FP 具有高度相似题名和部分作者重合，零样本 DeepSeek 容易将近重复记录判为同一实体。TN 案例中题名主题相近但核心措辞不同，说明自动拒绝可滤除一部分相邻主题的非匹配 pair。PAWS 展示的 FN 含有词汇替换、句式变化及缩写差异，表层 token 差异使低阈值区域仍承担漏失风险。这些案例仅说明可观察到的错误形态，不能用代表样本替代总体指标。
+表~\ref{tbl:5-case} 由 \texttt{analyze\textunderscore thesis\textunderscore ch5.py} 从冻结预测和 \texttt{test\textunderscore blind} CSV 只读抽取，文本只做长度截断，没有改写原始 pair。表中共列出四个唯一 pair，覆盖 DBLP--ACM 与 PAWS，并包含自动拒绝 FN、review 路径 DeepSeek FP 和自动拒绝 TN。DBLP--ACM 的 FN 具有相同题名但作者信息不一致，可能使有限字段表示难以区分记录；其 FP 具有高度相似题名和部分作者重合，零样本 DeepSeek 容易将近重复记录判为同一实体。TN 案例中题名主题相近但核心措辞不同，说明自动拒绝可滤除一部分相邻主题的非匹配 pair。PAWS 展示的 FN 含有词汇替换、句式变化及缩写差异，表层 token 差异使低阈值区域仍承担漏失风险。这些案例仅说明可观察到的错误形态，不能用代表样本替代总体指标。
 
 \section{误差预算与失败模式}
 
@@ -1171,16 +1308,16 @@ PAWS & 自动拒绝 FN & Of these eighteen states, four of them have performed I
 
 成本统计需区分单策略与跨变体并集。DBLP--ACM 五变体 union 为 6355 个 pair，Ours 自身 review 为 957；PAWS union 为 10953，单变体候选为 7500。Token usage 是 API 返回用量，延迟是冻结 JSONL 中逐请求记录，均不能直接换算账户费用或生产 SLA。配对 Bootstrap 描述固定 pair 总体内的差异，不代表跨划分泛化区间。
 
-Pet 五种子消融只在 val\_select 运行。w/o Anchor 与 Full 的 R@10 分别为 $0.6393\pm0.0107$ 和 $0.6386\pm0.0122$，当前数据不支持 Anchor 带来额外 R@10 召回收益。Anchor 的设计动机为抑制表示漂移，但当前实验未单独量化漂移幅度。DBLP--ACM 的结果来自 pair-level 随机划分条件，不构成未见对象级泛化证明。Pet 的真实 VLM 未调用，Mock Oracle 结果不能视为端到端视觉模型性能。
+Pet 五种子消融只在 val\_select 运行。w/o Anchor 与 Full 的 R@10 分别为 $0.6393\pm0.0107$ 和 $0.6386\pm0.0122$，当前数据不支持 Anchor 带来额外 R@10 召回收益。Anchor 的设计动机为抑制表示漂移，但当前实验未单独量化漂移幅度。DBLP--ACM 的结果来自 pair-level 随机划分条件，不构成未见对象级泛化证明。Pet 的真实 VLM 未调用，Mock 自动路由结果不能视为端到端视觉模型性能。
 
 
 \section{补充对照：对象隔离、inductive 负例池与漂移度量}\label{sec:offline-supplement}
 
-为检验对象重叠和无标签负例池对结论的影响，本节报告一组独立离线补充实验。补充实验不调用 DeepSeek 或其他 VLM API，不读取原始 \texttt{pet\_join/test\_blind.csv} 或 \texttt{dblp\_acm\_join/test\_blind.csv} 标签，也不覆盖第 5.2--5.7 节的任何结果。原始结果目录保持不变，Pet 汇总写入 \texttt{results\_v2/pet\_inductive\_drift\_5seeds/summary.json}，DBLP--ACM 汇总写入 \texttt{results\_v2/dblp\_acm\_entity\_disjoint\_offline/summary.json}。
+为检验对象重叠和无标签负例池对结论的影响，本节报告一组独立离线补充实验。补充实验不调用 DeepSeek 或其他 VLM API，不读取原始 \texttt{pet\textunderscore join/test\textunderscore blind.csv} 或 \texttt{dblp\textunderscore acm\textunderscore join/test\textunderscore blind.csv} 标签，也不覆盖第 5.2--5.7 节的任何结果。原始结果目录保持不变，Pet 汇总写入 \texttt{results\textunderscore v2/pet\textunderscore inductive\textunderscore drift\textunderscore 5seeds/summary.json}，DBLP--ACM 汇总写入 \texttt{results\textunderscore v2/dblp\textunderscore acm\textunderscore entity\textunderscore disjoint\textunderscore offline/summary.json}。
 
-Pet 对照仍使用五个种子 $[11,29,47,83,101]$ 和 val\_select。transductive 组把全量 \texttt{raw\_a/raw\_b} 向量传给现有训练函数，只用 train\_fit 正例标签挖掘负例；inductive 组只把 train\_fit 左右对象向量传入困难负例挖掘，模型随后应用于 val\_select。两组均使用动态困难负例、train\_cal Recall@10 早停和相同的 $M=24$。表~\ref{tbl:5-supp-pet} 给出候选召回及 val\_select 左右对象合并后的余弦位移 $1-\cos(x,q)$，数值为五个种子的均值 $\pm$ 样本标准差。
+Pet 对照仍使用五个种子 $[11,29,47,83,101]$ 和 val\_select。transductive 组把全量 \texttt{raw\textunderscore a/raw\textunderscore b} 向量传给现有训练函数，只用 train\_fit 正例标签挖掘负例；inductive 组只把 train\_fit 左右对象向量传入困难负例挖掘，模型随后应用于 val\_select。两组均使用动态困难负例、train\_cal Recall@10 早停和相同的 $M=24$。表~\ref{tbl:5-supp-pet} 给出候选召回及 val\_select 左右对象合并后的余弦位移 $1-\cos(x,q)$，数值为五个种子的均值 $\pm$ 样本标准差。
 
-{\scriptsize\setlength{\tabcolsep}{2.5pt}
+{\scriptsize\setlength{\tabcolsep}{0.8pt}
 \begin{longtable}{p{0.19\linewidth}rrrrrrr}
 \caption{Pet inductive 与 transductive 负例池及表示漂移补充对照}\label{tbl:5-supp-pet}\tabularnewline
 \toprule
@@ -1193,10 +1330,10 @@ Pet 对照仍使用五个种子 $[11,29,47,83,101]$ 和 val\_select。transducti
 \endhead
 \bottomrule
 \endlastfoot
-transductive，$\lambda_{reg}=0.5$ & 0.1174$\pm$0.0037 & 0.3110$\pm$0.0043 & 0.4456$\pm$0.0062 & 0.6386$\pm$0.0121 & 0.8111$\pm$0.0087 & 0.406426$\pm$0.014565 & 0.557070$\pm$0.016719 \\
-transductive，$\lambda_{reg}=0.0$ & 0.1185$\pm$0.0040 & 0.3126$\pm$0.0057 & 0.4473$\pm$0.0098 & 0.6393$\pm$0.0107 & 0.8033$\pm$0.0052 & 0.417601$\pm$0.015670 & 0.565219$\pm$0.019996 \\
-inductive，$\lambda_{reg}=0.5$ & 0.1281$\pm$0.0033 & 0.3435$\pm$0.0113 & 0.5098$\pm$0.0275 & 0.7183$\pm$0.0200 & 0.8796$\pm$0.0069 & 0.217050$\pm$0.042591 & 0.350605$\pm$0.030767 \\
-inductive，$\lambda_{reg}=0.0$ & 0.1255$\pm$0.0022 & 0.3438$\pm$0.0046 & 0.5101$\pm$0.0137 & 0.7197$\pm$0.0149 & 0.8647$\pm$0.0121 & 0.258970$\pm$0.022317 & 0.459090$\pm$0.044495 \\
+transductive，$\lambda_{reg}=0.5$ & 0.1174$\pm$0.0037 & 0.3110$\pm$0.0043 & 0.4456$\pm$0.0062 & 0.6386$\pm$0.0121 & 0.8111$\pm$0.0087 & 0.4064$\pm$0.0145 & 0.5570$\pm$0.0167 \\
+transductive，$\lambda_{reg}=0.0$ & 0.1185$\pm$0.0040 & 0.3126$\pm$0.0057 & 0.4473$\pm$0.0098 & 0.6393$\pm$0.0107 & 0.8033$\pm$0.0052 & 0.4176$\pm$0.0156 & 0.5652$\pm$0.0199 \\
+inductive，$\lambda_{reg}=0.5$ & 0.1281$\pm$0.0033 & 0.3435$\pm$0.0113 & 0.5098$\pm$0.0275 & 0.7183$\pm$0.0200 & 0.8796$\pm$0.0069 & 0.2170$\pm$0.0425 & 0.3506$\pm$0.0307 \\
+inductive，$\lambda_{reg}=0.0$ & 0.1255$\pm$0.0022 & 0.3438$\pm$0.0046 & 0.5101$\pm$0.0137 & 0.7197$\pm$0.0149 & 0.8647$\pm$0.0121 & 0.2589$\pm$0.0223 & 0.4590$\pm$0.0444 \\
 \end{longtable}
 }
 
@@ -1204,8 +1341,7 @@ inductive，$\lambda_{reg}=0.0$ & 0.1255$\pm$0.0022 & 0.3438$\pm$0.0046 & 0.5101
 
 DBLP--ACM 对照从原始 train\_fit、train\_cal 和 val\_select 非盲分片重构正例连通分量，并按 $0.60/0.15/0.15/0.10$ 比例分配到新的四分片。只有左右对象属于同一新分片的 pair 被保留，跨分片 pair 共排除 5523 条。新数据的四个分片正例数为 1067、266、266、177，左右对象交集的六组检查全部为 $0/0$。表~\ref{tbl:5-supp-dblp} 只报告 val\_select 的离线诊断，未将其混入原 DBLP--ACM 主结果。
 
-{\scriptsize
-\begin{longtable}{p{0.42\linewidth}p{0.40\linewidth}}
+{\scriptsize\begin{longtable}{p{0.42\linewidth}p{0.40\linewidth}}
 \caption{DBLP--ACM 对象隔离离线诊断}\label{tbl:5-supp-dblp}\tabularnewline
 \toprule
 指标 & 新对象隔离 val\_select 结果 \\
@@ -1223,13 +1359,12 @@ Mock 路由阈值 $(\tau_l,\tau_h)$ & $(0.79,0.93)$ \\
 候选数 / 候选真值命中 & 1670 / 266 \\
 Mock 路由 TP / FP / FN / F1 & 262 / 8 / 4 / 0.9776 \\
 Mock review 数 / 外部 API 调用数 & 21 / 0 \\
-\end{longtable}
-}
+\end{longtable}}
 
 该 DBLP--ACM 结果只说明在新的对象隔离重划分和本地 Mock UDF 口径下，文本候选及概率校准诊断仍较高；Mock UDF 直接使用 val\_select 真值返回结果，不能视为真实 DeepSeek 性能、费用或延迟证据。由于补充重划分来自非盲源分片，且没有打开原始 test\_blind 标签，本节数字用于检验对象隔离敏感性，不改变第 5 章主实验结论。
 
 \FloatBarrier
-\chapter{总结与展望}\label{ux603bux7ed3ux4e0eux5c55ux671b}
+\chapter{总结与展望}\label{chap:conclusion}\label{ux603bux7ed3ux4e0eux5c55ux671b}
 
 \section{工作总结与研究问题回答}\label{ux5de5ux603bux7ed3ux4e0eux7814ux7a76ux95eeux9898ux56deux7b54}
 
@@ -1259,12 +1394,12 @@ RQ3 和 RQ4 共同说明概率层与成本层必须同时报告。Platt 校准�
 
 DBLP--ACM 使用 pair-level 随机划分，train\_fit/test\_blind 左右对象交集分别为 992/978，train\_cal/test\_blind 为 591/593，val\_select/test\_blind 为 754/752。该结果不构成未见对象级泛化证明；PAWS 与 Pet 对应左右对象交集均为 0/0。
 
-本文的第一项限制是文本数据集的空间增益空间有限。DBLP--ACM Raw BGE 的 R@3、R@5、R@10、R@20 均为 1.0000，PAWS Raw 与校准候选的 Top-5 Recall 为 0.9985。因此文本数据集上的主要收益应解释为自然分布 Platt 和双阈值路由减少不必要复核，而不能表述为空间校准普遍提升召回。第二项限制是 Pet 尚未完成真实 VLM 端到端验证。冻结运行明确为 real\_vlm\_called=false，表 5.5 的 F1 是理想上界，不包含真实模型延迟、失败率、token 或账户费用。空间校准带来的 19.52 pp R@10 只说明候选层可达范围扩大。
+本文的第一项限制是文本数据集的空间增益空间有限。DBLP--ACM Raw BGE 的 R@3、R@5、R@10、R@20 均为 1.0000，PAWS Raw 与校准候选的 Top-5 Recall 为 0.9985。因此文本数据集上的主要收益应解释为自然分布 Platt 和双阈值路由减少不必要复核，而不能表述为空间校准普遍提升召回。第二项限制是 Pet 尚未完成真实 VLM 端到端验证。冻结运行明确为 real\_vlm\_called=false，表~\ref{tbl:5-5} 的 F1 是理想上界，不包含真实模型延迟、失败率、token 或账户费用。空间校准带来的 19.52 pp R@10 只说明候选层可达范围扩大。
 
 第三项限制来自 PAWS 的成本与质量权衡。Ours 的 Token Savings 为 56.24\%，低于 B1 的 57.83\%。Ours 相对 B0 的 F1 配对 Bootstrap 区间为 [-0.0028,0.0013]，跨越 0；相对 B1 的 F1 区间也跨 0，只有 Recall 区间为正。当前数据支持在较高 review 量下保留更多边界召回的描述，不支持宣称 Ours 在所有质量指标上显著优于基线。第四项限制是规模和开放域证据不足。WDC 只作为 v1 历史诊断基线，更大规模噪声候选池、长尾实体、跨语言文本、视频和开放域多模态场景没有在本轮覆盖。UCF-101 因缺少原始视频及 VLM API Key 未运行，FGVC-Aircraft 仅保留为历史局限。
 
 第五项限制是单次冻结实验和成本口径的边界。配对 Bootstrap 的总体包含两变体预测键和 test\_blind 正例键，PAWS 为 10954 个键，其中一个正例未进入 Top-5 union JSONL。该统计刻画冻结 pair 总体内的不确定性，不替代跨随机划分和跨时间复现实验。案例表中的 $(472,226)$、$(726,649)$、$(2,1145)$ 和 PAWS 的 test\_blind\_L\_112/test\_blind\_R\_112 只能说明错误形态，不能估计错误比例。Token 账本不等同于账户账单，远程延迟不等同于生产 SLA，当前不能外推为普遍成本节约或跨域最优。
-此前还存在无标签负例池的边界：\texttt{run\_multimodal\_v2.py:206--214} 和 \texttt{confirm\_pet\_blind.py:100--108} 将全量 \texttt{raw\_a}、\texttt{raw\_b} 向量传入校准器，困难负例挖掘因此使用包含 test\_blind 对象向量的 transductive 无标签池。它严格不使用 test\_blind 标签，但不是严格 inductive 训练；本文没有声称或验证 inductive 对照结果。
+此前还存在无标签负例池的边界：\texttt{run\textunderscore multimodal\textunderscore v2.py:206--214} 和 \texttt{confirm\textunderscore pet\textunderscore blind.py:100--108} 将全量 \texttt{raw\textunderscore a}、\texttt{raw\textunderscore b} 向量传入校准器，困难负例挖掘因此使用包含 test\_blind 对象向量的 transductive 无标签池。它严格不使用 test\_blind 标签，但不是严格 inductive 训练；本文没有声称或验证 inductive 对照结果。
 
 \section{后续工作}\label{ux540eux7eedux5de5}
 

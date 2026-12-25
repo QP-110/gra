@@ -7,6 +7,8 @@ from .routing_v2 import (
     fit_calibrated_scorer,
     compute_ece,
     select_dual_thresholds,
+    clopper_pearson_upper,
+    select_dual_thresholds_ucb,
     route_candidates,
 )
 from .llm_udf import DeepSeekPairUDF, VisionPairUDF, MockPairUDF
@@ -25,6 +27,8 @@ __all__ = [
     "fit_calibrated_scorer",
     "compute_ece",
     "select_dual_thresholds",
+    "clopper_pearson_upper",
+    "select_dual_thresholds_ucb",
     "route_candidates",
     "DeepSeekPairUDF",
     "VisionPairUDF",

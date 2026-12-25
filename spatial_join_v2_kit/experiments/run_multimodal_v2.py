@@ -234,11 +234,17 @@ def main():
             for c in cands_local
         ]
 
-    def build_split_dataset(split_name, pos_set, use_cal):
+    def build_split_dataset(split_name, pos_set, use_cal, use_calibrated_features=True):
         l_idxs = [id2idx_a[a] for a in members[split_name]["left_ids"]]
         r_idxs = [id2idx_b[b] for b in members[split_name]["right_ids"]]
         cands = sub_cands(l_idxs, r_idxs, args.top_k, use_cal=use_cal)
-        X = build_pair_features(cands, items_a, items_b, modality=args.modality)
+        X = build_pair_features(
+            cands,
+            items_a,
+            items_b,
+            modality=args.modality,
+            use_calibrated_features=use_calibrated_features,
+        )
         y = np.array([1 if (ids_a[c.left_idx], ids_b[c.right_idx]) in pos_set else 0 for c in cands], dtype=np.int32)
         return cands, X, y
 
@@ -246,9 +252,15 @@ def main():
     _, X_cal, y_cal = build_split_dataset("train_cal", cal_pos, use_cal=True)
     c_val_cal, X_val, y_val = build_split_dataset("val_select", val_pos, use_cal=True)
 
-    _, X_fit_r, y_fit_r = build_split_dataset("train_fit", fit_pos, use_cal=False)
-    _, X_cal_r, y_cal_r = build_split_dataset("train_cal", cal_pos, use_cal=False)
-    c_val_raw, X_val_r, y_val_r = build_split_dataset("val_select", val_pos, use_cal=False)
+    _, X_fit_r, y_fit_r = build_split_dataset(
+        "train_fit", fit_pos, use_cal=False, use_calibrated_features=False
+    )
+    _, X_cal_r, y_cal_r = build_split_dataset(
+        "train_cal", cal_pos, use_cal=False, use_calibrated_features=False
+    )
+    c_val_raw, X_val_r, y_val_r = build_split_dataset(
+        "val_select", val_pos, use_cal=False, use_calibrated_features=False
+    )
 
     base_cal, prob_cal = fit_calibrated_scorer(X_fit, y_fit, X_cal, y_cal, seed=args.seed)
     base_raw, prob_raw = fit_calibrated_scorer(X_fit_r, y_fit_r, X_cal_r, y_cal_r, seed=args.seed)
@@ -282,7 +294,9 @@ def main():
     eval_l_idx = [id2idx_a[a] for a in eval_members["left_ids"]]
     eval_r_idx = [id2idx_b[b] for b in eval_members["right_ids"]]
     c_eval_cal, X_eval_cal, _ = build_split_dataset(args.eval_split, set(), use_cal=True)
-    c_eval_raw, X_eval_raw, _ = build_split_dataset(args.eval_split, set(), use_cal=False)
+    c_eval_raw, X_eval_raw, _ = build_split_dataset(
+        args.eval_split, set(), use_cal=False, use_calibrated_features=False
+    )
     p_eval_cal = prob_cal.predict_proba(X_eval_cal)[:, 1]
     p_eval_uncal = base_cal.predict_proba(X_eval_cal)[:, 1]
     p_eval_raw = prob_raw.predict_proba(X_eval_raw)[:, 1]

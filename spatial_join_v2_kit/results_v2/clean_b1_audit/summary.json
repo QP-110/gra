@@ -1,0 +1,142 @@
+{
+  "offline": true,
+  "external_api_calls": 0,
+  "datasets": {
+    "dblp_acm": {
+      "protocol": {
+        "top_k": 5,
+        "similarity_gap": 1.2,
+        "risk_alpha": 0.02,
+        "embeddings": {
+          "left_sha256": "c1972cb698b4ae2e9f247ff536032e894c56e57965bb24008453a13a9669db86",
+          "right_sha256": "8ec4f918dc76bf08946f346e3e7b7e9e566d4f1aced0376bf4440641f109ae5b"
+        }
+      },
+      "before_frozen_b1": {
+        "candidate_count": 6355,
+        "candidate_truth_hits": 444,
+        "candidate_recall": 1.0,
+        "auto_accept_count": 0,
+        "auto_reject_count": 5398,
+        "review_count": 957,
+        "auto_coverage_rate": 0.8494,
+        "review_rate": 0.1506,
+        "auto_accept_fp": 0,
+        "auto_reject_fn": 8,
+        "tp": 436,
+        "fp": 513,
+        "fn": 8,
+        "precision": 0.4594,
+        "recall": 0.982,
+        "f1": 0.626,
+        "source": "frozen_predictions_B1_raw_calibrated_route.jsonl"
+      },
+      "after_clean_b1": {
+        "candidate_count": 6355,
+        "candidate_truth_hits": 444,
+        "candidate_recall": 1.0,
+        "auto_accept_count": 0,
+        "auto_reject_count": 5403,
+        "review_count": 952,
+        "auto_coverage_rate": 0.8502,
+        "review_rate": 0.1498,
+        "auto_accept_fp": 0,
+        "auto_reject_fn": 9,
+        "tp": 435,
+        "fp": 509,
+        "fn": 9,
+        "precision": 0.4608,
+        "recall": 0.9797,
+        "f1": 0.6268,
+        "source": "recomputed_raw_only_features_with_frozen_union_cache"
+      },
+      "candidate_coverage": {
+        "before": 1.0,
+        "after": 1.0,
+        "delta": 0.0
+      },
+      "review_cache": {
+        "new_b1_review_pairs": 952,
+        "union_cache_pairs": 6355,
+        "cache_hits": 952,
+        "missing_pairs": 0,
+        "missing_pair_examples": [],
+        "all_new_reviews_cached": true
+      },
+      "metric_delta": {
+        "precision": 0.0014,
+        "recall": -0.0023,
+        "f1": 0.0008,
+        "candidate_recall": 0.0
+      }
+    },
+    "paws": {
+      "protocol": {
+        "top_k": 5,
+        "similarity_gap": 1.2,
+        "risk_alpha": 0.02,
+        "embeddings": {
+          "left_sha256": "afa8bd2ef02e8111c824ebc807b44d47d34dc9972a33242195695934e24979e4",
+          "right_sha256": "3dd0186a481cfd27cf15f8c8c0c188dd5840964841751cc500caf0f8059702cb"
+        }
+      },
+      "before_frozen_b1": {
+        "candidate_count": 7500,
+        "candidate_truth_hits": 663,
+        "candidate_recall": 0.9985,
+        "auto_accept_count": 12,
+        "auto_reject_count": 4314,
+        "review_count": 3174,
+        "auto_coverage_rate": 0.5768,
+        "review_rate": 0.4232,
+        "auto_accept_fp": 3,
+        "auto_reject_fn": 12,
+        "tp": 630,
+        "fp": 1508,
+        "fn": 34,
+        "precision": 0.2947,
+        "recall": 0.9488,
+        "f1": 0.4497,
+        "source": "frozen_predictions_B1_raw_calibrated_route.jsonl"
+      },
+      "after_clean_b1": {
+        "candidate_count": 7500,
+        "candidate_truth_hits": 663,
+        "candidate_recall": 0.9985,
+        "auto_accept_count": 5,
+        "auto_reject_count": 4423,
+        "review_count": 3072,
+        "auto_coverage_rate": 0.5904,
+        "review_rate": 0.4096,
+        "auto_accept_fp": 1,
+        "auto_reject_fn": 14,
+        "tp": 628,
+        "fp": 1425,
+        "fn": 36,
+        "precision": 0.3059,
+        "recall": 0.9458,
+        "f1": 0.4623,
+        "source": "recomputed_raw_only_features_with_frozen_union_cache"
+      },
+      "candidate_coverage": {
+        "before": 0.9985,
+        "after": 0.9985,
+        "delta": 0.0
+      },
+      "review_cache": {
+        "new_b1_review_pairs": 3072,
+        "union_cache_pairs": 10953,
+        "cache_hits": 3072,
+        "missing_pairs": 0,
+        "missing_pair_examples": [],
+        "all_new_reviews_cached": true
+      },
+      "metric_delta": {
+        "precision": 0.0112,
+        "recall": -0.003,
+        "f1": 0.0126,
+        "candidate_recall": 0.0
+      }
+    }
+  }
+}

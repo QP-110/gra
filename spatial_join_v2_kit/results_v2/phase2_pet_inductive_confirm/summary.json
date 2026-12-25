@@ -1,0 +1,61 @@
+{
+  "protocol": {
+    "dataset": "oxford_iiit_pet",
+    "eval_split": "test_blind",
+    "inductive_pool_only": true,
+    "api_calls": 0,
+    "test_blind_csv_open_count": 1,
+    "prediction_sha256": "a41bd8eecf318ed8574e668a8f49f584c864273469b4b97789fa381aa1aa8007",
+    "selected_single_factor_config": "baseline (highest aggregate val_select R@10 in phase2_calibrator_ablation)"
+  },
+  "calibrator_audit": {
+    "train_triplets_or_groups": 1480,
+    "hard_negatives_per_pos": 24,
+    "initial_loss": 3.397644,
+    "final_loss": 3.204897,
+    "epochs": 12,
+    "hidden_dim": 64,
+    "dropout": 0.3,
+    "lr": 0.0003,
+    "weight_decay": 0.05,
+    "temperature": 0.12,
+    "lambda_reg": 0.5,
+    "early_stopping_patience": 5,
+    "dynamic_negatives": true,
+    "use_residual": true,
+    "negative_pool_mode": "inductive",
+    "negative_pool_left_size": 814,
+    "negative_pool_right_size": 814,
+    "fn_filter_quantile": null,
+    "fn_debiased": false,
+    "skipped_insufficient_neg_groups": 0,
+    "early_stopping": true,
+    "best_epoch": 11,
+    "train_cal_r10_epoch0": 0.4805,
+    "train_cal_r10_best": 0.6929,
+    "train_cal_r10_history": [
+      0.5255,
+      0.5601,
+      0.5871,
+      0.6119,
+      0.6276,
+      0.6411,
+      0.6607,
+      0.6719,
+      0.6719,
+      0.6892,
+      0.6929,
+      0.6494
+    ],
+    "seed": 11
+  },
+  "predictions_jsonl": "results_v2\\phase2_pet_inductive_confirm\\predictions.jsonl",
+  "candidate_recall": {
+    "1": 0.12537537537537538,
+    "3": 0.32957957957957956,
+    "5": 0.48873873873873874,
+    "10": 0.7042042042042042,
+    "20": 0.8731231231231231
+  },
+  "prediction_count": 4440
+}

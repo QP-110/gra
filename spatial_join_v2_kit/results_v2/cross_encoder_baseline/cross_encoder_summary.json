@@ -1,0 +1,77 @@
+{
+  "status": "completed",
+  "model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+  "protocol": {
+    "label_blind_enforced": true,
+    "threshold_selection": "val_select_only",
+    "test_labels_read_after_prediction_jsonl_sha256": true,
+    "bootstrap": {
+      "n_boot": 2000,
+      "seed": 42
+    }
+  },
+  "datasets": {
+    "dblp_acm": {
+      "candidate_counts": {
+        "val_select": 6355,
+        "test_blind": 6355
+      },
+      "tau_ce": 7.227010726928711,
+      "val_select_f1": 0.6072186836518048,
+      "test_blind": {
+        "f1": 0.5964912280701754,
+        "precision": 0.4332313965341488,
+        "recall": 0.9572072072072072,
+        "tp": 425,
+        "fp": 556,
+        "fn": 19,
+        "wall_clock_s": 94.31006369995885,
+        "mean_latency_ms": 14.838203948421988,
+        "p50_latency_ms": 14.646100113168359,
+        "p95_latency_ms": 18.130679987370964,
+        "p99_latency_ms": 21.03926997166127,
+        "prediction_jsonl": "spatial_join_v2_kit\\results_v2\\cross_encoder_baseline\\dblp_acm_test_scores.jsonl",
+        "prediction_sha256": "65e5d5b600cee3bf6570728f65b54d5da2a5585125183d72c2fd85341eebb6fa",
+        "paired_bootstrap_95ci_vs_B2": [
+          -0.04107012424108236,
+          -0.018135289500627785
+        ],
+        "paired_bootstrap_95ci_vs_B3": [
+          0.3985329992450013,
+          0.5017363817830435
+        ]
+      }
+    },
+    "paws": {
+      "candidate_counts": {
+        "val_select": 15000,
+        "test_blind": 7500
+      },
+      "tau_ce": 8.26276683807373,
+      "val_select_f1": 0.3473462953231739,
+      "test_blind": {
+        "f1": 0.3328042328042329,
+        "precision": 0.20179659929419314,
+        "recall": 0.9487179487179487,
+        "tp": 629,
+        "fp": 2488,
+        "fn": 34,
+        "wall_clock_s": 97.9424456001725,
+        "mean_latency_ms": 13.056873517949134,
+        "p50_latency_ms": 12.960199965164065,
+        "p95_latency_ms": 15.466515079606324,
+        "p99_latency_ms": 16.709305990953,
+        "prediction_jsonl": "spatial_join_v2_kit\\results_v2\\cross_encoder_baseline\\paws_test_scores.jsonl",
+        "prediction_sha256": "31f02ab24f31b829119a1bb126fdf0d96ae2a6c42ea3db375aceff5efb8962c5",
+        "paired_bootstrap_95ci_vs_B2": [
+          -0.1280376505585515,
+          -0.1065264564804012
+        ],
+        "paired_bootstrap_95ci_vs_B3": [
+          0.015772214098380522,
+          0.0914303295454313
+        ]
+      }
+    }
+  }
+}

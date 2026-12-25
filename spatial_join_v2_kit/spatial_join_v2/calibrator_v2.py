@@ -23,18 +23,23 @@ class ResidualCalibratorV2(nn.Module):
     第二层零初始化，保证初始状态严格等价于冻结原始向量空间。
     """
 
-    def __init__(self, dim: int, hidden_dim: int = 64, dropout: float = 0.3):
+    def __init__(
+        self, dim: int, hidden_dim: int = 64, dropout: float = 0.3, use_residual: bool = True
+    ):
         super().__init__()
+        self.use_residual = use_residual
         self.fc1 = nn.Linear(dim, hidden_dim)
         self.norm = nn.LayerNorm(hidden_dim)
         self.drop = nn.Dropout(dropout)
         self.fc2 = nn.Linear(hidden_dim, dim)
-        nn.init.zeros_(self.fc2.weight)
-        nn.init.zeros_(self.fc2.bias)
+        if use_residual:
+            nn.init.zeros_(self.fc2.weight)
+            nn.init.zeros_(self.fc2.bias)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         h = self.drop(F.gelu(self.norm(self.fc1(x))))
-        return F.normalize(x + self.fc2(h), p=2, dim=-1)
+        output = x + self.fc2(h) if self.use_residual else self.fc2(h)
+        return F.normalize(output, p=2, dim=-1)
 
 
 def mine_hard_negatives(
@@ -42,6 +47,7 @@ def mine_hard_negatives(
     emb_right: np.ndarray,
     pos_pairs: set[tuple[int, int]],
     top_m: int = 24,
+    fn_filter_quantile: float | None = None,
 ) -> list[tuple[int, int, list[int]]]:
     """在冻结向量空间中，为每个正例左对象挖掘 top_m 个最难区分的异实体右对象。"""
     sim = emb_left @ emb_right.T
@@ -53,7 +59,11 @@ def mine_hard_negatives(
     for i, pos_js in sorted(pos_by_left.items()):
         # 稳定排序以保证可复现性
         order = np.argsort(-sim[i], kind="mergesort")
-        hard_negs = [int(j) for j in order if int(j) not in pos_js][:top_m]
+        candidates = [int(j) for j in order if int(j) not in pos_js]
+        if fn_filter_quantile is not None and candidates:
+            threshold = float(np.quantile(sim[i, candidates], fn_filter_quantile))
+            candidates = [j for j in candidates if float(sim[i, j]) < threshold]
+        hard_negs = candidates[:top_m]
         if len(hard_negs) < top_m:
             continue
         for j in sorted(pos_js):
@@ -81,27 +91,54 @@ def train_calibrator(
     early_stopping_patience: int = 5,
     dynamic_negatives: bool = True,
     early_stopping: bool = True,
+    use_residual: bool = True,
+    negative_pool_left: np.ndarray | None = None,
+    negative_pool_right: np.ndarray | None = None,
+    negative_pool_pos_pairs: set[tuple[int, int]] | None = None,
+    inductive_negative_pool: bool = True,
+    fn_filter_quantile: float | None = None,
+    fn_debiased: bool = False,
     seed: int = 42,
     device: str = "cpu",
 ) -> tuple[ResidualCalibratorV2, dict]:
-    """使用动态困难负例、Anchor 正则和 train_cal Recall@10 早停训练校准器。"""
+    """训练校准器。
+
+    When ``negative_pool_left/right`` are supplied, hard negatives and all
+    contrastive batches are mined exclusively from that pool.  The Phase 2
+    inductive protocol passes train_fit vectors here, while callers can leave
+    the pool unset for the historical transductive behavior.
+    """
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
 
-    positive_samples = sorted(pos_pairs)
+    if (negative_pool_left is None) != (negative_pool_right is None):
+        raise ValueError("negative_pool_left and negative_pool_right must be provided together")
+    if negative_pool_left is None:
+        pool_left, pool_right = emb_left, emb_right
+        pool_pos_pairs = pos_pairs
+        pool_mode = "transductive_legacy"
+    else:
+        pool_left, pool_right = negative_pool_left, negative_pool_right
+        pool_pos_pairs = negative_pool_pos_pairs if negative_pool_pos_pairs is not None else pos_pairs
+        pool_mode = "inductive" if inductive_negative_pool else "transductive_explicit"
+    positive_samples = sorted(pool_pos_pairs)
     if not positive_samples:
         raise ValueError("No valid hard-negative training samples constructed.")
+    if max(i for i, _ in positive_samples) >= len(pool_left) or max(j for _, j in positive_samples) >= len(pool_right):
+        raise ValueError("negative_pool_pos_pairs index exceeds negative pool bounds")
 
     if (monitor_emb_left is None) != (monitor_emb_right is None):
         raise ValueError("Both monitor embeddings must be provided together.")
     if monitor_emb_left is not None and not monitor_pos_pairs:
         raise ValueError("monitor_pos_pairs must be non-empty when monitor embeddings are provided.")
 
-    model = ResidualCalibratorV2(dim=emb_left.shape[1], hidden_dim=hidden_dim, dropout=dropout).to(device)
+    model = ResidualCalibratorV2(
+        dim=pool_left.shape[1], hidden_dim=hidden_dim, dropout=dropout, use_residual=use_residual
+    ).to(device)
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=weight_decay)
 
-    L = torch.tensor(emb_left, dtype=torch.float32, device=device)
-    R = torch.tensor(emb_right, dtype=torch.float32, device=device)
+    L = torch.tensor(pool_left, dtype=torch.float32, device=device)
+    R = torch.tensor(pool_right, dtype=torch.float32, device=device)
 
     def recall_at_k(left_vectors, right_vectors, positive_pairs, k):
         if not positive_pairs:
@@ -126,7 +163,10 @@ def train_calibrator(
     loss_history: list[float] = []
     recall_history: list[float] = []
     epochs_run = 0
-    fixed_samples = mine_hard_negatives(emb_left, emb_right, pos_pairs, top_m=top_m_neg)
+    skipped_insufficient_neg_groups = 0
+    fixed_samples = mine_hard_negatives(
+        pool_left, pool_right, pool_pos_pairs, top_m=top_m_neg, fn_filter_quantile=fn_filter_quantile
+    )
     if not dynamic_negatives and not fixed_samples:
         raise ValueError("No valid fixed hard-negative training samples constructed.")
     for epoch in range(1, epochs + 1):
@@ -140,6 +180,7 @@ def train_calibrator(
             pos_by_left: dict[int, set[int]] = {}
             for left_idx, right_idx in positive_samples:
                 pos_by_left.setdefault(left_idx, set()).add(right_idx)
+            skipped_left_idxs: set[int] = set()
             for left_idx, right_idx in positive_samples:
                 order = np.argsort(-dynamic_sim[left_idx], kind="mergesort")
                 hard_negs = [
@@ -147,11 +188,16 @@ def train_calibrator(
                     for candidate in order
                     if int(candidate) not in pos_by_left[left_idx]
                 ][:top_m_neg]
-                if hard_negs:
+                if len(hard_negs) == top_m_neg:
                     samples.append((left_idx, right_idx, hard_negs))
+                elif left_idx not in skipped_left_idxs:
+                    skipped_left_idxs.add(left_idx)
+                    skipped_insufficient_neg_groups += 1
         else:
             samples = fixed_samples
         if not samples:
+            if dynamic_negatives:
+                break
             raise ValueError("No valid dynamic hard-negative training samples constructed.")
 
         model.train()
@@ -178,7 +224,26 @@ def train_calibrator(
                 (p - R[pos_idx]).pow(2),
                 (n - R[neg_idx.reshape(-1)].view(len(batch), top_m_neg, q.size(-1))).pow(2).reshape(-1, q.size(-1)),
             ], dim=0).mean()
-            loss = F.cross_entropy(logits, labels) + lambda_reg * anchor_reg
+            sample_weights = torch.ones(len(batch), dtype=torch.float32, device=device)
+            if fn_filter_quantile is not None or fn_debiased:
+                batch_anchors = [b[0] for b in batch]
+                batch_negs = np.asarray([b[2] for b in batch], dtype=np.int64)
+                raw_neg_sim = np.asarray(
+                    [pool_left[a] @ pool_right[negs].T for a, negs in zip(batch_anchors, batch_negs)],
+                    dtype=np.float32,
+                )
+                if fn_filter_quantile is not None:
+                    threshold = float(np.quantile(raw_neg_sim, fn_filter_quantile))
+                    sample_weights *= torch.tensor(
+                        np.where(raw_neg_sim.max(axis=1) >= threshold, 0.25, 1.0),
+                        dtype=torch.float32,
+                        device=device,
+                    )
+                if fn_debiased:
+                    debias = 1.0 / (1.0 + np.exp(np.clip((raw_neg_sim.mean(axis=1) - 0.8) / 0.03, -20, 20)))
+                    sample_weights *= torch.tensor(debias, dtype=torch.float32, device=device)
+            per_sample = F.cross_entropy(logits, labels, reduction="none")
+            loss = (per_sample * sample_weights).mean() + lambda_reg * anchor_reg
             opt.zero_grad()
             loss.backward()
             opt.step()
@@ -213,8 +278,8 @@ def train_calibrator(
     audit = {
         "train_triplets_or_groups": len(positive_samples),
         "hard_negatives_per_pos": top_m_neg,
-        "initial_loss": round(loss_history[0], 6),
-        "final_loss": round(loss_history[-1], 6),
+        "initial_loss": round(loss_history[0], 6) if loss_history else None,
+        "final_loss": round(loss_history[-1], 6) if loss_history else None,
         "epochs": epochs_run,
         "hidden_dim": hidden_dim,
         "dropout": dropout,
@@ -224,6 +289,13 @@ def train_calibrator(
         "lambda_reg": lambda_reg,
         "early_stopping_patience": early_stopping_patience,
         "dynamic_negatives": dynamic_negatives,
+        "use_residual": use_residual,
+        "negative_pool_mode": pool_mode,
+        "negative_pool_left_size": int(len(pool_left)),
+        "negative_pool_right_size": int(len(pool_right)),
+        "fn_filter_quantile": fn_filter_quantile,
+        "fn_debiased": fn_debiased,
+        "skipped_insufficient_neg_groups": skipped_insufficient_neg_groups,
         "early_stopping": early_stopping,
         "best_epoch": best_epoch if early_stopping and monitor_emb_left is not None else None,
         "train_cal_r10_epoch0": round(epoch0_recall, 4) if epoch0_recall is not None else None,

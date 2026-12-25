@@ -1,0 +1,2138 @@
+{
+  "protocol": {
+    "dataset": "oxford_iiit_pet",
+    "seeds": [
+      11,
+      29,
+      47,
+      83,
+      101
+    ],
+    "epochs": 12,
+    "api_calls": 0,
+    "vectors_source": "frozen CLIP cache only"
+  },
+  "configs": {
+    "baseline": {
+      "residual": true,
+      "dynamic": true,
+      "early_stop": true,
+      "pool": "inductive",
+      "fn_debiased": false,
+      "lambda_reg": 0.5
+    },
+    "mlp_no_residual": {
+      "residual": false,
+      "dynamic": true,
+      "early_stop": true,
+      "pool": "inductive",
+      "fn_debiased": false,
+      "lambda_reg": 0.5
+    },
+    "fixed_negatives": {
+      "residual": true,
+      "dynamic": false,
+      "early_stop": true,
+      "pool": "inductive",
+      "fn_debiased": false,
+      "lambda_reg": 0.5
+    },
+    "no_early_stopping": {
+      "residual": true,
+      "dynamic": true,
+      "early_stop": false,
+      "pool": "inductive",
+      "fn_debiased": false,
+      "lambda_reg": 0.5
+    },
+    "transductive_pool": {
+      "residual": true,
+      "dynamic": true,
+      "early_stop": true,
+      "pool": "transductive",
+      "fn_debiased": false,
+      "lambda_reg": 0.5
+    },
+    "fn_debiased_infonce": {
+      "residual": true,
+      "dynamic": true,
+      "early_stop": true,
+      "pool": "inductive",
+      "fn_debiased": true,
+      "lambda_reg": 0.5
+    },
+    "no_anchor": {
+      "residual": true,
+      "dynamic": true,
+      "early_stop": true,
+      "pool": "inductive",
+      "fn_debiased": false,
+      "lambda_reg": 0.0
+    }
+  },
+  "per_seed": [
+    {
+      "seed": 11,
+      "baseline": {
+        "seed": 11,
+        "recall": {
+          "1": 0.12987987987987987,
+          "3": 0.3400900900900901,
+          "5": 0.493993993993994,
+          "10": 0.68993993993994,
+          "20": 0.8648648648648649
+        },
+        "drift": {
+          "mean_cosine_displacement": 0.28650110960006714,
+          "max_cosine_displacement": 0.42539113759994507
+        },
+        "audit": {
+          "train_triplets_or_groups": 1480,
+          "hard_negatives_per_pos": 24,
+          "initial_loss": 3.397644,
+          "final_loss": 3.204897,
+          "epochs": 12,
+          "hidden_dim": 64,
+          "dropout": 0.3,
+          "lr": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "early_stopping_patience": 3,
+          "dynamic_negatives": true,
+          "use_residual": true,
+          "negative_pool_mode": "inductive",
+          "negative_pool_left_size": 814,
+          "negative_pool_right_size": 814,
+          "fn_filter_quantile": null,
+          "fn_debiased": false,
+          "skipped_insufficient_neg_groups": 0,
+          "early_stopping": true,
+          "best_epoch": 11,
+          "train_cal_r10_epoch0": 0.4805,
+          "train_cal_r10_best": 0.6929,
+          "train_cal_r10_history": [
+            0.5255,
+            0.5601,
+            0.5871,
+            0.6119,
+            0.6276,
+            0.6411,
+            0.6607,
+            0.6719,
+            0.6719,
+            0.6892,
+            0.6929,
+            0.6494
+          ],
+          "seed": 11
+        }
+      },
+      "mlp_no_residual": {
+        "seed": 11,
+        "recall": {
+          "1": 0.05930930930930931,
+          "3": 0.1373873873873874,
+          "5": 0.1921921921921922,
+          "10": 0.29954954954954954,
+          "20": 0.43318318318318316
+        },
+        "drift": {
+          "mean_cosine_displacement": 1.0114551782608032,
+          "max_cosine_displacement": 1.095117211341858
+        },
+        "audit": {
+          "train_triplets_or_groups": 1480,
+          "hard_negatives_per_pos": 24,
+          "initial_loss": 3.568907,
+          "final_loss": 3.305014,
+          "epochs": 3,
+          "hidden_dim": 64,
+          "dropout": 0.3,
+          "lr": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "early_stopping_patience": 3,
+          "dynamic_negatives": true,
+          "use_residual": false,
+          "negative_pool_mode": "inductive",
+          "negative_pool_left_size": 814,
+          "negative_pool_right_size": 814,
+          "fn_filter_quantile": null,
+          "fn_debiased": false,
+          "skipped_insufficient_neg_groups": 0,
+          "early_stopping": true,
+          "best_epoch": 0,
+          "train_cal_r10_epoch0": 0.4805,
+          "train_cal_r10_best": 0.4805,
+          "train_cal_r10_history": [
+            0.3574,
+            0.4024,
+            0.4249
+          ],
+          "seed": 11
+        }
+      },
+      "fixed_negatives": {
+        "seed": 11,
+        "recall": {
+          "1": 0.11936936936936937,
+          "3": 0.3003003003003003,
+          "5": 0.43243243243243246,
+          "10": 0.6081081081081081,
+          "20": 0.7747747747747747
+        },
+        "drift": {
+          "mean_cosine_displacement": 0.2595117688179016,
+          "max_cosine_displacement": 0.44287109375
+        },
+        "audit": {
+          "train_triplets_or_groups": 1480,
+          "hard_negatives_per_pos": 24,
+          "initial_loss": 3.397644,
+          "final_loss": 2.553382,
+          "epochs": 12,
+          "hidden_dim": 64,
+          "dropout": 0.3,
+          "lr": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "early_stopping_patience": 3,
+          "dynamic_negatives": false,
+          "use_residual": true,
+          "negative_pool_mode": "inductive",
+          "negative_pool_left_size": 814,
+          "negative_pool_right_size": 814,
+          "fn_filter_quantile": null,
+          "fn_debiased": false,
+          "skipped_insufficient_neg_groups": 0,
+          "early_stopping": true,
+          "best_epoch": 9,
+          "train_cal_r10_epoch0": 0.4805,
+          "train_cal_r10_best": 0.6659,
+          "train_cal_r10_history": [
+            0.5255,
+            0.5721,
+            0.6164,
+            0.5736,
+            0.6164,
+            0.6449,
+            0.6456,
+            0.6336,
+            0.6659,
+            0.6562,
+            0.6329,
+            0.6366
+          ],
+          "seed": 11
+        }
+      },
+      "no_early_stopping": {
+        "seed": 11,
+        "recall": {
+          "1": 0.12612612612612611,
+          "3": 0.3235735735735736,
+          "5": 0.46996996996997,
+          "10": 0.6719219219219219,
+          "20": 0.8288288288288288
+        },
+        "drift": {
+          "mean_cosine_displacement": 0.2483755201101303,
+          "max_cosine_displacement": 0.4059463143348694
+        },
+        "audit": {
+          "train_triplets_or_groups": 1480,
+          "hard_negatives_per_pos": 24,
+          "initial_loss": 3.397644,
+          "final_loss": 3.204897,
+          "epochs": 12,
+          "hidden_dim": 64,
+          "dropout": 0.3,
+          "lr": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "early_stopping_patience": 3,
+          "dynamic_negatives": true,
+          "use_residual": true,
+          "negative_pool_mode": "inductive",
+          "negative_pool_left_size": 814,
+          "negative_pool_right_size": 814,
+          "fn_filter_quantile": null,
+          "fn_debiased": false,
+          "skipped_insufficient_neg_groups": 0,
+          "early_stopping": false,
+          "best_epoch": null,
+          "train_cal_r10_epoch0": 0.4805,
+          "train_cal_r10_best": 0.6929,
+          "train_cal_r10_history": [
+            0.5255,
+            0.5601,
+            0.5871,
+            0.6119,
+            0.6276,
+            0.6411,
+            0.6607,
+            0.6719,
+            0.6719,
+            0.6892,
+            0.6929,
+            0.6494
+          ],
+          "seed": 11
+        }
+      },
+      "transductive_pool": {
+        "seed": 11,
+        "recall": {
+          "1": 0.11786786786786786,
+          "3": 0.2972972972972973,
+          "5": 0.4346846846846847,
+          "10": 0.6096096096096096,
+          "20": 0.7627627627627628
+        },
+        "drift": {
+          "mean_cosine_displacement": 0.393784761428833,
+          "max_cosine_displacement": 0.5418099164962769
+        },
+        "audit": {
+          "train_triplets_or_groups": 1480,
+          "hard_negatives_per_pos": 24,
+          "initial_loss": 3.442719,
+          "final_loss": 3.226786,
+          "epochs": 12,
+          "hidden_dim": 64,
+          "dropout": 0.3,
+          "lr": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "early_stopping_patience": 3,
+          "dynamic_negatives": true,
+          "use_residual": true,
+          "negative_pool_mode": "transductive_legacy",
+          "negative_pool_left_size": 1480,
+          "negative_pool_right_size": 1480,
+          "fn_filter_quantile": null,
+          "fn_debiased": false,
+          "skipped_insufficient_neg_groups": 0,
+          "early_stopping": true,
+          "best_epoch": 10,
+          "train_cal_r10_epoch0": 0.4805,
+          "train_cal_r10_best": 0.6006,
+          "train_cal_r10_history": [
+            0.5113,
+            0.5308,
+            0.5398,
+            0.5473,
+            0.5526,
+            0.5631,
+            0.5706,
+            0.5818,
+            0.5908,
+            0.6006,
+            0.5976,
+            0.5998
+          ],
+          "seed": 11
+        }
+      },
+      "fn_debiased_infonce": {
+        "seed": 11,
+        "recall": {
+          "1": 0.13063063063063063,
+          "3": 0.33633633633633636,
+          "5": 0.496996996996997,
+          "10": 0.6944444444444444,
+          "20": 0.8656156156156156
+        },
+        "drift": {
+          "mean_cosine_displacement": 0.1492631435394287,
+          "max_cosine_displacement": 0.2319278120994568
+        },
+        "audit": {
+          "train_triplets_or_groups": 1480,
+          "hard_negatives_per_pos": 24,
+          "initial_loss": 0.727467,
+          "final_loss": 1.031333,
+          "epochs": 12,
+          "hidden_dim": 64,
+          "dropout": 0.3,
+          "lr": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "early_stopping_patience": 3,
+          "dynamic_negatives": true,
+          "use_residual": true,
+          "negative_pool_mode": "inductive",
+          "negative_pool_left_size": 814,
+          "negative_pool_right_size": 814,
+          "fn_filter_quantile": null,
+          "fn_debiased": true,
+          "skipped_insufficient_neg_groups": 0,
+          "early_stopping": true,
+          "best_epoch": 11,
+          "train_cal_r10_epoch0": 0.4805,
+          "train_cal_r10_best": 0.6914,
+          "train_cal_r10_history": [
+            0.5188,
+            0.5495,
+            0.5826,
+            0.6036,
+            0.6111,
+            0.6299,
+            0.6284,
+            0.6201,
+            0.6524,
+            0.6884,
+            0.6914,
+            0.6907
+          ],
+          "seed": 11
+        }
+      },
+      "no_anchor": {
+        "seed": 11,
+        "recall": {
+          "1": 0.1313813813813814,
+          "3": 0.3430930930930931,
+          "5": 0.49174174174174173,
+          "10": 0.6846846846846847,
+          "20": 0.8663663663663663
+        },
+        "drift": {
+          "mean_cosine_displacement": 0.29457399249076843,
+          "max_cosine_displacement": 0.4320354461669922
+        },
+        "audit": {
+          "train_triplets_or_groups": 1480,
+          "hard_negatives_per_pos": 24,
+          "initial_loss": 3.397511,
+          "final_loss": 3.20442,
+          "epochs": 12,
+          "hidden_dim": 64,
+          "dropout": 0.3,
+          "lr": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.0,
+          "early_stopping_patience": 3,
+          "dynamic_negatives": true,
+          "use_residual": true,
+          "negative_pool_mode": "inductive",
+          "negative_pool_left_size": 814,
+          "negative_pool_right_size": 814,
+          "fn_filter_quantile": null,
+          "fn_debiased": false,
+          "skipped_insufficient_neg_groups": 0,
+          "early_stopping": true,
+          "best_epoch": 11,
+          "train_cal_r10_epoch0": 0.4805,
+          "train_cal_r10_best": 0.6952,
+          "train_cal_r10_history": [
+            0.5255,
+            0.5608,
+            0.5863,
+            0.6111,
+            0.6276,
+            0.6374,
+            0.6599,
+            0.6704,
+            0.6704,
+            0.6832,
+            0.6952,
+            0.6329
+          ],
+          "seed": 11
+        }
+      }
+    },
+    {
+      "seed": 29,
+      "baseline": {
+        "seed": 29,
+        "recall": {
+          "1": 0.12687687687687688,
+          "3": 0.3400900900900901,
+          "5": 0.4984984984984985,
+          "10": 0.6936936936936937,
+          "20": 0.8475975975975976
+        },
+        "drift": {
+          "mean_cosine_displacement": 0.2725479304790497,
+          "max_cosine_displacement": 0.40592265129089355
+        },
+        "audit": {
+          "train_triplets_or_groups": 1480,
+          "hard_negatives_per_pos": 24,
+          "initial_loss": 3.392203,
+          "final_loss": 3.209331,
+          "epochs": 12,
+          "hidden_dim": 64,
+          "dropout": 0.3,
+          "lr": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "early_stopping_patience": 3,
+          "dynamic_negatives": true,
+          "use_residual": true,
+          "negative_pool_mode": "inductive",
+          "negative_pool_left_size": 814,
+          "negative_pool_right_size": 814,
+          "fn_filter_quantile": null,
+          "fn_debiased": false,
+          "skipped_insufficient_neg_groups": 0,
+          "early_stopping": true,
+          "best_epoch": 12,
+          "train_cal_r10_epoch0": 0.4805,
+          "train_cal_r10_best": 0.7132,
+          "train_cal_r10_history": [
+            0.5345,
+            0.5713,
+            0.5901,
+            0.6299,
+            0.6562,
+            0.6667,
+            0.6847,
+            0.7035,
+            0.6922,
+            0.6937,
+            0.7117,
+            0.7132
+          ],
+          "seed": 29
+        }
+      },
+      "mlp_no_residual": {
+        "seed": 29,
+        "recall": {
+          "1": 0.07357357357357357,
+          "3": 0.16591591591591592,
+          "5": 0.2222222222222222,
+          "10": 0.32432432432432434,
+          "20": 0.46546546546546547
+        },
+        "drift": {
+          "mean_cosine_displacement": 0.957889974117279,
+          "max_cosine_displacement": 1.0750877857208252
+        },
+        "audit": {
+          "train_triplets_or_groups": 1480,
+          "hard_negatives_per_pos": 24,
+          "initial_loss": 3.584554,
+          "final_loss": 3.319662,
+          "epochs": 3,
+          "hidden_dim": 64,
+          "dropout": 0.3,
+          "lr": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "early_stopping_patience": 3,
+          "dynamic_negatives": true,
+          "use_residual": false,
+          "negative_pool_mode": "inductive",
+          "negative_pool_left_size": 814,
+          "negative_pool_right_size": 814,
+          "fn_filter_quantile": null,
+          "fn_debiased": false,
+          "skipped_insufficient_neg_groups": 0,
+          "early_stopping": true,
+          "best_epoch": 0,
+          "train_cal_r10_epoch0": 0.4805,
+          "train_cal_r10_best": 0.4805,
+          "train_cal_r10_history": [
+            0.3889,
+            0.4234,
+            0.4422
+          ],
+          "seed": 29
+        }
+      },
+      "fixed_negatives": {
+        "seed": 29,
+        "recall": {
+          "1": 0.11711711711711711,
+          "3": 0.30930930930930933,
+          "5": 0.4512012012012012,
+          "10": 0.6261261261261262,
+          "20": 0.816066066066066
+        },
+        "drift": {
+          "mean_cosine_displacement": 0.23311102390289307,
+          "max_cosine_displacement": 0.3656792640686035
+        },
+        "audit": {
+          "train_triplets_or_groups": 1480,
+          "hard_negatives_per_pos": 24,
+          "initial_loss": 3.392203,
+          "final_loss": 2.94661,
+          "epochs": 6,
+          "hidden_dim": 64,
+          "dropout": 0.3,
+          "lr": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "early_stopping_patience": 3,
+          "dynamic_negatives": false,
+          "use_residual": true,
+          "negative_pool_mode": "inductive",
+          "negative_pool_left_size": 814,
+          "negative_pool_right_size": 814,
+          "fn_filter_quantile": null,
+          "fn_debiased": false,
+          "skipped_insufficient_neg_groups": 0,
+          "early_stopping": true,
+          "best_epoch": 3,
+          "train_cal_r10_epoch0": 0.4805,
+          "train_cal_r10_best": 0.6381,
+          "train_cal_r10_history": [
+            0.5345,
+            0.5743,
+            0.6381,
+            0.6029,
+            0.6156,
+            0.6246
+          ],
+          "seed": 29
+        }
+      },
+      "no_early_stopping": {
+        "seed": 29,
+        "recall": {
+          "1": 0.12687687687687688,
+          "3": 0.3400900900900901,
+          "5": 0.4984984984984985,
+          "10": 0.6936936936936937,
+          "20": 0.8475975975975976
+        },
+        "drift": {
+          "mean_cosine_displacement": 0.2725479304790497,
+          "max_cosine_displacement": 0.40592265129089355
+        },
+        "audit": {
+          "train_triplets_or_groups": 1480,
+          "hard_negatives_per_pos": 24,
+          "initial_loss": 3.392203,
+          "final_loss": 3.209331,
+          "epochs": 12,
+          "hidden_dim": 64,
+          "dropout": 0.3,
+          "lr": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "early_stopping_patience": 3,
+          "dynamic_negatives": true,
+          "use_residual": true,
+          "negative_pool_mode": "inductive",
+          "negative_pool_left_size": 814,
+          "negative_pool_right_size": 814,
+          "fn_filter_quantile": null,
+          "fn_debiased": false,
+          "skipped_insufficient_neg_groups": 0,
+          "early_stopping": false,
+          "best_epoch": null,
+          "train_cal_r10_epoch0": 0.4805,
+          "train_cal_r10_best": 0.7132,
+          "train_cal_r10_history": [
+            0.5345,
+            0.5713,
+            0.5901,
+            0.6299,
+            0.6562,
+            0.6667,
+            0.6847,
+            0.7035,
+            0.6922,
+            0.6937,
+            0.7117,
+            0.7132
+          ],
+          "seed": 29
+        }
+      },
+      "transductive_pool": {
+        "seed": 29,
+        "recall": {
+          "1": 0.1111111111111111,
+          "3": 0.3123123123123123,
+          "5": 0.4376876876876877,
+          "10": 0.6118618618618619,
+          "20": 0.7867867867867868
+        },
+        "drift": {
+          "mean_cosine_displacement": 0.39369821548461914,
+          "max_cosine_displacement": 0.5458742380142212
+        },
+        "audit": {
+          "train_triplets_or_groups": 1480,
+          "hard_negatives_per_pos": 24,
+          "initial_loss": 3.436857,
+          "final_loss": 3.225046,
+          "epochs": 12,
+          "hidden_dim": 64,
+          "dropout": 0.3,
+          "lr": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "early_stopping_patience": 3,
+          "dynamic_negatives": true,
+          "use_residual": true,
+          "negative_pool_mode": "transductive_legacy",
+          "negative_pool_left_size": 1480,
+          "negative_pool_right_size": 1480,
+          "fn_filter_quantile": null,
+          "fn_debiased": false,
+          "skipped_insufficient_neg_groups": 0,
+          "early_stopping": true,
+          "best_epoch": 12,
+          "train_cal_r10_epoch0": 0.4805,
+          "train_cal_r10_best": 0.6246,
+          "train_cal_r10_history": [
+            0.5113,
+            0.5405,
+            0.5526,
+            0.5608,
+            0.5661,
+            0.5743,
+            0.5796,
+            0.5878,
+            0.6051,
+            0.6141,
+            0.6194,
+            0.6246
+          ],
+          "seed": 29
+        }
+      },
+      "fn_debiased_infonce": {
+        "seed": 29,
+        "recall": {
+          "1": 0.12987987987987987,
+          "3": 0.3355855855855856,
+          "5": 0.4774774774774775,
+          "10": 0.6786786786786787,
+          "20": 0.8415915915915916
+        },
+        "drift": {
+          "mean_cosine_displacement": 0.1530507355928421,
+          "max_cosine_displacement": 0.23273390531539917
+        },
+        "audit": {
+          "train_triplets_or_groups": 1480,
+          "hard_negatives_per_pos": 24,
+          "initial_loss": 0.725644,
+          "final_loss": 1.016223,
+          "epochs": 12,
+          "hidden_dim": 64,
+          "dropout": 0.3,
+          "lr": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "early_stopping_patience": 3,
+          "dynamic_negatives": true,
+          "use_residual": true,
+          "negative_pool_mode": "inductive",
+          "negative_pool_left_size": 814,
+          "negative_pool_right_size": 814,
+          "fn_filter_quantile": null,
+          "fn_debiased": true,
+          "skipped_insufficient_neg_groups": 0,
+          "early_stopping": true,
+          "best_epoch": 11,
+          "train_cal_r10_epoch0": 0.4805,
+          "train_cal_r10_best": 0.6839,
+          "train_cal_r10_history": [
+            0.5233,
+            0.5533,
+            0.6036,
+            0.6231,
+            0.6441,
+            0.6562,
+            0.6562,
+            0.6554,
+            0.6607,
+            0.6682,
+            0.6839,
+            0.6824
+          ],
+          "seed": 29
+        }
+      },
+      "no_anchor": {
+        "seed": 29,
+        "recall": {
+          "1": 0.12612612612612611,
+          "3": 0.33633633633633636,
+          "5": 0.49624624624624625,
+          "10": 0.6959459459459459,
+          "20": 0.8438438438438438
+        },
+        "drift": {
+          "mean_cosine_displacement": 0.27723559737205505,
+          "max_cosine_displacement": 0.41131389141082764
+        },
+        "audit": {
+          "train_triplets_or_groups": 1480,
+          "hard_negatives_per_pos": 24,
+          "initial_loss": 3.392068,
+          "final_loss": 3.209165,
+          "epochs": 12,
+          "hidden_dim": 64,
+          "dropout": 0.3,
+          "lr": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.0,
+          "early_stopping_patience": 3,
+          "dynamic_negatives": true,
+          "use_residual": true,
+          "negative_pool_mode": "inductive",
+          "negative_pool_left_size": 814,
+          "negative_pool_right_size": 814,
+          "fn_filter_quantile": null,
+          "fn_debiased": false,
+          "skipped_insufficient_neg_groups": 0,
+          "early_stopping": true,
+          "best_epoch": 12,
+          "train_cal_r10_epoch0": 0.4805,
+          "train_cal_r10_best": 0.72,
+          "train_cal_r10_history": [
+            0.5345,
+            0.5713,
+            0.5886,
+            0.6284,
+            0.6562,
+            0.6674,
+            0.6847,
+            0.7005,
+            0.6884,
+            0.6967,
+            0.711,
+            0.72
+          ],
+          "seed": 29
+        }
+      }
+    },
+    {
+      "seed": 47,
+      "baseline": {
+        "seed": 47,
+        "recall": {
+          "1": 0.12162162162162163,
+          "3": 0.3355855855855856,
+          "5": 0.49624624624624625,
+          "10": 0.7027027027027027,
+          "20": 0.8573573573573574
+        },
+        "drift": {
+          "mean_cosine_displacement": 0.29639044404029846,
+          "max_cosine_displacement": 0.44176703691482544
+        },
+        "audit": {
+          "train_triplets_or_groups": 1480,
+          "hard_negatives_per_pos": 24,
+          "initial_loss": 3.395772,
+          "final_loss": 3.219046,
+          "epochs": 12,
+          "hidden_dim": 64,
+          "dropout": 0.3,
+          "lr": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "early_stopping_patience": 3,
+          "dynamic_negatives": true,
+          "use_residual": true,
+          "negative_pool_mode": "inductive",
+          "negative_pool_left_size": 814,
+          "negative_pool_right_size": 814,
+          "fn_filter_quantile": null,
+          "fn_debiased": false,
+          "skipped_insufficient_neg_groups": 0,
+          "early_stopping": true,
+          "best_epoch": 12,
+          "train_cal_r10_epoch0": 0.4805,
+          "train_cal_r10_best": 0.708,
+          "train_cal_r10_history": [
+            0.524,
+            0.5578,
+            0.5901,
+            0.6209,
+            0.6426,
+            0.6682,
+            0.6764,
+            0.6674,
+            0.6907,
+            0.6832,
+            0.6967,
+            0.708
+          ],
+          "seed": 47
+        }
+      },
+      "mlp_no_residual": {
+        "seed": 47,
+        "recall": {
+          "1": 0.05630630630630631,
+          "3": 0.15090090090090091,
+          "5": 0.21771771771771772,
+          "10": 0.31456456456456455,
+          "20": 0.46396396396396394
+        },
+        "drift": {
+          "mean_cosine_displacement": 0.9937936663627625,
+          "max_cosine_displacement": 1.0654040575027466
+        },
+        "audit": {
+          "train_triplets_or_groups": 1480,
+          "hard_negatives_per_pos": 24,
+          "initial_loss": 3.511878,
+          "final_loss": 3.324631,
+          "epochs": 3,
+          "hidden_dim": 64,
+          "dropout": 0.3,
+          "lr": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "early_stopping_patience": 3,
+          "dynamic_negatives": true,
+          "use_residual": false,
+          "negative_pool_mode": "inductive",
+          "negative_pool_left_size": 814,
+          "negative_pool_right_size": 814,
+          "fn_filter_quantile": null,
+          "fn_debiased": false,
+          "skipped_insufficient_neg_groups": 0,
+          "early_stopping": true,
+          "best_epoch": 0,
+          "train_cal_r10_epoch0": 0.4805,
+          "train_cal_r10_best": 0.4805,
+          "train_cal_r10_history": [
+            0.3806,
+            0.4114,
+            0.4347
+          ],
+          "seed": 47
+        }
+      },
+      "fixed_negatives": {
+        "seed": 47,
+        "recall": {
+          "1": 0.11711711711711711,
+          "3": 0.3153153153153153,
+          "5": 0.4451951951951952,
+          "10": 0.6403903903903904,
+          "20": 0.8078078078078078
+        },
+        "drift": {
+          "mean_cosine_displacement": 0.2337353527545929,
+          "max_cosine_displacement": 0.36925429105758667
+        },
+        "audit": {
+          "train_triplets_or_groups": 1480,
+          "hard_negatives_per_pos": 24,
+          "initial_loss": 3.395772,
+          "final_loss": 2.981623,
+          "epochs": 6,
+          "hidden_dim": 64,
+          "dropout": 0.3,
+          "lr": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "early_stopping_patience": 3,
+          "dynamic_negatives": false,
+          "use_residual": true,
+          "negative_pool_mode": "inductive",
+          "negative_pool_left_size": 814,
+          "negative_pool_right_size": 814,
+          "fn_filter_quantile": null,
+          "fn_debiased": false,
+          "skipped_insufficient_neg_groups": 0,
+          "early_stopping": true,
+          "best_epoch": 3,
+          "train_cal_r10_epoch0": 0.4805,
+          "train_cal_r10_best": 0.6201,
+          "train_cal_r10_history": [
+            0.524,
+            0.5698,
+            0.6201,
+            0.6164,
+            0.6186,
+            0.6194
+          ],
+          "seed": 47
+        }
+      },
+      "no_early_stopping": {
+        "seed": 47,
+        "recall": {
+          "1": 0.12162162162162163,
+          "3": 0.3355855855855856,
+          "5": 0.49624624624624625,
+          "10": 0.7027027027027027,
+          "20": 0.8573573573573574
+        },
+        "drift": {
+          "mean_cosine_displacement": 0.29639044404029846,
+          "max_cosine_displacement": 0.44176703691482544
+        },
+        "audit": {
+          "train_triplets_or_groups": 1480,
+          "hard_negatives_per_pos": 24,
+          "initial_loss": 3.395772,
+          "final_loss": 3.219046,
+          "epochs": 12,
+          "hidden_dim": 64,
+          "dropout": 0.3,
+          "lr": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "early_stopping_patience": 3,
+          "dynamic_negatives": true,
+          "use_residual": true,
+          "negative_pool_mode": "inductive",
+          "negative_pool_left_size": 814,
+          "negative_pool_right_size": 814,
+          "fn_filter_quantile": null,
+          "fn_debiased": false,
+          "skipped_insufficient_neg_groups": 0,
+          "early_stopping": false,
+          "best_epoch": null,
+          "train_cal_r10_epoch0": 0.4805,
+          "train_cal_r10_best": 0.708,
+          "train_cal_r10_history": [
+            0.524,
+            0.5578,
+            0.5901,
+            0.6209,
+            0.6426,
+            0.6682,
+            0.6764,
+            0.6674,
+            0.6907,
+            0.6832,
+            0.6967,
+            0.708
+          ],
+          "seed": 47
+        }
+      },
+      "transductive_pool": {
+        "seed": 47,
+        "recall": {
+          "1": 0.11786786786786786,
+          "3": 0.3003003003003003,
+          "5": 0.4294294294294294,
+          "10": 0.6171171171171171,
+          "20": 0.7845345345345346
+        },
+        "drift": {
+          "mean_cosine_displacement": 0.40061455965042114,
+          "max_cosine_displacement": 0.5488802194595337
+        },
+        "audit": {
+          "train_triplets_or_groups": 1480,
+          "hard_negatives_per_pos": 24,
+          "initial_loss": 3.439896,
+          "final_loss": 3.227524,
+          "epochs": 12,
+          "hidden_dim": 64,
+          "dropout": 0.3,
+          "lr": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "early_stopping_patience": 3,
+          "dynamic_negatives": true,
+          "use_residual": true,
+          "negative_pool_mode": "transductive_legacy",
+          "negative_pool_left_size": 1480,
+          "negative_pool_right_size": 1480,
+          "fn_filter_quantile": null,
+          "fn_debiased": false,
+          "skipped_insufficient_neg_groups": 0,
+          "early_stopping": true,
+          "best_epoch": 12,
+          "train_cal_r10_epoch0": 0.4805,
+          "train_cal_r10_best": 0.6209,
+          "train_cal_r10_history": [
+            0.5075,
+            0.5315,
+            0.5473,
+            0.5571,
+            0.5646,
+            0.5691,
+            0.5736,
+            0.5766,
+            0.5863,
+            0.5931,
+            0.6081,
+            0.6209
+          ],
+          "seed": 47
+        }
+      },
+      "fn_debiased_infonce": {
+        "seed": 47,
+        "recall": {
+          "1": 0.12462462462462462,
+          "3": 0.3340840840840841,
+          "5": 0.4894894894894895,
+          "10": 0.7012012012012012,
+          "20": 0.8716216216216216
+        },
+        "drift": {
+          "mean_cosine_displacement": 0.1598730981349945,
+          "max_cosine_displacement": 0.2801288366317749
+        },
+        "audit": {
+          "train_triplets_or_groups": 1480,
+          "hard_negatives_per_pos": 24,
+          "initial_loss": 0.723764,
+          "final_loss": 0.917862,
+          "epochs": 12,
+          "hidden_dim": 64,
+          "dropout": 0.3,
+          "lr": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "early_stopping_patience": 3,
+          "dynamic_negatives": true,
+          "use_residual": true,
+          "negative_pool_mode": "inductive",
+          "negative_pool_left_size": 814,
+          "negative_pool_right_size": 814,
+          "fn_filter_quantile": null,
+          "fn_debiased": true,
+          "skipped_insufficient_neg_groups": 0,
+          "early_stopping": true,
+          "best_epoch": 12,
+          "train_cal_r10_epoch0": 0.4805,
+          "train_cal_r10_best": 0.6877,
+          "train_cal_r10_history": [
+            0.5195,
+            0.5458,
+            0.5728,
+            0.6044,
+            0.6209,
+            0.6261,
+            0.6464,
+            0.6517,
+            0.6396,
+            0.6584,
+            0.6659,
+            0.6877
+          ],
+          "seed": 47
+        }
+      },
+      "no_anchor": {
+        "seed": 47,
+        "recall": {
+          "1": 0.12087087087087087,
+          "3": 0.33483483483483484,
+          "5": 0.4947447447447447,
+          "10": 0.7019519519519519,
+          "20": 0.8648648648648649
+        },
+        "drift": {
+          "mean_cosine_displacement": 0.30385980010032654,
+          "max_cosine_displacement": 0.44740718603134155
+        },
+        "audit": {
+          "train_triplets_or_groups": 1480,
+          "hard_negatives_per_pos": 24,
+          "initial_loss": 3.395649,
+          "final_loss": 3.218789,
+          "epochs": 12,
+          "hidden_dim": 64,
+          "dropout": 0.3,
+          "lr": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.0,
+          "early_stopping_patience": 3,
+          "dynamic_negatives": true,
+          "use_residual": true,
+          "negative_pool_mode": "inductive",
+          "negative_pool_left_size": 814,
+          "negative_pool_right_size": 814,
+          "fn_filter_quantile": null,
+          "fn_debiased": false,
+          "skipped_insufficient_neg_groups": 0,
+          "early_stopping": true,
+          "best_epoch": 12,
+          "train_cal_r10_epoch0": 0.4805,
+          "train_cal_r10_best": 0.7012,
+          "train_cal_r10_history": [
+            0.524,
+            0.5578,
+            0.5878,
+            0.6209,
+            0.6411,
+            0.6652,
+            0.6749,
+            0.6674,
+            0.6877,
+            0.6884,
+            0.6967,
+            0.7012
+          ],
+          "seed": 47
+        }
+      }
+    },
+    {
+      "seed": 83,
+      "baseline": {
+        "seed": 83,
+        "recall": {
+          "1": 0.12612612612612611,
+          "3": 0.3325825825825826,
+          "5": 0.4767267267267267,
+          "10": 0.6974474474474475,
+          "20": 0.8731231231231231
+        },
+        "drift": {
+          "mean_cosine_displacement": 0.2505640685558319,
+          "max_cosine_displacement": 0.37736964225769043
+        },
+        "audit": {
+          "train_triplets_or_groups": 1480,
+          "hard_negatives_per_pos": 24,
+          "initial_loss": 3.400507,
+          "final_loss": 3.198634,
+          "epochs": 9,
+          "hidden_dim": 64,
+          "dropout": 0.3,
+          "lr": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "early_stopping_patience": 3,
+          "dynamic_negatives": true,
+          "use_residual": true,
+          "negative_pool_mode": "inductive",
+          "negative_pool_left_size": 814,
+          "negative_pool_right_size": 814,
+          "fn_filter_quantile": null,
+          "fn_debiased": false,
+          "skipped_insufficient_neg_groups": 0,
+          "early_stopping": true,
+          "best_epoch": 6,
+          "train_cal_r10_epoch0": 0.4805,
+          "train_cal_r10_best": 0.6982,
+          "train_cal_r10_history": [
+            0.5338,
+            0.5968,
+            0.6411,
+            0.6689,
+            0.6794,
+            0.6982,
+            0.6952,
+            0.6914,
+            0.6847
+          ],
+          "seed": 83
+        }
+      },
+      "mlp_no_residual": {
+        "seed": 83,
+        "recall": {
+          "1": 0.08333333333333333,
+          "3": 0.17417417417417416,
+          "5": 0.23198198198198197,
+          "10": 0.3430930930930931,
+          "20": 0.4624624624624625
+        },
+        "drift": {
+          "mean_cosine_displacement": 0.9755693674087524,
+          "max_cosine_displacement": 1.0701700448989868
+        },
+        "audit": {
+          "train_triplets_or_groups": 1480,
+          "hard_negatives_per_pos": 24,
+          "initial_loss": 3.56473,
+          "final_loss": 3.313431,
+          "epochs": 3,
+          "hidden_dim": 64,
+          "dropout": 0.3,
+          "lr": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "early_stopping_patience": 3,
+          "dynamic_negatives": true,
+          "use_residual": false,
+          "negative_pool_mode": "inductive",
+          "negative_pool_left_size": 814,
+          "negative_pool_right_size": 814,
+          "fn_filter_quantile": null,
+          "fn_debiased": false,
+          "skipped_insufficient_neg_groups": 0,
+          "early_stopping": true,
+          "best_epoch": 0,
+          "train_cal_r10_epoch0": 0.4805,
+          "train_cal_r10_best": 0.4805,
+          "train_cal_r10_history": [
+            0.3964,
+            0.4339,
+            0.4535
+          ],
+          "seed": 83
+        }
+      },
+      "fixed_negatives": {
+        "seed": 83,
+        "recall": {
+          "1": 0.12387387387387387,
+          "3": 0.31756756756756754,
+          "5": 0.4527027027027027,
+          "10": 0.6426426426426426,
+          "20": 0.8070570570570571
+        },
+        "drift": {
+          "mean_cosine_displacement": 0.16581645607948303,
+          "max_cosine_displacement": 0.29956698417663574
+        },
+        "audit": {
+          "train_triplets_or_groups": 1480,
+          "hard_negatives_per_pos": 24,
+          "initial_loss": 3.400507,
+          "final_loss": 2.789832,
+          "epochs": 7,
+          "hidden_dim": 64,
+          "dropout": 0.3,
+          "lr": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "early_stopping_patience": 3,
+          "dynamic_negatives": false,
+          "use_residual": true,
+          "negative_pool_mode": "inductive",
+          "negative_pool_left_size": 814,
+          "negative_pool_right_size": 814,
+          "fn_filter_quantile": null,
+          "fn_debiased": false,
+          "skipped_insufficient_neg_groups": 0,
+          "early_stopping": true,
+          "best_epoch": 4,
+          "train_cal_r10_epoch0": 0.4805,
+          "train_cal_r10_best": 0.6524,
+          "train_cal_r10_history": [
+            0.5338,
+            0.6156,
+            0.6351,
+            0.6524,
+            0.6374,
+            0.6479,
+            0.6329
+          ],
+          "seed": 83
+        }
+      },
+      "no_early_stopping": {
+        "seed": 83,
+        "recall": {
+          "1": 0.12087087087087087,
+          "3": 0.3355855855855856,
+          "5": 0.4872372372372372,
+          "10": 0.6719219219219219,
+          "20": 0.8483483483483484
+        },
+        "drift": {
+          "mean_cosine_displacement": 0.18432870507240295,
+          "max_cosine_displacement": 0.3167513608932495
+        },
+        "audit": {
+          "train_triplets_or_groups": 1480,
+          "hard_negatives_per_pos": 24,
+          "initial_loss": 3.400507,
+          "final_loss": 3.183406,
+          "epochs": 12,
+          "hidden_dim": 64,
+          "dropout": 0.3,
+          "lr": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "early_stopping_patience": 3,
+          "dynamic_negatives": true,
+          "use_residual": true,
+          "negative_pool_mode": "inductive",
+          "negative_pool_left_size": 814,
+          "negative_pool_right_size": 814,
+          "fn_filter_quantile": null,
+          "fn_debiased": false,
+          "skipped_insufficient_neg_groups": 0,
+          "early_stopping": false,
+          "best_epoch": null,
+          "train_cal_r10_epoch0": 0.4805,
+          "train_cal_r10_best": 0.6982,
+          "train_cal_r10_history": [
+            0.5338,
+            0.5968,
+            0.6411,
+            0.6689,
+            0.6794,
+            0.6982,
+            0.6952,
+            0.6914,
+            0.6847,
+            0.6982,
+            0.6929,
+            0.6959
+          ],
+          "seed": 83
+        }
+      },
+      "transductive_pool": {
+        "seed": 83,
+        "recall": {
+          "1": 0.11561561561561562,
+          "3": 0.30255255255255253,
+          "5": 0.44294294294294295,
+          "10": 0.6253753753753754,
+          "20": 0.7987987987987988
+        },
+        "drift": {
+          "mean_cosine_displacement": 0.3776851296424866,
+          "max_cosine_displacement": 0.5120769143104553
+        },
+        "audit": {
+          "train_triplets_or_groups": 1480,
+          "hard_negatives_per_pos": 24,
+          "initial_loss": 3.447516,
+          "final_loss": 3.225411,
+          "epochs": 12,
+          "hidden_dim": 64,
+          "dropout": 0.3,
+          "lr": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "early_stopping_patience": 3,
+          "dynamic_negatives": true,
+          "use_residual": true,
+          "negative_pool_mode": "transductive_legacy",
+          "negative_pool_left_size": 1480,
+          "negative_pool_right_size": 1480,
+          "fn_filter_quantile": null,
+          "fn_debiased": false,
+          "skipped_insufficient_neg_groups": 0,
+          "early_stopping": true,
+          "best_epoch": 12,
+          "train_cal_r10_epoch0": 0.4805,
+          "train_cal_r10_best": 0.6224,
+          "train_cal_r10_history": [
+            0.5105,
+            0.5323,
+            0.5443,
+            0.5578,
+            0.5616,
+            0.5683,
+            0.5818,
+            0.5961,
+            0.6074,
+            0.6089,
+            0.6059,
+            0.6224
+          ],
+          "seed": 83
+        }
+      },
+      "fn_debiased_infonce": {
+        "seed": 83,
+        "recall": {
+          "1": 0.12537537537537538,
+          "3": 0.32957957957957956,
+          "5": 0.49024024024024027,
+          "10": 0.6914414414414415,
+          "20": 0.8626126126126126
+        },
+        "drift": {
+          "mean_cosine_displacement": 0.1286996752023697,
+          "max_cosine_displacement": 0.19123363494873047
+        },
+        "audit": {
+          "train_triplets_or_groups": 1480,
+          "hard_negatives_per_pos": 24,
+          "initial_loss": 0.72574,
+          "final_loss": 1.04697,
+          "epochs": 12,
+          "hidden_dim": 64,
+          "dropout": 0.3,
+          "lr": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "early_stopping_patience": 3,
+          "dynamic_negatives": true,
+          "use_residual": true,
+          "negative_pool_mode": "inductive",
+          "negative_pool_left_size": 814,
+          "negative_pool_right_size": 814,
+          "fn_filter_quantile": null,
+          "fn_debiased": true,
+          "skipped_insufficient_neg_groups": 0,
+          "early_stopping": true,
+          "best_epoch": 10,
+          "train_cal_r10_epoch0": 0.4805,
+          "train_cal_r10_best": 0.6899,
+          "train_cal_r10_history": [
+            0.5263,
+            0.5773,
+            0.6269,
+            0.6494,
+            0.6599,
+            0.6494,
+            0.6659,
+            0.6892,
+            0.6787,
+            0.6899,
+            0.6787,
+            0.6719
+          ],
+          "seed": 83
+        }
+      },
+      "no_anchor": {
+        "seed": 83,
+        "recall": {
+          "1": 0.12612612612612611,
+          "3": 0.33183183183183185,
+          "5": 0.47372372372372373,
+          "10": 0.6906906906906907,
+          "20": 0.8708708708708709
+        },
+        "drift": {
+          "mean_cosine_displacement": 0.2533937096595764,
+          "max_cosine_displacement": 0.37919414043426514
+        },
+        "audit": {
+          "train_triplets_or_groups": 1480,
+          "hard_negatives_per_pos": 24,
+          "initial_loss": 3.400399,
+          "final_loss": 3.198811,
+          "epochs": 9,
+          "hidden_dim": 64,
+          "dropout": 0.3,
+          "lr": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.0,
+          "early_stopping_patience": 3,
+          "dynamic_negatives": true,
+          "use_residual": true,
+          "negative_pool_mode": "inductive",
+          "negative_pool_left_size": 814,
+          "negative_pool_right_size": 814,
+          "fn_filter_quantile": null,
+          "fn_debiased": false,
+          "skipped_insufficient_neg_groups": 0,
+          "early_stopping": true,
+          "best_epoch": 6,
+          "train_cal_r10_epoch0": 0.4805,
+          "train_cal_r10_best": 0.6959,
+          "train_cal_r10_history": [
+            0.5338,
+            0.5953,
+            0.6404,
+            0.6659,
+            0.6764,
+            0.6959,
+            0.6952,
+            0.6959,
+            0.6854
+          ],
+          "seed": 83
+        }
+      }
+    },
+    {
+      "seed": 101,
+      "baseline": {
+        "seed": 101,
+        "recall": {
+          "1": 0.12312312312312312,
+          "3": 0.32882882882882886,
+          "5": 0.4797297297297297,
+          "10": 0.7004504504504504,
+          "20": 0.8663663663663663
+        },
+        "drift": {
+          "mean_cosine_displacement": 0.23381774127483368,
+          "max_cosine_displacement": 0.39061594009399414
+        },
+        "audit": {
+          "train_triplets_or_groups": 1480,
+          "hard_negatives_per_pos": 24,
+          "initial_loss": 3.395703,
+          "final_loss": 3.197147,
+          "epochs": 12,
+          "hidden_dim": 64,
+          "dropout": 0.3,
+          "lr": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "early_stopping_patience": 3,
+          "dynamic_negatives": true,
+          "use_residual": true,
+          "negative_pool_mode": "inductive",
+          "negative_pool_left_size": 814,
+          "negative_pool_right_size": 814,
+          "fn_filter_quantile": null,
+          "fn_debiased": false,
+          "skipped_insufficient_neg_groups": 0,
+          "early_stopping": true,
+          "best_epoch": 10,
+          "train_cal_r10_epoch0": 0.4805,
+          "train_cal_r10_best": 0.6959,
+          "train_cal_r10_history": [
+            0.548,
+            0.6081,
+            0.6314,
+            0.6517,
+            0.6644,
+            0.6659,
+            0.6734,
+            0.6757,
+            0.6652,
+            0.6959,
+            0.6854,
+            0.6877
+          ],
+          "seed": 101
+        }
+      },
+      "mlp_no_residual": {
+        "seed": 101,
+        "recall": {
+          "1": 0.06681681681681682,
+          "3": 0.16441441441441443,
+          "5": 0.23198198198198197,
+          "10": 0.3430930930930931,
+          "20": 0.4954954954954955
+        },
+        "drift": {
+          "mean_cosine_displacement": 0.9716358184814453,
+          "max_cosine_displacement": 1.0541388988494873
+        },
+        "audit": {
+          "train_triplets_or_groups": 1480,
+          "hard_negatives_per_pos": 24,
+          "initial_loss": 3.531572,
+          "final_loss": 3.316479,
+          "epochs": 3,
+          "hidden_dim": 64,
+          "dropout": 0.3,
+          "lr": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "early_stopping_patience": 3,
+          "dynamic_negatives": true,
+          "use_residual": false,
+          "negative_pool_mode": "inductive",
+          "negative_pool_left_size": 814,
+          "negative_pool_right_size": 814,
+          "fn_filter_quantile": null,
+          "fn_debiased": false,
+          "skipped_insufficient_neg_groups": 0,
+          "early_stopping": true,
+          "best_epoch": 0,
+          "train_cal_r10_epoch0": 0.4805,
+          "train_cal_r10_best": 0.4805,
+          "train_cal_r10_history": [
+            0.4002,
+            0.4302,
+            0.4444
+          ],
+          "seed": 101
+        }
+      },
+      "fixed_negatives": {
+        "seed": 101,
+        "recall": {
+          "1": 0.11486486486486487,
+          "3": 0.3003003003003003,
+          "5": 0.4376876876876877,
+          "10": 0.6208708708708709,
+          "20": 0.7785285285285285
+        },
+        "drift": {
+          "mean_cosine_displacement": 0.1919730305671692,
+          "max_cosine_displacement": 0.3021796941757202
+        },
+        "audit": {
+          "train_triplets_or_groups": 1480,
+          "hard_negatives_per_pos": 24,
+          "initial_loss": 3.395703,
+          "final_loss": 2.974219,
+          "epochs": 5,
+          "hidden_dim": 64,
+          "dropout": 0.3,
+          "lr": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "early_stopping_patience": 3,
+          "dynamic_negatives": false,
+          "use_residual": true,
+          "negative_pool_mode": "inductive",
+          "negative_pool_left_size": 814,
+          "negative_pool_right_size": 814,
+          "fn_filter_quantile": null,
+          "fn_debiased": false,
+          "skipped_insufficient_neg_groups": 0,
+          "early_stopping": true,
+          "best_epoch": 2,
+          "train_cal_r10_epoch0": 0.4805,
+          "train_cal_r10_best": 0.6216,
+          "train_cal_r10_history": [
+            0.548,
+            0.6216,
+            0.5826,
+            0.6201,
+            0.6074
+          ],
+          "seed": 101
+        }
+      },
+      "no_early_stopping": {
+        "seed": 101,
+        "recall": {
+          "1": 0.12387387387387387,
+          "3": 0.33483483483483484,
+          "5": 0.47897897897897895,
+          "10": 0.6876876876876877,
+          "20": 0.8415915915915916
+        },
+        "drift": {
+          "mean_cosine_displacement": 0.2145220935344696,
+          "max_cosine_displacement": 0.36787593364715576
+        },
+        "audit": {
+          "train_triplets_or_groups": 1480,
+          "hard_negatives_per_pos": 24,
+          "initial_loss": 3.395703,
+          "final_loss": 3.197147,
+          "epochs": 12,
+          "hidden_dim": 64,
+          "dropout": 0.3,
+          "lr": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "early_stopping_patience": 3,
+          "dynamic_negatives": true,
+          "use_residual": true,
+          "negative_pool_mode": "inductive",
+          "negative_pool_left_size": 814,
+          "negative_pool_right_size": 814,
+          "fn_filter_quantile": null,
+          "fn_debiased": false,
+          "skipped_insufficient_neg_groups": 0,
+          "early_stopping": false,
+          "best_epoch": null,
+          "train_cal_r10_epoch0": 0.4805,
+          "train_cal_r10_best": 0.6959,
+          "train_cal_r10_history": [
+            0.548,
+            0.6081,
+            0.6314,
+            0.6517,
+            0.6644,
+            0.6659,
+            0.6734,
+            0.6757,
+            0.6652,
+            0.6959,
+            0.6854,
+            0.6877
+          ],
+          "seed": 101
+        }
+      },
+      "transductive_pool": {
+        "seed": 101,
+        "recall": {
+          "1": 0.11261261261261261,
+          "3": 0.30405405405405406,
+          "5": 0.4316816816816817,
+          "10": 0.6253753753753754,
+          "20": 0.786036036036036
+        },
+        "drift": {
+          "mean_cosine_displacement": 0.38504528999328613,
+          "max_cosine_displacement": 0.5342257022857666
+        },
+        "audit": {
+          "train_triplets_or_groups": 1480,
+          "hard_negatives_per_pos": 24,
+          "initial_loss": 3.443162,
+          "final_loss": 3.226628,
+          "epochs": 12,
+          "hidden_dim": 64,
+          "dropout": 0.3,
+          "lr": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "early_stopping_patience": 3,
+          "dynamic_negatives": true,
+          "use_residual": true,
+          "negative_pool_mode": "transductive_legacy",
+          "negative_pool_left_size": 1480,
+          "negative_pool_right_size": 1480,
+          "fn_filter_quantile": null,
+          "fn_debiased": false,
+          "skipped_insufficient_neg_groups": 0,
+          "early_stopping": true,
+          "best_epoch": 12,
+          "train_cal_r10_epoch0": 0.4805,
+          "train_cal_r10_best": 0.6179,
+          "train_cal_r10_history": [
+            0.5218,
+            0.5488,
+            0.5646,
+            0.5743,
+            0.5856,
+            0.5923,
+            0.5953,
+            0.6021,
+            0.6051,
+            0.6044,
+            0.6149,
+            0.6179
+          ],
+          "seed": 101
+        }
+      },
+      "fn_debiased_infonce": {
+        "seed": 101,
+        "recall": {
+          "1": 0.12462462462462462,
+          "3": 0.33633633633633636,
+          "5": 0.48873873873873874,
+          "10": 0.7019519519519519,
+          "20": 0.8558558558558559
+        },
+        "drift": {
+          "mean_cosine_displacement": 0.1398630291223526,
+          "max_cosine_displacement": 0.22381055355072021
+        },
+        "audit": {
+          "train_triplets_or_groups": 1480,
+          "hard_negatives_per_pos": 24,
+          "initial_loss": 0.728177,
+          "final_loss": 1.050214,
+          "epochs": 12,
+          "hidden_dim": 64,
+          "dropout": 0.3,
+          "lr": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "early_stopping_patience": 3,
+          "dynamic_negatives": true,
+          "use_residual": true,
+          "negative_pool_mode": "inductive",
+          "negative_pool_left_size": 814,
+          "negative_pool_right_size": 814,
+          "fn_filter_quantile": null,
+          "fn_debiased": true,
+          "skipped_insufficient_neg_groups": 0,
+          "early_stopping": true,
+          "best_epoch": 11,
+          "train_cal_r10_epoch0": 0.4805,
+          "train_cal_r10_best": 0.6854,
+          "train_cal_r10_history": [
+            0.5315,
+            0.5811,
+            0.6066,
+            0.6344,
+            0.6359,
+            0.6426,
+            0.6539,
+            0.6547,
+            0.6434,
+            0.6757,
+            0.6854,
+            0.6697
+          ],
+          "seed": 101
+        }
+      },
+      "no_anchor": {
+        "seed": 101,
+        "recall": {
+          "1": 0.12162162162162163,
+          "3": 0.32732732732732733,
+          "5": 0.4752252252252252,
+          "10": 0.674924924924925,
+          "20": 0.8370870870870871
+        },
+        "drift": {
+          "mean_cosine_displacement": 0.2442236989736557,
+          "max_cosine_displacement": 0.39290547370910645
+        },
+        "audit": {
+          "train_triplets_or_groups": 1480,
+          "hard_negatives_per_pos": 24,
+          "initial_loss": 3.39559,
+          "final_loss": 3.196636,
+          "epochs": 12,
+          "hidden_dim": 64,
+          "dropout": 0.3,
+          "lr": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.0,
+          "early_stopping_patience": 3,
+          "dynamic_negatives": true,
+          "use_residual": true,
+          "negative_pool_mode": "inductive",
+          "negative_pool_left_size": 814,
+          "negative_pool_right_size": 814,
+          "fn_filter_quantile": null,
+          "fn_debiased": false,
+          "skipped_insufficient_neg_groups": 0,
+          "early_stopping": true,
+          "best_epoch": 11,
+          "train_cal_r10_epoch0": 0.4805,
+          "train_cal_r10_best": 0.6884,
+          "train_cal_r10_history": [
+            0.548,
+            0.6089,
+            0.6314,
+            0.6509,
+            0.6652,
+            0.6652,
+            0.6712,
+            0.6734,
+            0.6644,
+            0.6862,
+            0.6884,
+            0.6854
+          ],
+          "seed": 101
+        }
+      }
+    }
+  ],
+  "aggregates": {
+    "baseline": {
+      "recall": {
+        "mean": {
+          "1": 0.1255255255255255,
+          "3": 0.33543543543543547,
+          "5": 0.489039039039039,
+          "10": 0.6968468468468468,
+          "20": 0.8618618618618619
+        },
+        "sample_std": {
+          "1": 0.003246508755321262,
+          "3": 0.004876991522195708,
+          "5": 0.010052774018781083,
+          "10": 0.005130435304285245,
+          "20": 0.009745311550861245
+        }
+      },
+      "drift": {
+        "mean_cosine_displacement": {
+          "mean": 0.2679642587900162,
+          "sample_std": 0.0256973936936743
+        },
+        "max_cosine_displacement": {
+          "mean": 0.40821328163146975,
+          "sample_std": 0.025918992725665894
+        }
+      }
+    },
+    "mlp_no_residual": {
+      "recall": {
+        "mean": {
+          "1": 0.06786786786786787,
+          "3": 0.15855855855855855,
+          "5": 0.21921921921921922,
+          "10": 0.3249249249249249,
+          "20": 0.4641141141141141
+        },
+        "sample_std": {
+          "1": 0.010951701218504783,
+          "3": 0.014483848035863877,
+          "5": 0.016336377737979683,
+          "10": 0.018786778146430903,
+          "20": 0.022057256370515144
+        }
+      },
+      "drift": {
+        "mean_cosine_displacement": {
+          "mean": 0.9820688009262085,
+          "sample_std": 0.020837088729914105
+        },
+        "max_cosine_displacement": {
+          "mean": 1.0719835996627807,
+          "sample_std": 0.015081550512415784
+        }
+      }
+    },
+    "fixed_negatives": {
+      "recall": {
+        "mean": {
+          "1": 0.11846846846846848,
+          "3": 0.3085585585585585,
+          "5": 0.4438438438438438,
+          "10": 0.6276276276276277,
+          "20": 0.7968468468468469
+        },
+        "sample_std": {
+          "1": 0.0034157096594826784,
+          "3": 0.008120610980774741,
+          "5": 0.00869705132587061,
+          "10": 0.014293868441936738,
+          "20": 0.01881825308501548
+        }
+      },
+      "drift": {
+        "mean_cosine_displacement": {
+          "mean": 0.21682952642440795,
+          "sample_std": 0.037392668640063735
+        },
+        "max_cosine_displacement": {
+          "mean": 0.35591026544570925,
+          "sample_std": 0.05894323889590346
+        }
+      }
+    },
+    "no_early_stopping": {
+      "recall": {
+        "mean": {
+          "1": 0.12387387387387387,
+          "3": 0.33393393393393395,
+          "5": 0.4861861861861862,
+          "10": 0.6855855855855856,
+          "20": 0.8447447447447448
+        },
+        "sample_std": {
+          "1": 0.0026543047341837343,
+          "3": 0.006154324784360124,
+          "5": 0.011924890516253612,
+          "10": 0.013569703001254142,
+          "20": 0.010529262551308113
+        }
+      },
+      "drift": {
+        "mean_cosine_displacement": {
+          "mean": 0.2432329386472702,
+          "sample_std": 0.04473688810686049
+        },
+        "max_cosine_displacement": {
+          "mean": 0.38765265941619875,
+          "sample_std": 0.04747349070753325
+        }
+      }
+    },
+    "transductive_pool": {
+      "recall": {
+        "mean": {
+          "1": 0.11501501501501502,
+          "3": 0.3033033033033033,
+          "5": 0.43528528528528526,
+          "10": 0.6178678678678678,
+          "20": 0.7837837837837839
+        },
+        "sample_std": {
+          "1": 0.003067990501757139,
+          "3": 0.005643129271161002,
+          "5": 0.005292659679283659,
+          "10": 0.007374955970115783,
+          "20": 0.01305745280099555
+        }
+      },
+      "drift": {
+        "mean_cosine_displacement": {
+          "mean": 0.3901655912399292,
+          "sample_std": 0.008898569748778373
+        },
+        "max_cosine_displacement": {
+          "mean": 0.5365733981132508,
+          "sample_std": 0.014756134264159303
+        }
+      }
+    },
+    "fn_debiased_infonce": {
+      "recall": {
+        "mean": {
+          "1": 0.127027027027027,
+          "3": 0.3343843843843844,
+          "5": 0.48858858858858856,
+          "10": 0.6935435435435435,
+          "20": 0.8594594594594595
+        },
+        "sample_std": {
+          "1": 0.002974716630053894,
+          "3": 0.0028389895497281012,
+          "5": 0.007030651512578474,
+          "10": 0.00942782737294329,
+          "20": 0.011489184946727482
+        }
+      },
+      "drift": {
+        "mean_cosine_displacement": {
+          "mean": 0.1461499363183975,
+          "sample_std": 0.012141613105154062
+        },
+        "max_cosine_displacement": {
+          "mean": 0.23196694850921631,
+          "sample_std": 0.03180364300778611
+        }
+      }
+    },
+    "no_anchor": {
+      "recall": {
+        "mean": {
+          "1": 0.12522522522522522,
+          "3": 0.3346846846846847,
+          "5": 0.48633633633633633,
+          "10": 0.6896396396396396,
+          "20": 0.8566066066066066
+        },
+        "sample_std": {
+          "1": 0.004226933411489265,
+          "3": 0.005824974396778027,
+          "5": 0.010961989338404792,
+          "10": 0.01041083149606534,
+          "20": 0.015089903335016353
+        }
+      },
+      "drift": {
+        "mean_cosine_displacement": {
+          "mean": 0.2746573597192764,
+          "sample_std": 0.02566345950373009
+        },
+        "max_cosine_displacement": {
+          "mean": 0.41257122755050657,
+          "sample_std": 0.027815249964330095
+        }
+      }
+    }
+  }
+}
