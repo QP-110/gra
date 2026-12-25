@@ -7,7 +7,27 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]; KIT=ROOT/"spatial_join_v2_kit"; STAGE=ROOT/"_thesis_review_bundle_stage"; ZJ=STAGE/"zjuthesis"
 TEX=ZJ/"body/graduate/content_original.tex"; MD=STAGE/"thesis_draft.md"; REFS=ZJ/"body/graduate/post/references_original.tex"; MAIN=ZJ/"thesis_original.tex"
 
-def active(s): return "\n".join(re.sub(r"(?<!\\)(?:\\\\)*%.*$","",x) for x in s.splitlines())
+def _first_unescaped_percent(line):
+ for i,ch in enumerate(line):
+  if ch!="%": continue
+  j=i-1
+  while j>=0 and line[j]=="\\": j-=1
+  if (i-1-j)%2==0:return i
+ return -1
+def active(s):
+ lines=[]
+ for line in s.splitlines():
+  i=_first_unescaped_percent(line)
+  lines.append(line if i<0 else line[:i])
+ return "\n".join(lines)
+def unescaped_percents(s):
+ # A bare '%' in TeX starts a comment. It is a truncation hazard when prose or
+ # commands follow on the same source line. Escaped '\\%' is always permitted.
+ hazards=[]
+ for lineno,line in enumerate(s.splitlines(),1):
+  i=_first_unescaped_percent(line)
+  if i>=0 and line[i+1:].strip():hazards.append({"line":lineno,"suffix":line[i+1:].strip()[:100]})
+ return hazards
 def balanced(s):
  d=0
  for i,c in enumerate(s):
@@ -61,7 +81,8 @@ def compile_tex(src,out,job):
 def n4(v):return f"{float(v):.4f}"
 def main():
  tex=active(TEX.read_text(encoding="utf-8"));md=MD.read_text(encoding="utf-8");g=[]
- add(g,"1-percent",not re.search(r"(?<!\\)%",tex),"未转义百分号")
+ percent_hazards=unescaped_percents(TEX.read_text(encoding="utf-8"))
+ add(g,"1-percent",not percent_hazards,f"潜在百分号截断行={percent_hazards[:10]}（检查裸百分号后仍有同一行内容；\\% 安全）")
  mats=strip_text_commands("\n".join(math_regions(tex))); eus=len(re.findall(r"\\_",mats)); naked=len(re.findall(r"(?<!\\)\b(?:lambda|alpha|beta|tau|gamma|delta)\b",mats))
  add(g,"2-math-markdown",eus==0 and naked==0 and '`' not in tex,f"math \\_={eus}, naked-greek={naked}, backticks={tex.count('`')}")
  scripts=[m.start() for m in re.finditer(r"\\scriptsize\b",tex)];sc=True
@@ -122,6 +143,6 @@ def main():
   import pdfplumber
   with pdfplumber.open(official["pdf"]) as pdf:pdftext='\n'.join(p.extract_text() or '' for p in pdf.pages);npages=len(pdf.pages)
  except Exception:pdftext='';npages=0
- result={"passed":sum(x['passed'] for x in g),"total":10,"gates":g,"words":len(re.findall(r"\w+",pdftext)),"pages":npages,"references":len(rl),"chinese_core_references":9,"figures":len(re.findall(r"\\begin\{figure",tex)),"tables":len(re.findall(r"\\begin\{(?:table|longtable)",tex)),"algorithms":len(re.findall(r"\\begin\{algorithm",tex)),"max_x1":round(xmax,3),"body_main_size_pt":12.0,"body_12pt_character_count":body_sizes.get("12.0",0),"page_stats":stats,"official_compile":official,"blind_compile":blind}
+ result={"passed":sum(x['passed'] for x in g),"total":10,"gates":g,"words":len(re.findall(r"\w+",pdftext)),"pages":npages,"references":len(rl),"chinese_core_references":9,"figures":len(re.findall(r"\\begin\{figure\s*\*?\s*\}",tex)),"tables":len(re.findall(r"\\begin\{(?:table|longtable)\s*\*?\s*\}",tex)),"algorithms":len(re.findall(r"\\begin\{algorithm\s*\*?\s*\}(?![a-zA-Z])",tex)),"max_x1":round(xmax,3),"body_main_size_pt":12.0,"body_12pt_character_count":body_sizes.get("12.0",0),"page_stats":stats,"official_compile":official,"blind_compile":blind}
  out=KIT/"analysis_outputs/thesis_release_audit.json";out.parent.mkdir(parents=True,exist_ok=True);out.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8");print(json.dumps(result,ensure_ascii=False,indent=2));return 0 if result['passed']==10 else 1
 if __name__=="__main__":raise SystemExit(main())

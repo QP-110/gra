@@ -77,21 +77,27 @@
       },
       "in_tok": {
         "mean": 136.10778914240754,
-        "median": 133.0,
+        "p50": 133.0,
         "p95": 177.0,
-        "max": 327.0
+        "p99": 217.0,
+        "max": 327.0,
+        "quantile_method": "numpy.quantile(method=linear)"
       },
       "out_tok": {
         "mean": 2.8365066876475216,
-        "median": 3.0,
+        "p50": 3.0,
         "p95": 3.0,
-        "max": 3.0
+        "p99": 3.0,
+        "max": 3.0,
+        "quantile_method": "numpy.quantile(method=linear)"
       },
       "latency_ms": {
         "mean": 352.0794083398898,
-        "median": 338.94,
+        "p50": 338.94,
         "p95": 504.448,
-        "max": 1240.96
+        "p99": 667.5816000000001,
+        "max": 1240.96,
+        "quantile_method": "numpy.quantile(method=linear)"
       }
     }
   },
@@ -173,21 +179,27 @@
       },
       "in_tok": {
         "mean": 110.75057061992148,
-        "median": 110.0,
+        "p50": 110.0,
         "p95": 130.0,
-        "max": 177.0
+        "p99": 139.0,
+        "max": 177.0,
+        "quantile_method": "numpy.quantile(method=linear)"
       },
       "out_tok": {
         "mean": 2.826714142244134,
-        "median": 3.0,
+        "p50": 3.0,
         "p95": 3.0,
-        "max": 7.0
+        "p99": 3.0,
+        "max": 7.0,
+        "quantile_method": "numpy.quantile(method=linear)"
       },
       "latency_ms": {
         "mean": 391.914280105907,
-        "median": 372.27,
+        "p50": 372.27,
         "p95": 615.2199999999999,
-        "max": 1846.88
+        "p99": 852.3379999999992,
+        "max": 1846.88,
+        "quantile_method": "numpy.quantile(method=linear)"
       }
     }
   },

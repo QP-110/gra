@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / 'results_v2'
 DATA = ROOT / 'data'
 OUT = ROOT / 'analysis_outputs'
-FIG = Path(__file__).resolve().parents[2] / '_thesis_review_bundle_stage' / 'zjuthesis' / 'figure' / 'thesis'
+FIG = ROOT / 'analysis_outputs' / 'figures'
 
 
 def read_jsonl(path):
@@ -50,7 +50,7 @@ def token_latency(path):
     rows=read_jsonl(path); keys=('in_tok','out_tok','latency_ms')
     out={'n':len(rows),'status':dict(Counter(str(r.get('status','missing')).split(':',1)[0] for r in rows))}
     for k in keys:
-        x=np.array([float(r.get(k,0)) for r in rows]); out[k]={'mean':float(x.mean()),'median':float(np.median(x)),'p95':float(np.quantile(x,.95)),'max':float(x.max())}
+        x=np.array([float(r.get(k,0)) for r in rows]); out[k]={'mean':float(x.mean()),'p50':float(np.quantile(x,.50)),'p95':float(np.quantile(x,.95)),'p99':float(np.quantile(x,.99)),'max':float(x.max()),'quantile_method':'numpy.quantile(method=linear)'}
     return out
 
 def compact(s,n=84):

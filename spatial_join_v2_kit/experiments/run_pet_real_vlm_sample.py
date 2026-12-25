@@ -1,6 +1,6 @@
 """Pet VLM review sample with DeepSeek Thinking disabled and blind scoring."""
 from __future__ import annotations
-import base64, csv, hashlib, json, os, random, re, time
+import base64, csv, hashlib, json, os, random, re, sys, time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 import numpy as np
@@ -171,46 +171,173 @@ def read_truth():
     return truth
 
 
-def estimate_end_to_end(frozen_rows, sampled_records, truth, measured_accuracy):
-    sampled = {(r["left_id"], r["right_id"]): bool(r.get("pred", False)) for r in sampled_records}
-    auto_rows, review_all, fixed_preds, labels = [], [], [], []
+def _metric_from_counts(tp, fp, fn, n, gt_positive):
+    precision = tp / (tp + fp) if tp + fp else 0.0
+    recall = tp / gt_positive if gt_positive else 0.0
+    f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
+    def count_value(x):
+        value=float(x)
+        return int(round(value)) if abs(value-round(value))<1e-10 else value
+    return {"precision": float(precision), "recall": float(recall), "f1": float(f1),
+            "tp": count_value(tp), "fp": count_value(fp), "fn": count_value(fn), "prediction_count": int(n),
+            "ground_truth_positive_count": int(gt_positive)}
+
+
+def estimate_end_to_end(frozen_rows, sampled_records, truth, n_boot=2000):
+    """Estimate routing F1 with exact first-order weights for the historical draw.
+
+    The completed sample was drawn by one random item in each contiguous
+    ``numpy.array_split`` index bucket, forced inclusion of the connectivity
+    probe (replacing one first-stage pick), then an SRS of the remaining slots.
+    We reconstruct and verify that design, use inverse marginal inclusion
+    probabilities for sampled Review predictions, and keep all true labels as
+    denominators. This is a finite-candidate estimate, not a new-dataset CI.
+    """
+    candidates = []
     for d in frozen_rows:
         lid = str(d["left_id"])
         for c in d.get("scored_candidates", []):
             rid = str(c["right_id"])
-            y = truth.get((lid, rid), 0)
-            decision = c.get("decisions", {}).get("0.05", {}).get("calibrated_platt", "review")
-            if decision == "accept":
-                fixed_preds.append(True)
-            elif decision == "reject":
-                fixed_preds.append(False)
+            candidates.append({"key": (lid, rid), "y": int(truth.get((lid, rid), 0)),
+                               "p": float(c.get("platt_probability", 0.0)),
+                               "decision": c.get("decisions", {}).get("0.05", {}).get("calibrated_platt", "review")})
+    sampled = {(str(r["left_id"]), str(r["right_id"])): r for r in sampled_records if r.get("status") == "ok"}
+    reviews = [c for c in candidates if c["decision"] == "review"]
+    if not reviews:
+        raise ValueError("Frozen Pet candidate set has no Review rows")
+    reviews.sort(key=lambda c: (c["p"], c["key"][0], c["key"][1]))
+    if len(sampled) != min(MAX_SAMPLE, len(reviews)):
+        raise ValueError("Completed sample size does not match frozen Review population")
+    review_keys = [c["key"] for c in reviews]
+    n_review = len(review_keys)
+    if n_review > MAX_SAMPLE:
+        rng_replay = random.Random(SEED)
+        buckets = np.array_split(np.arange(n_review), 10)
+        selected = [rng_replay.choice(list(bucket)) for bucket in buckets if len(bucket)]
+        probe_index = next((i for i, key in enumerate(review_keys) if key == PROBE_PAIR), None)
+        if probe_index is None:
+            raise ValueError("Probe is not in the frozen Review population")
+        chosen = set(selected)
+        if probe_index not in chosen:
+            bucket_id = min(9, (probe_index * 10) // n_review)
+            bucket = [int(x) for x in buckets[bucket_id] if int(x) in chosen]
+            chosen.remove(bucket[-1] if bucket else selected[-1])
+            chosen.add(probe_index)
+        remaining = [i for i in range(n_review) if i not in chosen]
+        chosen.update(rng_replay.sample(remaining, MAX_SAMPLE-len(chosen)))
+        designed_keys = {review_keys[i] for i in chosen}
+        if designed_keys != set(sampled):
+            raise ValueError("Preserved VLM JSONL sample does not match reproducible seed-42 draw")
+    else:
+        probe_index = next((i for i, key in enumerate(review_keys) if key == PROBE_PAIR), None)
+        designed_keys = set(review_keys)
+        if designed_keys != set(sampled):
+            raise ValueError("Preserved VLM JSONL is not the full Review population")
+    if not set(sampled).issubset(set(review_keys)):
+        raise ValueError("Sampled VLM predictions do not align with frozen Review candidates")
+    inclusion = {}
+    if n_review <= MAX_SAMPLE:
+        inclusion = {key: 1.0 for key in review_keys}
+    else:
+        bucket_of = {}
+        for bucket_id, bucket in enumerate(np.array_split(np.arange(n_review), 10)):
+            for ix in bucket: bucket_of[int(ix)] = bucket_id
+        probe_bucket = bucket_of[probe_index]
+        replacement_bucket = min(9, (probe_index * 10) // n_review)
+        bucket_sizes = [len(x) for x in np.array_split(np.arange(n_review), 10)]
+        fill_probability = (MAX_SAMPLE-10)/(n_review-10)
+        for i,key in enumerate(review_keys):
+            if i == probe_index:
+                pi=1.0
             else:
-                review_all.append((lid, rid, y))
-    oracle_preds = [y for _, _, y in review_all] + fixed_preds
-    oracle_labels = [y for _, _, y in review_all] + fixed_preds
-    oracle = metric(oracle_preds, oracle_labels)
-    observed = []
-    unobserved = []
-    for pair in review_all:
-        if pair[:2] in sampled:
-            observed.append((sampled[pair[:2]], pair[2]))
-        else:
-            unobserved.append(pair[2])
+                b=bucket_of[i]; size=bucket_sizes[b]
+                if b == replacement_bucket:
+                    first=0.0 if b == probe_bucket else (1.0/size/bucket_sizes[probe_bucket])
+                else:
+                    first=1.0/size
+                pi=first+(1.0-first)*fill_probability
+            inclusion[key]=pi
+    if any(inclusion[k] <= 0 for k in sampled):
+        raise ValueError("Non-positive inclusion probability in completed VLM sample")
+
+    fixed_accept_tp = sum(c["y"] for c in candidates if c["decision"] == "accept")
+    fixed_accept_fp = sum(1 - c["y"] for c in candidates if c["decision"] == "accept")
+    fixed_reject_fn = sum(c["y"] for c in candidates if c["decision"] == "reject")
+    candidate_gt = sum(c["y"] for c in candidates)
+    full_gt = len(truth)
+    full_gt_positive = sum(truth.values())
+    outside_fn = full_gt_positive - candidate_gt
+    if outside_fn < 0:
+        raise ValueError("Candidate positives exceed full test ground-truth positives")
+
+    sampled_contrib=[]
+    for key,r in sampled.items():
+        y=int(truth.get(key,0));pred=int(bool(r["pred"]));w=1.0/inclusion[key]
+        sampled_contrib.append((w*pred*y,w*pred*(1-y),w*(1-pred)*y))
+    review_tp,review_fp,review_fn=np.sum(np.asarray(sampled_contrib,dtype=float),axis=0)
+    tp,fp,fn=fixed_accept_tp+review_tp,fixed_accept_fp+review_fp,fixed_reject_fn+review_fn
+    point_candidate = _metric_from_counts(tp, fp, fn, len(candidates), candidate_gt)
+    point_full = _metric_from_counts(tp, fp, fn + outside_fn, len(candidates), full_gt_positive)
     rng = np.random.default_rng(SEED)
-    draws = []
-    p = min(1.0, max(0.0, float(measured_accuracy)))
-    for _ in range(1000):
-        preds = list(fixed_preds) + [pred for pred, _ in observed]
-        ys = list(fixed_preds) + [y for _, y in observed]
-        if unobserved:
-            ys.extend(unobserved)
-            sampled_correct = rng.random(len(unobserved)) < p
-            preds.extend([y if ok else 1 - y for y, ok in zip(unobserved, sampled_correct)])
-        draws.append(metric(preds, ys)["f1"])
-    return {"estimated_f1_mean": float(np.mean(draws)), "estimated_f1_p025": float(np.quantile(draws, .025)), "estimated_f1_p975": float(np.quantile(draws, .975)), "review_total": len(review_all), "review_observed": len(observed), "method": "unsampled Review correctness Bernoulli sampled from measured Review accuracy", "mock_oracle_upper_bound": oracle}
+    boots_candidate, boots_full = [], []
+    for _ in range(n_boot):
+        # Poisson multiplier bootstrap for the inverse-probability weighted
+        # sample. The certainty-included probe remains fixed in every replicate.
+        mult=rng.poisson(1.0,size=len(sampled_contrib)).astype(float)
+        if PROBE_PAIR in sampled:
+            probe_pos=list(sampled).index(PROBE_PAIR)
+            mult[probe_pos]=1.0
+        contrib=np.asarray(sampled_contrib,dtype=float)*mult[:,None]
+        rtp,rfp,rfn=contrib.sum(axis=0)
+        btp,bfp,bfn=fixed_accept_tp+rtp,fixed_accept_fp+rfp,fixed_reject_fn+rfn
+        boots_candidate.append(_metric_from_counts(btp, bfp, bfn, len(candidates), candidate_gt))
+        boots_full.append(_metric_from_counts(btp, bfp, bfn + outside_fn, len(candidates), full_gt_positive))
+
+    def with_ci(point, draws):
+        result = dict(point)
+        result["bootstrap_95ci"] = {key: [float(np.quantile([x[key] for x in draws], .025)),
+                                          float(np.quantile([x[key] for x in draws], .975))]
+                                    for key in ("precision", "recall", "f1")}
+        return result
+
+    candidate_oracle_tp = candidate_gt - fixed_reject_fn
+    candidate_oracle = _metric_from_counts(candidate_oracle_tp, 0, fixed_reject_fn,
+                                           len(candidates), candidate_gt)
+    full_all_candidate_oracle = _metric_from_counts(candidate_gt, 0, outside_fn,
+                                                     len(candidates), full_gt_positive)
+    full_alpha_oracle = _metric_from_counts(candidate_oracle_tp, 0,
+                                             fixed_reject_fn + outside_fn,
+                                             len(candidates), full_gt_positive)
+    return {
+        "candidate_level_e2e_estimate": with_ci(point_candidate, boots_candidate),
+        "full_dataset_e2e_estimate": with_ci(point_full, boots_full),
+        "mock_oracle_upper_bound": {
+            "candidate_level_alpha_0.05": candidate_oracle,
+            "full_dataset_alpha_0.05": full_alpha_oracle,
+            "full_dataset_all_candidates_reviewed": full_all_candidate_oracle,
+            "denominator_note": "full_dataset uses all test rows and all 1,332 GT positives; candidate-out positives and alpha=0.05 AutoReject positives are FN",
+        },
+        "estimation_protocol": {
+            "sampling_design": "seed-42 one random row per contiguous array_split index bucket, force probe by replacing a first-stage pick if absent, then uniform sample of remaining slots; not probability-quantile stratification",
+            "n_boot": n_boot, "seed": SEED,
+            "weight_formula": "pi_i = p_i(first-stage survives) + (1-p_i)*190/(N_review-10); Horvitz-Thompson TP_review=sum_i y_i*pred_i/pi_i; FP_review=sum_i(1-y_i)*pred_i/pi_i; FN_review=sum_i y_i*(1-pred_i)/pi_i; probe pi=1",
+            "bootstrap": "Poisson(1) multiplier bootstrap over inverse-inclusion-weighted sampled rows, probe fixed as a certainty unit; percentile 2.5/97.5 CI; approximate design-based uncertainty",
+            "sampling_design_validation": "reconstructed seed-42 selected pair set exactly equals the preserved prediction JSONL keys",
+            "full_dataset_denominator": full_gt,
+            "full_dataset_positive_count": full_gt_positive,
+            "candidate_count": len(candidates), "candidate_positive_count": candidate_gt,
+            "candidate_out_positive_fn": outside_fn, "auto_reject_positive_fn": fixed_reject_fn,
+            "review_population": len(reviews), "review_sample_observed": len(sampled),
+            "review_inclusion_probability_min": float(min(inclusion[k] for k in sampled)),
+            "review_inclusion_probability_max": float(max(inclusion[k] for k in sampled)),
+        },
+    }
 
 
 def main():
+    if "--offline-recompute" in sys.argv:
+        offline_recompute_estimates()
+        return
     OUT.mkdir(parents=True, exist_ok=True)
     explicit_key = os.getenv("VLM_API_KEY")
     fallback_key = os.getenv("DEEPSEEK_API_KEY")
@@ -277,12 +404,88 @@ def main():
     preds = [r.get("pred", False) for r in records]
     latencies = [r.get("latency_ms", 0.0) for r in records if r.get("latency_ms", 0.0) > 0]
     review_metrics = metric(preds, labels)
-    endpoint = estimate_end_to_end(frozen_rows, records, truth, review_metrics["accuracy"])
+    endpoint = estimate_end_to_end(frozen_rows, records, truth, n_boot=2000)
     prompt_tokens = sum(r.get("prompt_tokens", r.get("in_tok", 0)) for r in records)
     completion_tokens = sum(r.get("completion_tokens", r.get("out_tok", 0)) for r in records)
-    summary.update({"status": "completed_with_failures" if failed else "completed", "real_vlm_called": True, "sample_count": len(records), "completed_count": len(records), "prediction_sha256": prediction_sha256, "metrics": review_metrics, "end_to_end_estimate": endpoint, "api_calls": api_calls, "failed_calls": failed, "retries": retries, "prompt_tokens": prompt_tokens, "completion_tokens": completion_tokens, "total_tokens": prompt_tokens + completion_tokens, "wall_clock_s": time.perf_counter() - started, "latency_ms_p50": float(np.percentile(latencies, 50)) if latencies else 0.0, "latency_ms_p95": float(np.percentile(latencies, 95)) if latencies else 0.0, "latency_ms_p99": float(np.percentile(latencies, 99)) if latencies else 0.0, "estimated_cost_usd": None, "cost_note": "未提供模型计费单价，保留真实 token 账本。"})
+    sample_metrics = {**review_metrics, "prompt_tokens": prompt_tokens,
+                      "completion_tokens": completion_tokens,
+                      "total_tokens": prompt_tokens + completion_tokens,
+                      "latency_ms_p50": float(np.quantile(latencies,.50)) if latencies else 0.0,
+                      "latency_ms_p95": float(np.quantile(latencies,.95)) if latencies else 0.0,
+                      "latency_ms_p99": float(np.quantile(latencies,.99)) if latencies else 0.0,
+                      "denominator_note": "200-row Review sample metrics only"}
+    summary.update({"status": "completed_with_failures" if failed else "completed", "real_vlm_called": True, "sample_count": len(records), "completed_count": len(records), "prediction_sha256": prediction_sha256, "review_sample_metrics": sample_metrics, **endpoint, "api_calls": api_calls, "failed_calls": failed, "retries": retries, "prompt_tokens": prompt_tokens, "completion_tokens": completion_tokens, "total_tokens": prompt_tokens + completion_tokens, "wall_clock_s": time.perf_counter() - started, "latency_ms_p50": sample_metrics["latency_ms_p50"], "latency_ms_p95": sample_metrics["latency_ms_p95"], "latency_ms_p99": sample_metrics["latency_ms_p99"], "estimated_cost_usd": None, "cost_note": "未提供模型计费单价，保留真实 token 账本。"})
     (OUT / "pet_real_vlm_summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(summary, ensure_ascii=False, indent=2))
+
+
+def offline_recompute_estimates():
+    """Re-score the already completed VLM JSONL without making API calls."""
+    OUT.mkdir(parents=True, exist_ok=True)
+    pred_path = PRED_FILE
+    summary_path = OUT / "pet_real_vlm_summary.json"
+    frozen_path = ROOT / "results_v2/pet_test_blind_frozen/pet_test_blind_predictions.jsonl"
+    if not pred_path.is_file() or not frozen_path.is_file():
+        raise FileNotFoundError("Completed VLM JSONL and frozen Pet predictions are required")
+    records = [json.loads(x) for x in pred_path.read_text(encoding="utf-8").splitlines() if x.strip()]
+    good = [r for r in records if r.get("status") == "ok"]
+    if len(good) != 200:
+        raise RuntimeError(f"Expected the preserved 200 successful VLM rows, found {len(good)}")
+    frozen = [json.loads(x) for x in frozen_path.read_text(encoding="utf-8").splitlines() if x.strip()]
+    # All generation is already complete and hashable. Only now read test labels.
+    prediction_hash = sha(pred_path)
+    truth = read_truth()
+    sample_y = [int(truth.get((str(r["left_id"]), str(r["right_id"])), 0)) for r in good]
+    sample_pred = [bool(r.get("pred", False)) for r in good]
+    sample_metrics = metric(sample_pred, sample_y)
+    latencies = [float(r.get("latency_ms", 0.0)) for r in good if float(r.get("latency_ms", 0.0)) > 0]
+    review = estimate_end_to_end(frozen, good, truth, n_boot=2000)
+    prompt_tokens = sum(int(r.get("prompt_tokens", r.get("in_tok", 0))) for r in good)
+    completion_tokens = sum(int(r.get("completion_tokens", r.get("out_tok", 0))) for r in good)
+    summary = {}
+    if summary_path.exists():
+        summary = json.loads(summary_path.read_text(encoding="utf-8"))
+        backup = OUT / "pet_real_vlm_summary.pre_endpoint_fix.json"
+        if not backup.exists():
+            backup.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    # Remove the superseded point estimate whose automatic-zone labels were
+    # incorrectly copied from model decisions. The new names are denominator-
+    # explicit and are the only endpoint estimates in the canonical summary.
+    summary.pop("end_to_end_estimate", None)
+    summary.update({
+        "status": "completed_offline_recomputed",
+        "real_vlm_called": True,
+        "api_calls": len(good), "failed_calls": 0,
+        "retries": sum(max(0, int(r.get("attempts", 1)) - 1) for r in good),
+        "sample_count": len(good), "completed_count": len(good),
+        "prediction_jsonl": str(pred_path.relative_to(ROOT)),
+        "prediction_sha256": prediction_hash,
+        "review_sample_metrics": {
+            **sample_metrics,
+            "prompt_tokens": prompt_tokens,
+            "completion_tokens": completion_tokens,
+            "total_tokens": prompt_tokens + completion_tokens,
+            "latency_ms_p50": float(np.quantile(latencies, .50)),
+            "latency_ms_p95": float(np.quantile(latencies, .95)),
+            "latency_ms_p99": float(np.quantile(latencies, .99)),
+            "denominator_note": "200 completed Review candidates; classification metrics use only these sampled Review labels",
+        },
+        **review,
+        "label_blind_enforced": True,
+        "api_calls_added_by_recompute": 0,
+    })
+    # Retain historical flat metrics only as aliases to the Review sample.
+    summary["metrics"] = sample_metrics
+    summary["prompt_tokens"] = prompt_tokens
+    summary["completion_tokens"] = completion_tokens
+    summary["total_tokens"] = prompt_tokens + completion_tokens
+    summary["latency_ms_p50"] = float(np.quantile(latencies, .50))
+    summary["latency_ms_p95"] = float(np.quantile(latencies, .95))
+    summary["latency_ms_p99"] = float(np.quantile(latencies, .99))
+    summary_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps({k: summary[k] for k in ("status", "prediction_sha256", "review_sample_metrics",
+          "candidate_level_e2e_estimate", "full_dataset_e2e_estimate", "mock_oracle_upper_bound",
+          "estimation_protocol")}, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__": main()

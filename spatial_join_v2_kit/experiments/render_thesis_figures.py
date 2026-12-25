@@ -71,11 +71,19 @@ def render_sensitivity(data: dict, path: Path):
 def render_ucb(data: dict, path: Path):
     fig, axes = plt.subplots(1, 3, figsize=(13, 4.5), dpi=240, sharey=True)
     for ax, (dataset, ds) in zip(axes, data["datasets"].items()):
-        alpha = list(ds["grid"]); emp = [ds["grid"][a]["empirical"]["risk_violation"] for a in alpha]; ucb = [ds["grid"][a]["ucb_delta_0.05"]["risk_violation"] for a in alpha]
-        ax.plot(alpha, np.asarray(emp, dtype=int), "o-", label="经验阈值"); ax.plot(alpha, np.asarray(ucb, dtype=int), "s--", label="UCB，δ=0.05")
+        alpha = list(ds["grid"])
+        if "violations" in ds["grid"][alpha[0]]["empirical"]:
+            denominator = len(data.get("protocol", {}).get("seeds", [1]))
+            emp = [ds["grid"][a]["empirical"]["violations"] / denominator for a in alpha]
+            ucb = [ds["grid"][a]["ucb"]["0.05"]["violations"] / denominator for a in alpha]
+        else:
+            emp = [float(ds["grid"][a]["empirical"].get("risk_violation", False)) for a in alpha]
+            ucb = [float(ds["grid"][a].get("ucb_delta_0.05", {}).get("risk_violation", False)) for a in alpha]
+        ax.plot([float(a) for a in alpha], emp, "o-", label="经验阈值")
+        ax.plot([float(a) for a in alpha], ucb, "s--", label="UCB，δ=0.05")
         dataset_label = {"pet": "Pet", "dblp_acm": "DBLP–ACM", "dblp_acm_entity_disjoint": "DBLP–ACM（实体隔离）", "paws": "PAWS"}.get(dataset, dataset)
-        ax.set_title(dataset_label); ax.set_xlabel("风险上限 α"); ax.set_xticks(alpha); ax.set_ylim(-.1, 1.1); ax.grid(ls="--", alpha=.3)
-    axes[0].set_ylabel("风险违约（1=是，0=否）"); axes[-1].legend(fontsize=8); fig.suptitle("UCB 与经验双阈值的实际风险违约对比"); save(fig, path)
+        ax.set_title(dataset_label); ax.set_xlabel("风险上限 α"); ax.set_xticks([float(a) for a in alpha]); ax.set_ylim(-.05, 1.05); ax.grid(ls="--", alpha=.3)
+    axes[0].set_ylabel("五种子风险违约率"); axes[-1].legend(fontsize=8); fig.suptitle("UCB 与经验双阈值的实际风险违约对比"); save(fig, path)
 
 def render_recall(data: dict, path: Path, title: str):
     recall = data.get("topk_candidate_recall", {})
@@ -112,13 +120,16 @@ def render_pet_risk(data: dict, path: Path):
     ax.set(xlabel="允许风险上限 α",ylabel="复核比例",title="Pet 风险—复核覆盖曲线"); ax.grid(ls="--",alpha=.3); ax.legend(); save(fig,path)
 
 def render_error_counts(datasets, path: Path):
-    names=[]; fp=[]; fn=[]
+    names=[]; tp=[]; fp=[]; fn=[]; auto_reject=[]
     for dataset,data in datasets:
         for variant,metric in data.get("variants",{}).items():
-            names.append(f"{dataset}\n{variant.replace('_',' ')}"); fp.append(metric.get("fp",0)); fn.append(metric.get("fn",0))
-    fig,ax=plt.subplots(figsize=(12,5.2),dpi=240); x=np.arange(len(names)); w=.38
-    ax.bar(x-w/2,fp,w,label="误连 FP"); ax.bar(x+w/2,fn,w,label="漏失 FN")
-    ax.set_xticks(x,names,rotation=70,ha="right",fontsize=7); ax.set_ylabel("错误数"); ax.set_title("各数据集路由错误分解"); ax.legend(); ax.grid(axis="y",ls="--",alpha=.25); fig.tight_layout(); save(fig,path)
+            names.append(f"{dataset}\n{variant.replace('_',' ')}")
+            tp.append(metric.get("tp",0)); fp.append(metric.get("fp",0)); fn.append(metric.get("fn",0))
+            auto_reject.append(metric.get("auto_reject_count",0))
+    fig,ax=plt.subplots(figsize=(14,5.6),dpi=240); x=np.arange(len(names)); w=.19
+    for i,(values,label,color) in enumerate(((tp,"真阳性 TP","#4c78a8"),(fp,"误连 FP","#e45756"),(fn,"漏失 FN","#f2cf5b"),(auto_reject,"自动拒绝数","#72b7b2"))):
+        ax.bar(x+(i-1.5)*w,values,w,label=label,color=color)
+    ax.set_xticks(x,names,rotation=70,ha="right",fontsize=7); ax.set_ylabel("对象对数量"); ax.set_title("各数据集 TP、FP、FN 与自动拒绝数量"); ax.legend(ncol=4); ax.grid(axis="y",ls="--",alpha=.25); fig.tight_layout(); save(fig,path)
 
 def render_latency(path_jsonl: Path, path: Path):
     vals=[]
@@ -147,6 +158,26 @@ def render_seed_curves(data: dict, path: Path):
 def render_ann(data: dict, path: Path):
     fig, ax = plt.subplots(figsize=(8.2, 5.2), dpi=240)
     ax2 = ax.twinx()
+    if "rows" in data:
+        synthetic = [r for r in data.get("rows", []) if str(r.get("dataset", "")).startswith("synthetic_")]
+        sizes = sorted({int(r["N"]) for r in synthetic})
+        if not sizes:
+            raise ValueError("FAISS ANN summary contains no synthetic scaling rows")
+        for ef in (32,64,128,256):
+            chosen = [next(r for r in synthetic if int(r["N"]) == n and int(r["efSearch"]) == ef) for n in sizes]
+            ax.plot(sizes,[r["latency_ms_p50"] for r in chosen],marker="o",lw=1.7,label=f"HNSW P50，ef={ef}")
+        recall_rows = [next(r for r in synthetic if int(r["N"]) == n and int(r["efSearch"]) == 128) for n in sizes]
+        ax2.plot(sizes,[r["recall_at_10"] for r in recall_rows],marker="D",ls=":",color="#222222",label="HNSW Recall@10，ef=128")
+        ax.set_xticks(sizes,labels=[f"{n//1000}k" for n in sizes])
+        ax.set_xscale("log")
+        ax.set_xlabel("聚类流形库规模 N")
+        ax.set_ylabel("单查询 P50 延迟（毫秒）")
+        ax2.set_ylabel("Recall@10")
+        ax2.set_ylim(0,1.05)
+        ax.set_title("FAISS HNSW 延迟与召回扩展性")
+        ax.grid(ls="--",alpha=.3)
+        lines=ax.lines+ax2.lines; ax.legend(lines,[line.get_label() for line in lines],fontsize=8,ncol=2,loc="best")
+        save(fig,path); return
     for dim, sizes in data.get("synthetic_scaling", {}).items():
         ns=sorted(int(n) for n in sizes)
         exact=[]; fallback=[]; recall=[]
@@ -257,7 +288,7 @@ def main():
     render_ablation(load("phase2_calibrator_ablation"),args.output_dir/"fig6-phase2-ablation.png")
     render_sensitivity(load("phase2_calibrator_sensitivity"),args.output_dir/"fig6-phase2-lambda-sensitivity.png")
     render_ucb(load("phase2_ucb_routing"),args.output_dir/"fig6-phase2-ucb-risk.png")
-    render_ann(load("phase3_ann_scaling"),args.output_dir/"fig6-phase3-ann-scaling.png")
+    render_ann(load("real_ann_benchmark","ann_benchmark_summary.json"),args.output_dir/"fig6-phase3-ann-scaling.png")
     render_external(load("phase3_external_baselines"),args.output_dir/"fig6-phase3-external-baselines.png")
     render_ablation(load("phase2_calibrator_ablation"),args.output_dir/"fig5-v2-pet-ablation.png")
     render_seed_curves(load("phase2_calibrator_ablation"),args.output_dir/"fig5-v2-pet-5seed-curves.png")

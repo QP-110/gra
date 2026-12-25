@@ -10,6 +10,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import math
 from pathlib import Path
 import sys
 
@@ -89,6 +90,36 @@ def load_frozen_b1(path: Path) -> tuple[list[tuple[str, str]], list[str], set[tu
             if record.get("predicted_match"):
                 predicted.add(pair)
     return pairs, decisions, predicted
+
+
+def load_prediction_rows(path: Path):
+    with path.open("r", encoding="utf-8") as stream:
+        return [json.loads(line) for line in stream if line.strip()]
+
+
+def paired_bootstrap_vs_clean(ours_rows, clean_pairs, clean_pred, truth, n_boot=2000, seed=42):
+    ours_pairs = {(str(r["left_id"]), str(r["right_id"])) for r in ours_rows}
+    ours_pred = {(str(r["left_id"]), str(r["right_id"])) for r in ours_rows if r.get("predicted_match")}
+    clean_set = set(clean_pairs)
+    universe = sorted(ours_pairs | clean_set | truth)
+    y = np.asarray([p in truth for p in universe], dtype=np.int8)
+    a = np.asarray([p in ours_pred for p in universe], dtype=np.int8)
+    b = np.asarray([p in clean_pred for p in universe], dtype=np.int8)
+    rng = np.random.default_rng(seed)
+    diffs = {k: [] for k in ("f1", "precision", "recall")}
+    def calculate(pred, labels):
+        tp = int((pred * labels).sum()); fp = int((pred * (1-labels)).sum()); fn = int(((1-pred)*labels).sum())
+        p = tp / max(1, tp+fp); r = tp / max(1, tp+fn); f = 2*p*r/max(1e-12,p+r)
+        return {"f1": f, "precision": p, "recall": r}
+    point_a, point_b = calculate(a,y), calculate(b,y)
+    for _ in range(n_boot):
+        ix = rng.integers(0, len(y), len(y))
+        ma, mb = calculate(a[ix], y[ix]), calculate(b[ix], y[ix])
+        for k in diffs: diffs[k].append(ma[k]-mb[k])
+    return {"n_boot": n_boot, "seed": seed, "pair_universe_count": len(universe),
+            "method": "paired pair-level bootstrap over union of both candidate keys and all GT positive keys",
+            "point_difference_ours_minus_clean_b1": {k: point_a[k]-point_b[k] for k in diffs},
+            "ci95": {k: [float(np.quantile(v,.025)),float(np.quantile(v,.975))] for k,v in diffs.items()}}
 
 
 def raw_candidates(
@@ -198,6 +229,32 @@ def run_dataset(name: str, config: dict) -> dict:
     before_metrics["source"] = "frozen_predictions_B1_raw_calibrated_route.jsonl"
     after_metrics["source"] = "recomputed_raw_only_features_with_frozen_union_cache"
 
+    main_summary = json.loads((result_dir / "summary_v2.json").read_text(encoding="utf-8"))
+    variant_names = {"B0": "B0_raw_all_llm", "B1": "B1_raw_calibrated_route",
+                     "B2": "B2_cal_uncalibrated_route", "Ours": "Ours_full"}
+    comparison = {}
+    for label, key in variant_names.items():
+        variant = dict(main_summary["variants"][key])
+        variant["variant_source"] = str(result_dir / "summary_v2.json")
+        comparison[label] = variant
+    with (result_dir / "deepseek_union_predictions.jsonl").open("r", encoding="utf-8") as stream:
+        cache_tokens = {(str(r["left_id"]), str(r["right_id"])): r
+                        for r in (json.loads(line) for line in stream if line.strip())}
+    clean_input = sum(int(cache_tokens[p].get("input_tokens", cache_tokens[p].get("in_tok", 0))) for p in review_pairs)
+    clean_output = sum(int(cache_tokens[p].get("output_tokens", cache_tokens[p].get("out_tok", 0))) for p in review_pairs)
+    after_metrics["udf_ledger"] = {
+        "logical_reviews": len(review_pairs), "api_calls": 0,
+        "cache_hits": len(review_pairs)-len(missing_reviews), "failed_calls": 0, "retries": 0,
+        "cached_historical_input_tokens": clean_input,
+        "cached_historical_output_tokens": clean_output,
+        "cached_historical_total_tokens": clean_input+clean_output,
+        "incremental_input_tokens": 0, "incremental_output_tokens": 0, "incremental_total_tokens": 0,
+        "token_savings_rate_vs_B0": 1.0-(clean_input+clean_output)/max(1,main_summary["variants"]["B0_raw_all_llm"]["total_tokens"]),
+        "token_semantics": "cached_historical token usage for these logical reviews; zero incremental API tokens in this offline recomputation",
+    }
+    comparison["Clean_B1"] = after_metrics
+    ours_rows = load_prediction_rows(result_dir / "predictions_Ours_full.jsonl")
+    paired = paired_bootstrap_vs_clean(ours_rows, candidate_pairs, pred_after, test_truth)
     return {
         "protocol": {
             "top_k": TOP_K,
@@ -210,6 +267,8 @@ def run_dataset(name: str, config: dict) -> dict:
         },
         "before_frozen_b1": before_metrics,
         "after_clean_b1": after_metrics,
+        "comparison_variants": comparison,
+        "paired_bootstrap_ours_vs_clean_b1": paired,
         "candidate_coverage": {
             "before": before_metrics["candidate_recall"],
             "after": after_metrics["candidate_recall"],
@@ -252,6 +311,9 @@ def main() -> None:
         )
     out_path = ROOT / "results_v2" / "clean_b1_audit" / "summary.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)
+    backup = out_path.with_name("summary.pre_symmetric_fields.json")
+    if out_path.exists() and not backup.exists():
+        backup.write_bytes(out_path.read_bytes())
     out_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"[OK] wrote {out_path}")
 

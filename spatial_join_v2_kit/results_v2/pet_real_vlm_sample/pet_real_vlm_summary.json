@@ -9,7 +9,7 @@
     "thinking": "disabled",
     "max_tokens": 32
   },
-  "status": "completed",
+  "status": "completed_offline_recomputed",
   "credential_source": "DEEPSEEK_API_KEY fallback",
   "base_url": "https://api.deepseek.com",
   "model": "deepseek-flash",
@@ -41,24 +41,6 @@
     "fn": 13,
     "count": 200
   },
-  "end_to_end_estimate": {
-    "estimated_f1_mean": 0.8094011085283548,
-    "estimated_f1_p025": 0.7924062323970551,
-    "estimated_f1_p975": 0.8263381931064713,
-    "review_total": 2069,
-    "review_observed": 200,
-    "method": "unsampled Review correctness Bernoulli sampled from measured Review accuracy",
-    "mock_oracle_upper_bound": {
-      "accuracy": 1.0,
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1": 1.0,
-      "tp": 838,
-      "fp": 0,
-      "fn": 0,
-      "count": 2220
-    }
-  },
   "api_calls": 200,
   "failed_calls": 0,
   "retries": 0,
@@ -70,5 +52,124 @@
   "latency_ms_p95": 768.804,
   "latency_ms_p99": 918.6461999999999,
   "estimated_cost_usd": null,
-  "cost_note": "未提供模型计费单价，保留真实 token 账本。"
+  "cost_note": "未提供模型计费单价，保留真实 token 账本。",
+  "prediction_jsonl": "results_v2\\pet_real_vlm_sample\\pet_real_vlm_predictions.jsonl",
+  "review_sample_metrics": {
+    "accuracy": 0.84,
+    "precision": 0.7764705882352941,
+    "recall": 0.8354430379746836,
+    "f1": 0.8048780487804879,
+    "tp": 66,
+    "fp": 19,
+    "fn": 13,
+    "count": 200,
+    "prompt_tokens": 83826,
+    "completion_tokens": 515,
+    "total_tokens": 84341,
+    "latency_ms_p50": 522.55,
+    "latency_ms_p95": 768.804,
+    "latency_ms_p99": 918.6461999999999,
+    "denominator_note": "200 completed Review candidates; classification metrics use only these sampled Review labels"
+  },
+  "candidate_level_e2e_estimate": {
+    "precision": 0.7735775594278761,
+    "recall": 0.7713153408208439,
+    "f1": 0.7724447938176265,
+    "tp": 674.9009232182384,
+    "fp": 197.54026253355985,
+    "fn": 171.97728629882755,
+    "prediction_count": 2220,
+    "ground_truth_positive_count": 875,
+    "bootstrap_95ci": {
+      "precision": [
+        0.6762307250106668,
+        0.8607467014017361
+      ],
+      "recall": [
+        0.5934144283612431,
+        0.9728650240530382
+      ],
+      "f1": [
+        0.647764141799236,
+        0.8877368949582385
+      ]
+    }
+  },
+  "full_dataset_e2e_estimate": {
+    "precision": 0.7735775594278761,
+    "recall": 0.5066823747884672,
+    "f1": 0.6123102104790983,
+    "tp": 674.9009232182384,
+    "fp": 197.54026253355985,
+    "fn": 628.9772862988275,
+    "prediction_count": 2220,
+    "ground_truth_positive_count": 1332,
+    "bootstrap_95ci": {
+      "precision": [
+        0.6762307250106668,
+        0.8607467014017361
+      ],
+      "recall": [
+        0.3898180366487145,
+        0.6390817537885949
+      ],
+      "f1": [
+        0.5023673024291502,
+        0.7154264516941963
+      ]
+    }
+  },
+  "mock_oracle_upper_bound": {
+    "candidate_level_alpha_0.05": {
+      "precision": 1.0,
+      "recall": 0.9577142857142857,
+      "f1": 0.9784004670169294,
+      "tp": 838,
+      "fp": 0,
+      "fn": 37,
+      "prediction_count": 2220,
+      "ground_truth_positive_count": 875
+    },
+    "full_dataset_alpha_0.05": {
+      "precision": 1.0,
+      "recall": 0.6291291291291291,
+      "f1": 0.7723502304147466,
+      "tp": 838,
+      "fp": 0,
+      "fn": 494,
+      "prediction_count": 2220,
+      "ground_truth_positive_count": 1332
+    },
+    "full_dataset_all_candidates_reviewed": {
+      "precision": 1.0,
+      "recall": 0.6569069069069069,
+      "f1": 0.792931581332125,
+      "tp": 875,
+      "fp": 0,
+      "fn": 457,
+      "prediction_count": 2220,
+      "ground_truth_positive_count": 1332
+    },
+    "denominator_note": "full_dataset uses all test rows and all 1,332 GT positives; candidate-out positives and alpha=0.05 AutoReject positives are FN"
+  },
+  "estimation_protocol": {
+    "sampling_design": "seed-42 one random row per contiguous array_split index bucket, force probe by replacing a first-stage pick if absent, then uniform sample of remaining slots; not probability-quantile stratification",
+    "n_boot": 2000,
+    "seed": 42,
+    "weight_formula": "pi_i = p_i(first-stage survives) + (1-p_i)*190/(N_review-10); Horvitz-Thompson TP_review=sum_i y_i*pred_i/pi_i; FP_review=sum_i(1-y_i)*pred_i/pi_i; FN_review=sum_i y_i*(1-pred_i)/pi_i; probe pi=1",
+    "bootstrap": "Poisson(1) multiplier bootstrap over inverse-inclusion-weighted sampled rows, probe fixed as a certainty unit; percentile 2.5/97.5 CI; approximate design-based uncertainty",
+    "sampling_design_validation": "reconstructed seed-42 selected pair set exactly equals the preserved prediction JSONL keys",
+    "full_dataset_denominator": 1332,
+    "full_dataset_positive_count": 1332,
+    "candidate_count": 2220,
+    "candidate_positive_count": 875,
+    "candidate_out_positive_fn": 457,
+    "auto_reject_positive_fn": 37,
+    "review_population": 2069,
+    "review_sample_observed": 200,
+    "review_inclusion_probability_min": 0.09227780475959203,
+    "review_inclusion_probability_max": 1.0
+  },
+  "label_blind_enforced": true,
+  "api_calls_added_by_recompute": 0
 }

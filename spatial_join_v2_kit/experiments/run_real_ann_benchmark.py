@@ -43,17 +43,20 @@ def _hnsw(dim):
     return idx
 
 
-def _measure_rows(name, source, n, dim, idx, truth, q, build_time, memory_fields, backend_version):
+def _measure_rows(name, source, n, dim, idx, truth, q, build_time, memory_fields, backend_version,
+                  exact_search_time_s=None, self_query=False):
     rows = []
     for ef in EF_SEARCH:
         idx.hnsw.efSearch = ef
         idx.search(q[:2], K)
         lat, got = [], []
-        for row in q:
+        for query_index, row in enumerate(q):
             t0 = time.perf_counter()
-            _, ids = idx.search(row.reshape(1, -1), K)
+            # Real-data queries can overlap the source population. Search K+1
+            # and remove that query's source ID before measuring its neighbors.
+            _, ids = idx.search(row.reshape(1, -1), K + int(self_query))
             lat.append((time.perf_counter() - t0) * 1000.0)
-            got.append(ids[0])
+            got.append([j for j in ids[0].tolist() if not self_query or j != query_index][:K])
         got = np.asarray(got)
         recall = float(np.mean([len(set(a) & set(b)) / K for a, b in zip(truth, got)]))
         total_s = sum(lat) / 1000.0
@@ -67,7 +70,14 @@ def _measure_rows(name, source, n, dim, idx, truth, q, build_time, memory_fields
             "efSearch": ef,
             "query_count": int(len(q)),
             "build_time_s": float(build_time),
+            "hnsw_build_time_s": float(build_time),
             **memory_fields,
+            "hnsw_index_rss_delta_mb": memory_fields.get("index_rss_delta_mb"),
+            "exact_search_time_s": exact_search_time_s,
+            "data_gen_time_s": 0.0,
+            "hnsw_query_latency_ms": {"p50": float(np.percentile(lat, 50)),
+                                      "p95": float(np.percentile(lat, 95)),
+                                      "p99": float(np.percentile(lat, 99))},
             "recall_at_10": recall,
             "qps": float(len(q) / max(total_s, 1e-12)),
             "latency_ms_p50": float(np.percentile(lat, 50)),
@@ -83,20 +93,27 @@ def _measure_rows(name, source, n, dim, idx, truth, q, build_time, memory_fields
 def bench_real(name, path):
     import faiss
     x = normalize(np.load(path))
-    q = x[: min(64, len(x))]
+    q_count = min(64, max(1, len(x) // 5))
+    q = x[:q_count]
+    base = x[q_count:]
+    if len(base) < K:
+        raise ValueError(f"not enough base vectors after held-out query split for {name}")
     exact = faiss.IndexFlatIP(x.shape[1])
-    exact.add(x)
+    exact.add(base)
+    t_exact = time.perf_counter()
     _, truth = exact.search(q, K)
+    exact_search_time = time.perf_counter() - t_exact
     before = rss_mb()
     t0 = time.perf_counter()
     idx = _hnsw(x.shape[1])
-    idx.add(x)
+    idx.add(base)
     build = time.perf_counter() - t0
     after = rss_mb()
     fields = _rss_fields(before, after)
     return _measure_rows(
-        name, str(path.relative_to(ROOT.parent)), len(x), x.shape[1], idx,
-        truth, q, build, fields, faiss.__version__
+        name, str(path.relative_to(ROOT.parent)), len(base), x.shape[1], idx,
+        truth, q, build, fields, faiss.__version__, exact_search_time_s=exact_search_time,
+        self_query=False
     )
 
 
@@ -128,31 +145,48 @@ def bench_synthetic_stream(name, dim, n, centers, seed=42, sigma=SYNTHETIC_SIGMA
         raise ValueError(f"center dimension {centers.shape[1]} != requested {dim}")
     rng = np.random.default_rng(seed + n + dim)
     q = sample_clustered(rng, centers, 64, sigma)
-    exact = faiss.IndexFlatIP(dim)
-    before = rss_mb()
-    idx = _hnsw(dim)
-    t0 = time.perf_counter()
+    # Generate first, then time HNSW construction in isolation. This keeps
+    # generation/memmap and exact-search costs out of hnsw_build_time_s/RSS.
     temp_path = None
     try:
         with tempfile.NamedTemporaryFile(prefix="ann_vec_", suffix=".dat", delete=False, dir=OUT) as f:
             temp_path = f.name
         mm = np.memmap(temp_path, dtype="float32", mode="w+", shape=(n, dim))
         chunk = 5000
+        t_gen = time.perf_counter()
         for start in range(0, n, chunk):
             end = min(n, start + chunk)
-            z = sample_clustered(rng, centers, end - start, sigma)
-            mm[start:end] = z
-            idx.add(z)
-            exact.add(z)
-            del z
+            mm[start:end] = sample_clustered(rng, centers, end - start, sigma)
         mm.flush()
-        build = time.perf_counter() - t0
-        _, truth = exact.search(q, K)
+        data_gen_time = time.perf_counter() - t_gen
+        # Fault the memmap pages into RSS before the HNSW memory baseline so
+        # subsequent input reads are not misattributed to the index allocation.
+        _ = float(np.asarray(mm[:, 0]).sum())
+        idx = _hnsw(dim)
+        before = rss_mb()
+        t_build = time.perf_counter()
+        for start in range(0, n, chunk):
+            idx.add(np.asarray(mm[start:min(n, start + chunk)]))
+        build = time.perf_counter() - t_build
         after = rss_mb()
         fields = _rss_fields(before, after)
+        fields["hnsw_index_serialized_size_mb"] = float(len(faiss.serialize_index(idx)) / 1024**2)
+        # Exact index construction/search are separately measured and excluded
+        # from the HNSW build time and RSS delta.
+        exact = faiss.IndexFlatIP(dim)
+        exact_build_start = time.perf_counter()
+        exact.add(np.asarray(mm))
+        exact_build_time = time.perf_counter() - exact_build_start
+        exact_search_start = time.perf_counter()
+        _, truth = exact.search(q, K)
+        exact_search_time = time.perf_counter() - exact_search_start
         source = "synthetic_clustered_manifold_from_real_384d_text_pool"
-        rows = _measure_rows(name, source, n, dim, idx, truth, q, build, fields, faiss.__version__)
+        rows = _measure_rows(name, source, n, dim, idx, truth, q, build, fields,
+                             faiss.__version__, exact_search_time_s=exact_search_time)
         for row in rows:
+            row["data_gen_time_s"] = float(data_gen_time)
+            row["exact_index_build_time_s"] = float(exact_build_time)
+            row["hnsw_index_rss_delta_mb"] = row["index_rss_delta_mb"]
             row["generation"] = {
                 "method": "unit_sphere_center_plus_gaussian_then_l2_normalize",
                 "center_source": "DBLP-ACM+PAWS 384D cached text embeddings",
@@ -237,7 +271,13 @@ def main():
         "errors": errors,
     }
     out = OUT / "ann_benchmark_summary.json"
-    out.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    backup = OUT / "ann_benchmark_summary.pre_measurement_fix.json"
+    if out.exists() and not backup.exists():
+        backup.write_bytes(out.read_bytes())
+    serialized = json.dumps(summary, ensure_ascii=False, indent=2) + "\n"
+    out.write_text(serialized, encoding="utf-8")
+    # Keep the concise canonical filename requested by the experiment handoff.
+    (OUT / "summary.json").write_text(serialized, encoding="utf-8")
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.font_manager as fm
@@ -258,6 +298,7 @@ def main():
             if rr:
                 ax.plot([r["N"] for r in rr], [r["latency_ms_p50"] for r in rr], marker="o", label=f"{ds}（ef=128）")
     ax.set_xscale("log")
+    ax.set_xticks([10000, 100000, 500000], labels=["10k", "100k", "500k"])
     ax.set_xlabel("索引规模 N")
     ax.set_ylabel("单查询 P50 延迟（毫秒）")
     ax.set_title("真实 FAISS HNSW 延迟扩展性")

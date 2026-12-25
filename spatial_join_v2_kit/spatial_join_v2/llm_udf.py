@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 import time
+import numpy as np
 
 
 class UnionFind:
@@ -77,6 +78,8 @@ class DeepSeekPairUDF:
             "wall_clock_s": 0.0,
             "latency_ms_median": 0.0,
             "latency_ms_p95": 0.0,
+            "latency_ms_p99": 0.0,
+            "latency_quantile_method": "numpy.quantile(method='linear')",
             "predictions_sha256": "",
         }
 
@@ -172,9 +175,9 @@ class DeepSeekPairUDF:
 
         self.stats["wall_clock_s"] = round(time.perf_counter() - t_wall0, 3)
         if latencies:
-            latencies.sort()
-            self.stats["latency_ms_median"] = round(latencies[len(latencies) // 2], 2)
-            self.stats["latency_ms_p95"] = round(latencies[int(0.95 * (len(latencies) - 1))], 2)
+            self.stats["latency_ms_median"] = round(float(np.quantile(latencies, 0.50)), 2)
+            self.stats["latency_ms_p95"] = round(float(np.quantile(latencies, 0.95)), 2)
+            self.stats["latency_ms_p99"] = round(float(np.quantile(latencies, 0.99)), 2)
         self.stats["predictions_sha256"] = hashlib.sha256(out_jsonl.read_bytes()).hexdigest()
         return results
 
@@ -220,6 +223,8 @@ class MockPairUDF:
             "wall_clock_s": round(len(review_items) * 0.0005, 4),
             "latency_ms_median": 0.5,
             "latency_ms_p95": 1.0,
+            "latency_ms_p99": 1.0,
+            "latency_quantile_method": "fixed MockPairUDF synthetic latency; quantiles are not measured service latency",
             "predictions_sha256": hashlib.sha256(out_jsonl.read_bytes()).hexdigest(),
         }
         return results
