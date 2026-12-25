@@ -1,0 +1,74 @@
+{
+  "dataset": "dblp_acm_entity_disjoint_offline",
+  "source_dir": "data\\dblp_acm_join",
+  "source_splits_used": [
+    "train_fit",
+    "train_cal",
+    "val_select"
+  ],
+  "source_test_blind_csv_read": false,
+  "split_policy": "positive bipartite components and deterministic singleton assignment, ratios 0.60/0.15/0.15/0.10",
+  "component_counts": {
+    "train_fit": 1067,
+    "train_cal": 266,
+    "val_select": 266,
+    "test_blind": 177
+  },
+  "discarded_cross_split_rows": 5523,
+  "pair_rows": {
+    "train_fit": 3002,
+    "train_cal": 532,
+    "val_select": 489,
+    "test_blind": 344
+  },
+  "positive_pairs": {
+    "train_fit": 1067,
+    "train_cal": 266,
+    "val_select": 266,
+    "test_blind": 177
+  },
+  "members": {
+    "train_fit": {
+      "left": 1155,
+      "right": 1119
+    },
+    "train_cal": {
+      "left": 320,
+      "right": 314
+    },
+    "val_select": {
+      "left": 334,
+      "right": 315
+    },
+    "test_blind": {
+      "left": 231,
+      "right": 220
+    }
+  },
+  "overlap_checks": {
+    "train_fit/train_cal": {
+      "left_intersection": 0,
+      "right_intersection": 0
+    },
+    "train_fit/val_select": {
+      "left_intersection": 0,
+      "right_intersection": 0
+    },
+    "train_fit/test_blind": {
+      "left_intersection": 0,
+      "right_intersection": 0
+    },
+    "train_cal/val_select": {
+      "left_intersection": 0,
+      "right_intersection": 0
+    },
+    "train_cal/test_blind": {
+      "left_intersection": 0,
+      "right_intersection": 0
+    },
+    "val_select/test_blind": {
+      "left_intersection": 0,
+      "right_intersection": 0
+    }
+  }
+}

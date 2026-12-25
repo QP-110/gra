@@ -1173,6 +1173,61 @@ PAWS & 自动拒绝 FN & Of these eighteen states, four of them have performed I
 
 Pet 五种子消融只在 val\_select 运行。w/o Anchor 与 Full 的 R@10 分别为 $0.6393\pm0.0107$ 和 $0.6386\pm0.0122$，当前数据不支持 Anchor 带来额外 R@10 召回收益。Anchor 的设计动机为抑制表示漂移，但当前实验未单独量化漂移幅度。DBLP--ACM 的结果来自 pair-level 随机划分条件，不构成未见对象级泛化证明。Pet 的真实 VLM 未调用，Mock Oracle 结果不能视为端到端视觉模型性能。
 
+
+\section{补充对照：对象隔离、inductive 负例池与漂移度量}\label{sec:offline-supplement}
+
+为检验对象重叠和无标签负例池对结论的影响，本节报告一组独立离线补充实验。补充实验不调用 DeepSeek 或其他 VLM API，不读取原始 \texttt{pet\_join/test\_blind.csv} 或 \texttt{dblp\_acm\_join/test\_blind.csv} 标签，也不覆盖第 5.2--5.7 节的任何结果。原始结果目录保持不变，Pet 汇总写入 \texttt{results\_v2/pet\_inductive\_drift\_5seeds/summary.json}，DBLP--ACM 汇总写入 \texttt{results\_v2/dblp\_acm\_entity\_disjoint\_offline/summary.json}。
+
+Pet 对照仍使用五个种子 $[11,29,47,83,101]$ 和 val\_select。transductive 组把全量 \texttt{raw\_a/raw\_b} 向量传给现有训练函数，只用 train\_fit 正例标签挖掘负例；inductive 组只把 train\_fit 左右对象向量传入困难负例挖掘，模型随后应用于 val\_select。两组均使用动态困难负例、train\_cal Recall@10 早停和相同的 $M=24$。表~\ref{tbl:5-supp-pet} 给出候选召回及 val\_select 左右对象合并后的余弦位移 $1-\cos(x,q)$，数值为五个种子的均值 $\pm$ 样本标准差。
+
+{\scriptsize\setlength{\tabcolsep}{2.5pt}
+\begin{longtable}{p{0.19\linewidth}rrrrrrr}
+\caption{Pet inductive 与 transductive 负例池及表示漂移补充对照}\label{tbl:5-supp-pet}\tabularnewline
+\toprule
+设置 & R@1 & R@3 & R@5 & R@10 & R@20 & 平均位移 & 最大位移 \\
+\midrule
+\endfirsthead
+\toprule
+设置 & R@1 & R@3 & R@5 & R@10 & R@20 & 平均位移 & 最大位移 \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+transductive，$\lambda_{reg}=0.5$ & 0.1174$\pm$0.0037 & 0.3110$\pm$0.0043 & 0.4456$\pm$0.0062 & 0.6386$\pm$0.0121 & 0.8111$\pm$0.0087 & 0.406426$\pm$0.014565 & 0.557070$\pm$0.016719 \\
+transductive，$\lambda_{reg}=0.0$ & 0.1185$\pm$0.0040 & 0.3126$\pm$0.0057 & 0.4473$\pm$0.0098 & 0.6393$\pm$0.0107 & 0.8033$\pm$0.0052 & 0.417601$\pm$0.015670 & 0.565219$\pm$0.019996 \\
+inductive，$\lambda_{reg}=0.5$ & 0.1281$\pm$0.0033 & 0.3435$\pm$0.0113 & 0.5098$\pm$0.0275 & 0.7183$\pm$0.0200 & 0.8796$\pm$0.0069 & 0.217050$\pm$0.042591 & 0.350605$\pm$0.030767 \\
+inductive，$\lambda_{reg}=0.0$ & 0.1255$\pm$0.0022 & 0.3438$\pm$0.0046 & 0.5101$\pm$0.0137 & 0.7197$\pm$0.0149 & 0.8647$\pm$0.0121 & 0.258970$\pm$0.022317 & 0.459090$\pm$0.044495 \\
+\end{longtable}
+}
+
+配对差值显示，transductive 组从 $\lambda_{reg}=0.0$ 改为 $0.5$ 时 R@10 变化为 $-0.0008\pm0.0107$，平均位移变化为 $-0.011175\pm0.009184$；inductive 组对应变化为 $-0.0014\pm0.0272$ 和 $-0.041921\pm0.057597$。在相同正则权重下，inductive 相对 transductive 的 R@10 提高分别为 $0.0797\pm0.0266$（$\lambda_{reg}=0.5$）和 $0.0803\pm0.0211$（$\lambda_{reg}=0.0$），平均位移分别降低 $0.189377\pm0.033407$ 和 $0.158631\pm0.019721$。这说明本次 Pet 对照中负例池范围同时影响排序结果和表示位移；它不能单独证明 inductive 设定在其他数据划分上普遍更优，也不能把位移降低解释为 Anchor 正则的独立因果收益。
+
+DBLP--ACM 对照从原始 train\_fit、train\_cal 和 val\_select 非盲分片重构正例连通分量，并按 $0.60/0.15/0.15/0.10$ 比例分配到新的四分片。只有左右对象属于同一新分片的 pair 被保留，跨分片 pair 共排除 5523 条。新数据的四个分片正例数为 1067、266、266、177，左右对象交集的六组检查全部为 $0/0$。表~\ref{tbl:5-supp-dblp} 只报告 val\_select 的离线诊断，未将其混入原 DBLP--ACM 主结果。
+
+{\scriptsize
+\begin{longtable}{p{0.42\linewidth}p{0.40\linewidth}}
+\caption{DBLP--ACM 对象隔离离线诊断}\label{tbl:5-supp-dblp}\tabularnewline
+\toprule
+指标 & 新对象隔离 val\_select 结果 \\
+\midrule
+\endfirsthead
+\toprule
+指标 & 新对象隔离 val\_select 结果 \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+候选召回（Raw/Calibrated，$k=1,3,5,10,20$） & 均为 1.0000 \\
+val\_select ECE（Raw GBDT / Platt） & 0.00799 / 0.00367 \\
+Mock 路由阈值 $(\tau_l,\tau_h)$ & $(0.79,0.93)$ \\
+候选数 / 候选真值命中 & 1670 / 266 \\
+Mock 路由 TP / FP / FN / F1 & 262 / 8 / 4 / 0.9776 \\
+Mock review 数 / 外部 API 调用数 & 21 / 0 \\
+\end{longtable}
+}
+
+该 DBLP--ACM 结果只说明在新的对象隔离重划分和本地 Mock UDF 口径下，文本候选及概率校准诊断仍较高；Mock UDF 直接使用 val\_select 真值返回结果，不能视为真实 DeepSeek 性能、费用或延迟证据。由于补充重划分来自非盲源分片，且没有打开原始 test\_blind 标签，本节数字用于检验对象隔离敏感性，不改变第 5 章主实验结论。
+
 \FloatBarrier
 \chapter{总结与展望}\label{ux603bux7ed3ux4e0eux5c55ux671b}
 

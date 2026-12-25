@@ -102,3 +102,12 @@
 
 - 将 `thesis_original.tex:7` 的 `Grade` 从 `2026` 更新为 `2024`。
 - 连续运行两遍 `xelatex -interaction=nonstopmode thesis_original.tex`，退出码均为 `0`，未发现 LaTeX 错误、缺失字符、未定义引用或未定义 citation。
+
+## 2026-12-25 零 API 成本补充对照实验
+
+- 新建 `spatial_join_v2_kit/experiments/run_pet_inductive_and_drift.py`，仅使用冻结 CLIP 缓存和现有 `calibrator_v2.py` 函数，未修改校准器默认行为。实验在 Pet `val_select` 上使用种子 `[11, 29, 47, 83, 101]`，比较 transductive 与严格 inductive 困难负例池以及 `lambda_reg=0.5/0.0`，记录 R@1/3/5/10/20 和 `1-cos(raw, calibrated)` 的平均、最大位移及配对差值。
+- Pet 新结果写入 `spatial_join_v2_kit/results_v2/pet_inductive_drift_5seeds/summary.json`。transductive `lambda_reg=0.5` 的 R@10 为 `0.6386±0.0121`，transductive `lambda_reg=0.0` 为 `0.6393±0.0107`；inductive 两组分别为 `0.7183±0.0200` 和 `0.7197±0.0149`。相同正则权重下 inductive 相对 transductive 的 R@10 配对差值均值分别为 `+0.0797` 和 `+0.0803`。这些数字仅属于补充对照，不替换第 5 章主结果。
+- 新建 `spatial_join_v2_kit/experiments/run_dblp_disjoint_offline.py`，仅使用 DBLP--ACM 原始 `train_fit`、`train_cal`、`val_select` 非盲分片重构正例连通分量，生成 `spatial_join_v2_kit/data/dblp_acm_entity_disjoint/`。六组左右对象交集检查均为 `0/0`，跨新分片排除 5523 条 pair，原始 `test_blind.csv` 未读取。
+- DBLP 对象隔离诊断使用 `--udf mock`，仅在新 `val_select` 上运行，结果写入 `spatial_join_v2_kit/results_v2/dblp_acm_entity_disjoint_offline/summary.json`。Raw/Calibrated R@1/3/5/10/20 均为 `1.0000`，val_select ECE 为 `0.00799/0.00367`，Mock 路由 TP/FP/FN/F1 为 `262/8/4/0.9776`，外部 API 调用数为 `0`。Mock 结果不作为真实 DeepSeek 或 VLM 证据。
+- 第 5.8 节新增独立补充小节，并同步写入 `thesis_draft.md`。原第 5.2--5.7 节主表和主结果数字未改写或混用。
+- 连续运行两遍 `xelatex -interaction=nonstopmode thesis_original.tex`，退出码均为 `0`。第二遍日志未发现 `LaTeX Error`、`Missing character`、`Undefined reference` 或未定义 citation。未调用外部 API，未修改 `results_v2/` 下任何既有结果目录，未改动 `calibrator_v2.py`、`routing_v2.py`。
