@@ -97,3 +97,8 @@
 - 合作导师、中国图书分类号、密级与保密期限、论文递交日期均按作者要求留空。
 - `BlindReview=false` 保持不变，表示当前生成普通提交版封面并显示已填写的个人信息。
 - 连续运行两遍 `xelatex -interaction=nonstopmode thesis_original.tex`，退出码均为 0。未发现 `LaTeX Error`、`Missing character`、未定义引用或未定义 citation。
+
+## 2026-12-25 年级参数更新
+
+- 将 `thesis_original.tex:7` 的 `Grade` 从 `2026` 更新为 `2024`。
+- 连续运行两遍 `xelatex -interaction=nonstopmode thesis_original.tex`，退出码均为 `0`，未发现 LaTeX 错误、缺失字符、未定义引用或未定义 citation。
