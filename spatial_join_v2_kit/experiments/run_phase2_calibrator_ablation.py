@@ -92,10 +92,10 @@ def run_config(config, raw_a, raw_b, ids_a, ids_b, members, fit_pos, cal_pos, va
         train_a, train_b, fit_pairs = raw_a, raw_b, fit_pairs_global
         pool_kwargs = {"inductive_negative_pool": False}
     model, audit = train_calibrator(
-        train_a, train_b, fit_pairs, hidden_dim=64, top_m_neg=24, epochs=12, batch_size=128,
+        train_a, train_b, fit_pairs, hidden_dim=64, top_m_neg=24, epochs=30, batch_size=128,
         lr=3e-4, weight_decay=5e-2, temperature=0.12, lambda_reg=config["lambda_reg"], dropout=0.3,
         monitor_emb_left=raw_a[cal_left], monitor_emb_right=raw_b[cal_right], monitor_pos_pairs=cal_pairs,
-        early_stopping_patience=3, dynamic_negatives=config["dynamic"], early_stopping=config["early_stop"],
+        early_stopping_patience=5, dynamic_negatives=config["dynamic"], early_stopping=config["early_stop"],
         use_residual=config["residual"], fn_debiased=config["fn_debiased"], seed=seed, **pool_kwargs,
     )
     cal_a, cal_b = apply_calibrator(model, raw_a), apply_calibrator(model, raw_b)
@@ -123,7 +123,7 @@ def run_inductive_confirmation(raw_a, raw_b, ids_a, ids_b, members, fit_pos, cal
     fit_pairs = local_pairs(fit_pos, {x: i for i, x in enumerate(fit_names_a)}, {x: i for i, x in enumerate(fit_names_b)})
     cal_pairs = local_pairs(cal_pos, {x: i for i, x in enumerate(cal_names_a)}, {x: i for i, x in enumerate(cal_names_b)})
     model, audit = train_calibrator(
-        raw_a[fit_left], raw_b[fit_right], fit_pairs, hidden_dim=64, top_m_neg=24, epochs=12,
+        raw_a[fit_left], raw_b[fit_right], fit_pairs, hidden_dim=64, top_m_neg=24, epochs=30,
         batch_size=128, lr=3e-4, weight_decay=5e-2, temperature=0.12, lambda_reg=config["lambda_reg"], dropout=0.3,
         monitor_emb_left=raw_a[cal_left], monitor_emb_right=raw_b[cal_right], monitor_pos_pairs=cal_pairs,
         dynamic_negatives=config["dynamic"], early_stopping=config["early_stop"], use_residual=config["residual"],

@@ -1,0 +1,387 @@
+{
+  "protocol": {
+    "dataset_split": "data/v3 with entity-disjoint four splits",
+    "train": "train_fit only",
+    "threshold_selection": "val_select only",
+    "test_blind": "candidate JSONL SHA-256 written before single label read",
+    "candidate_top_k": 20,
+    "epochs": 1,
+    "seeds": [
+      11,
+      29,
+      47,
+      83,
+      101
+    ],
+    "remote_api_calls": 0,
+    "model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+    "max_length": 128,
+    "batch_size": 64,
+    "fine_tune_protocol": "one epoch on stratified 160 positive + 160 negative train_fit pairs per seed"
+  },
+  "per_seed": [
+    {
+      "seed": 11,
+      "train_fit_rows": 4274,
+      "val_select_rows": 298,
+      "fine_tune_epochs": 1,
+      "fine_tune_rows": 320,
+      "fine_tune_seconds": 21.601922099944204,
+      "thresholds": {
+        "zero_shot": 0.99,
+        "finetuned": 0.98
+      },
+      "metrics": {
+        "zero_shot": {
+          "f1": 0.6820276497695853,
+          "precision": 0.5174825174825175,
+          "recall": 1.0,
+          "candidate_recall_at_20": 1.0,
+          "prediction_sha256": "d267b190300c09ecc27b968ad6667cb818362ae7e760ca9a323aa13930540a6c",
+          "candidate_pairs_scored": 147
+        },
+        "finetuned": {
+          "f1": 0.7555555555555555,
+          "precision": 0.6415094339622641,
+          "recall": 0.918918918918919,
+          "candidate_recall_at_20": 1.0,
+          "prediction_sha256": "0646a405f04e74d029c0e6b78fcc49fdf11e9259ef3a69db77f6c4549cbfd830",
+          "candidate_pairs_scored": 147
+        }
+      },
+      "protocol": {
+        "dataset": "walmart_amazon_entity_disjoint",
+        "overlap_checks": {
+          "train_fit/train_cal": {
+            "left_intersection": 0,
+            "right_intersection": 0
+          },
+          "train_fit/val_select": {
+            "left_intersection": 0,
+            "right_intersection": 0
+          },
+          "train_fit/test_blind": {
+            "left_intersection": 0,
+            "right_intersection": 0
+          },
+          "train_cal/val_select": {
+            "left_intersection": 0,
+            "right_intersection": 0
+          },
+          "train_cal/test_blind": {
+            "left_intersection": 0,
+            "right_intersection": 0
+          },
+          "val_select/test_blind": {
+            "left_intersection": 0,
+            "right_intersection": 0
+          }
+        },
+        "nonblind_split_sha256": {
+          "train_fit.csv": "02f260d106f61b47e94d565a3a69baab00bb4ea459ea8a06fa604e5dddbd0a06",
+          "train_cal.csv": "e27d41d70a3b8bcc8de2ebac71f27cba6deeef55a1e4d885543b232b7d309e29",
+          "val_select.csv": "9f59e50abd4798eb6f219f81b380d355455598ea94191e5e0dd78238af9e4a73"
+        },
+        "manifest_protocol": null
+      }
+    },
+    {
+      "seed": 29,
+      "train_fit_rows": 4274,
+      "val_select_rows": 298,
+      "fine_tune_epochs": 1,
+      "fine_tune_rows": 320,
+      "fine_tune_seconds": 20.85813260008581,
+      "thresholds": {
+        "zero_shot": 0.99,
+        "finetuned": 0.99
+      },
+      "metrics": {
+        "zero_shot": {
+          "f1": 0.6820276497695853,
+          "precision": 0.5174825174825175,
+          "recall": 1.0,
+          "candidate_recall_at_20": 1.0,
+          "prediction_sha256": "d267b190300c09ecc27b968ad6667cb818362ae7e760ca9a323aa13930540a6c",
+          "candidate_pairs_scored": 147
+        },
+        "finetuned": {
+          "f1": 0.7484662576687117,
+          "precision": 0.6853932584269663,
+          "recall": 0.8243243243243243,
+          "candidate_recall_at_20": 1.0,
+          "prediction_sha256": "ed90271fb29a4cb0acb6930c9c5bacd1279965e7dc19efae4552106820effe94",
+          "candidate_pairs_scored": 147
+        }
+      },
+      "protocol": {
+        "dataset": "walmart_amazon_entity_disjoint",
+        "overlap_checks": {
+          "train_fit/train_cal": {
+            "left_intersection": 0,
+            "right_intersection": 0
+          },
+          "train_fit/val_select": {
+            "left_intersection": 0,
+            "right_intersection": 0
+          },
+          "train_fit/test_blind": {
+            "left_intersection": 0,
+            "right_intersection": 0
+          },
+          "train_cal/val_select": {
+            "left_intersection": 0,
+            "right_intersection": 0
+          },
+          "train_cal/test_blind": {
+            "left_intersection": 0,
+            "right_intersection": 0
+          },
+          "val_select/test_blind": {
+            "left_intersection": 0,
+            "right_intersection": 0
+          }
+        },
+        "nonblind_split_sha256": {
+          "train_fit.csv": "02f260d106f61b47e94d565a3a69baab00bb4ea459ea8a06fa604e5dddbd0a06",
+          "train_cal.csv": "e27d41d70a3b8bcc8de2ebac71f27cba6deeef55a1e4d885543b232b7d309e29",
+          "val_select.csv": "9f59e50abd4798eb6f219f81b380d355455598ea94191e5e0dd78238af9e4a73"
+        },
+        "manifest_protocol": null
+      }
+    },
+    {
+      "seed": 47,
+      "train_fit_rows": 4274,
+      "val_select_rows": 298,
+      "fine_tune_epochs": 1,
+      "fine_tune_rows": 320,
+      "fine_tune_seconds": 21.97395799984224,
+      "thresholds": {
+        "zero_shot": 0.99,
+        "finetuned": 0.98
+      },
+      "metrics": {
+        "zero_shot": {
+          "f1": 0.6820276497695853,
+          "precision": 0.5174825174825175,
+          "recall": 1.0,
+          "candidate_recall_at_20": 1.0,
+          "prediction_sha256": "d267b190300c09ecc27b968ad6667cb818362ae7e760ca9a323aa13930540a6c",
+          "candidate_pairs_scored": 147
+        },
+        "finetuned": {
+          "f1": 0.7486033519553073,
+          "precision": 0.638095238095238,
+          "recall": 0.9054054054054054,
+          "candidate_recall_at_20": 1.0,
+          "prediction_sha256": "501c29ea3cd1f3f6643d041e737a2af242f1a51d52effc0e57c014532fa021d0",
+          "candidate_pairs_scored": 147
+        }
+      },
+      "protocol": {
+        "dataset": "walmart_amazon_entity_disjoint",
+        "overlap_checks": {
+          "train_fit/train_cal": {
+            "left_intersection": 0,
+            "right_intersection": 0
+          },
+          "train_fit/val_select": {
+            "left_intersection": 0,
+            "right_intersection": 0
+          },
+          "train_fit/test_blind": {
+            "left_intersection": 0,
+            "right_intersection": 0
+          },
+          "train_cal/val_select": {
+            "left_intersection": 0,
+            "right_intersection": 0
+          },
+          "train_cal/test_blind": {
+            "left_intersection": 0,
+            "right_intersection": 0
+          },
+          "val_select/test_blind": {
+            "left_intersection": 0,
+            "right_intersection": 0
+          }
+        },
+        "nonblind_split_sha256": {
+          "train_fit.csv": "02f260d106f61b47e94d565a3a69baab00bb4ea459ea8a06fa604e5dddbd0a06",
+          "train_cal.csv": "e27d41d70a3b8bcc8de2ebac71f27cba6deeef55a1e4d885543b232b7d309e29",
+          "val_select.csv": "9f59e50abd4798eb6f219f81b380d355455598ea94191e5e0dd78238af9e4a73"
+        },
+        "manifest_protocol": null
+      }
+    },
+    {
+      "seed": 83,
+      "train_fit_rows": 4274,
+      "val_select_rows": 298,
+      "fine_tune_epochs": 1,
+      "fine_tune_rows": 320,
+      "fine_tune_seconds": 21.93022959982045,
+      "thresholds": {
+        "zero_shot": 0.99,
+        "finetuned": 0.98
+      },
+      "metrics": {
+        "zero_shot": {
+          "f1": 0.6820276497695853,
+          "precision": 0.5174825174825175,
+          "recall": 1.0,
+          "candidate_recall_at_20": 1.0,
+          "prediction_sha256": "d267b190300c09ecc27b968ad6667cb818362ae7e760ca9a323aa13930540a6c",
+          "candidate_pairs_scored": 147
+        },
+        "finetuned": {
+          "f1": 0.7486033519553073,
+          "precision": 0.638095238095238,
+          "recall": 0.9054054054054054,
+          "candidate_recall_at_20": 1.0,
+          "prediction_sha256": "5254814eb216dd35456b1861d764e2ef7efc14f6d9daf167126bad7669b2ff10",
+          "candidate_pairs_scored": 147
+        }
+      },
+      "protocol": {
+        "dataset": "walmart_amazon_entity_disjoint",
+        "overlap_checks": {
+          "train_fit/train_cal": {
+            "left_intersection": 0,
+            "right_intersection": 0
+          },
+          "train_fit/val_select": {
+            "left_intersection": 0,
+            "right_intersection": 0
+          },
+          "train_fit/test_blind": {
+            "left_intersection": 0,
+            "right_intersection": 0
+          },
+          "train_cal/val_select": {
+            "left_intersection": 0,
+            "right_intersection": 0
+          },
+          "train_cal/test_blind": {
+            "left_intersection": 0,
+            "right_intersection": 0
+          },
+          "val_select/test_blind": {
+            "left_intersection": 0,
+            "right_intersection": 0
+          }
+        },
+        "nonblind_split_sha256": {
+          "train_fit.csv": "02f260d106f61b47e94d565a3a69baab00bb4ea459ea8a06fa604e5dddbd0a06",
+          "train_cal.csv": "e27d41d70a3b8bcc8de2ebac71f27cba6deeef55a1e4d885543b232b7d309e29",
+          "val_select.csv": "9f59e50abd4798eb6f219f81b380d355455598ea94191e5e0dd78238af9e4a73"
+        },
+        "manifest_protocol": null
+      }
+    },
+    {
+      "seed": 101,
+      "train_fit_rows": 4274,
+      "val_select_rows": 298,
+      "fine_tune_epochs": 1,
+      "fine_tune_rows": 320,
+      "fine_tune_seconds": 20.42978520016186,
+      "thresholds": {
+        "zero_shot": 0.99,
+        "finetuned": 0.98
+      },
+      "metrics": {
+        "zero_shot": {
+          "f1": 0.6820276497695853,
+          "precision": 0.5174825174825175,
+          "recall": 1.0,
+          "candidate_recall_at_20": 1.0,
+          "prediction_sha256": "d267b190300c09ecc27b968ad6667cb818362ae7e760ca9a323aa13930540a6c",
+          "candidate_pairs_scored": 147
+        },
+        "finetuned": {
+          "f1": 0.7486033519553073,
+          "precision": 0.638095238095238,
+          "recall": 0.9054054054054054,
+          "candidate_recall_at_20": 1.0,
+          "prediction_sha256": "eb50c1e147da4f60153fa1614ea4a9b707ea232a921fa0ec193c56078df3a3bd",
+          "candidate_pairs_scored": 147
+        }
+      },
+      "protocol": {
+        "dataset": "walmart_amazon_entity_disjoint",
+        "overlap_checks": {
+          "train_fit/train_cal": {
+            "left_intersection": 0,
+            "right_intersection": 0
+          },
+          "train_fit/val_select": {
+            "left_intersection": 0,
+            "right_intersection": 0
+          },
+          "train_fit/test_blind": {
+            "left_intersection": 0,
+            "right_intersection": 0
+          },
+          "train_cal/val_select": {
+            "left_intersection": 0,
+            "right_intersection": 0
+          },
+          "train_cal/test_blind": {
+            "left_intersection": 0,
+            "right_intersection": 0
+          },
+          "val_select/test_blind": {
+            "left_intersection": 0,
+            "right_intersection": 0
+          }
+        },
+        "nonblind_split_sha256": {
+          "train_fit.csv": "02f260d106f61b47e94d565a3a69baab00bb4ea459ea8a06fa604e5dddbd0a06",
+          "train_cal.csv": "e27d41d70a3b8bcc8de2ebac71f27cba6deeef55a1e4d885543b232b7d309e29",
+          "val_select.csv": "9f59e50abd4798eb6f219f81b380d355455598ea94191e5e0dd78238af9e4a73"
+        },
+        "manifest_protocol": null
+      }
+    }
+  ],
+  "mean_sample_std": {
+    "zero_shot": {
+      "f1": {
+        "mean": 0.6820276497695853,
+        "sample_std": 0.0
+      },
+      "precision": {
+        "mean": 0.5174825174825175,
+        "sample_std": 0.0
+      },
+      "recall": {
+        "mean": 1.0,
+        "sample_std": 0.0
+      },
+      "candidate_recall_at_20": {
+        "mean": 1.0,
+        "sample_std": 0.0
+      }
+    },
+    "finetuned": {
+      "f1": {
+        "mean": 0.7499663738180378,
+        "sample_std": 0.003125011470031559
+      },
+      "precision": {
+        "mean": 0.6482376813349889,
+        "sample_std": 0.020823146294215226
+      },
+      "recall": {
+        "mean": 0.8918918918918919,
+        "sample_std": 0.038221988172245806
+      },
+      "candidate_recall_at_20": {
+        "mean": 1.0,
+        "sample_std": 0.0
+      }
+    }
+  }
+}

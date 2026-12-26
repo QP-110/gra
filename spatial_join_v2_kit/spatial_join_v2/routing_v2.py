@@ -20,12 +20,15 @@ def build_pair_features(
     items_b: list[str],
     modality: str = "text",
     use_calibrated_features: bool = True,
+    calibration_active: bool | None = None,
 ) -> np.ndarray:
     """
     构造模态自适应的候选交互特征：
     - 校准路由使用文本 7 维、图片/视频 5 维特征，其中包含 cal_cos 和 delta_cos。
     - 纯 raw 路由使用文本 5 维、图片/视频 3 维特征，完全不读取 cal_cos。
     """
+    if calibration_active is False:
+        use_calibrated_features = False
     if use_calibrated_features:
         dim = 7 if modality == "text" else 5
     else:

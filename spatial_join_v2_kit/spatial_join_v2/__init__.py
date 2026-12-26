@@ -13,6 +13,20 @@ from .routing_v2 import (
 )
 from .llm_udf import DeepSeekPairUDF, VisionPairUDF, MockPairUDF
 from .metrics import evaluate_predictions, save_audit_json
+from .calibrator_v3 import (
+    adaptive_false_negative_parameters,
+    adaptive_per_negative_infonce,
+    saturation_gate,
+    apply_saturation_gate,
+    train_calibrator_v3,
+)
+from .routing_v3 import (
+    fit_oof_probability_calibrator,
+    fixed_grid_ltt_ucb,
+    shift_aware_ltt_ucb,
+    shift_distance,
+)
+from .protocol_v3 import validate_entity_disjoint, validate_dataset_dir, freeze_predictions_then_score, freeze_prediction_batch_then_score
 
 __all__ = [
     "encode_frozen",
@@ -35,4 +49,17 @@ __all__ = [
     "MockPairUDF",
     "evaluate_predictions",
     "save_audit_json",
+    "adaptive_false_negative_parameters",
+    "adaptive_per_negative_infonce",
+    "saturation_gate",
+    "apply_saturation_gate",
+    "train_calibrator_v3",
+    "fit_oof_probability_calibrator",
+    "fixed_grid_ltt_ucb",
+    "shift_aware_ltt_ucb",
+    "shift_distance",
+    "validate_entity_disjoint",
+    "validate_dataset_dir",
+    "freeze_predictions_then_score",
+    "freeze_prediction_batch_then_score",
 ]

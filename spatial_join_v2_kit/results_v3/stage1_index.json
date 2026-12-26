@@ -1,0 +1,477 @@
+{
+  "title": "Stage 1 experiment artifact index",
+  "protocol": {
+    "seeds": [
+      11,
+      29,
+      47,
+      83,
+      101
+    ],
+    "top_k": 20,
+    "all_results_zero_api": true,
+    "test_predictions_locked_before_scoring": true
+  },
+  "risk_matrix_key_metrics": {
+    "dblp_acm_entity_disjoint": {
+      "calibration_active_seeds": 0,
+      "train_cal_recall_best_mean": 1.0,
+      "fixed_ucb_alpha_0.05": {
+        "candidate_recall": {
+          "mean": 1.0,
+          "sample_std": 0.0
+        },
+        "f1_mock_review_oracle": {
+          "mean": 0.8947649862440423,
+          "sample_std": 0.0012451294883933873
+        },
+        "review_rate_over_full_pair_universe": {
+          "mean": 2.5664541793574055e-05,
+          "sample_std": 1.0336065050275446e-06
+        },
+        "accept_fpr": {
+          "mean": 7.626425943439858e-05,
+          "sample_std": 1.0339518619714432e-06
+        },
+        "reject_fnr": {
+          "mean": 0.005649717514124294,
+          "sample_std": 0.0
+        }
+      },
+      "fixed_ucb_alpha_0.05_thresholds_and_violations": {
+        "tau_l_mean": 0.42000000000000004,
+        "tau_l_sample_std": 0.03464101615137753,
+        "tau_h_mean": 0.968,
+        "tau_h_sample_std": 0.004472135954999534,
+        "review_rate_median": 2.6419381258090937e-05,
+        "review_rate_iqr": 1.8870986612922105e-06,
+        "test_risk_violations_count_over_5": 0
+      },
+      "entity_disjoint": "six pairwise left/right intersections verified 0/0"
+    },
+    "abt_buy_entity_disjoint": {
+      "calibration_active_seeds": 0,
+      "train_cal_recall_best_mean": 1.0,
+      "fixed_ucb_alpha_0.05": {
+        "candidate_recall": {
+          "mean": 0.9893617021276595,
+          "sample_std": 1.2412670766236366e-16
+        },
+        "f1_mock_review_oracle": {
+          "mean": 0.9207920792079209,
+          "sample_std": 1.2412670766236366e-16
+        },
+        "review_rate_over_full_pair_universe": {
+          "mean": 0.017667245035666086,
+          "sample_std": 1.0559524918164252e-05
+        },
+        "accept_fpr": {
+          "mean": 0.00014472338536943057,
+          "sample_std": 0.0
+        },
+        "reject_fnr": {
+          "mean": 0.010638297872340425,
+          "sample_std": 0.0
+        }
+      },
+      "fixed_ucb_alpha_0.05_thresholds_and_violations": {
+        "tau_l_mean": -1.0,
+        "tau_l_sample_std": 0.0,
+        "tau_h_mean": 0.754,
+        "tau_h_sample_std": 0.0054772255750516665,
+        "review_rate_median": 0.01765953344900713,
+        "review_rate_iqr": 1.927896664738818e-05,
+        "test_risk_violations_count_over_5": 0
+      },
+      "entity_disjoint": "six pairwise left/right intersections verified 0/0"
+    },
+    "walmart_amazon_entity_disjoint": {
+      "calibration_active_seeds": 0,
+      "train_cal_recall_best_mean": 1.0,
+      "fixed_ucb_alpha_0.05": {
+        "candidate_recall": {
+          "mean": 1.0,
+          "sample_std": 0.0
+        },
+        "f1_mock_review_oracle": {
+          "mean": 0.9866666666666666,
+          "sample_std": 0.0
+        },
+        "review_rate_over_full_pair_universe": {
+          "mean": 0.0008944346289752649,
+          "sample_std": 2.584689366379523e-07
+        },
+        "accept_fpr": {
+          "mean": 9.438280722783538e-07,
+          "sample_std": 0.0
+        },
+        "reject_fnr": {
+          "mean": 0.0,
+          "sample_std": 0.0
+        }
+      },
+      "fixed_ucb_alpha_0.05_thresholds_and_violations": {
+        "tau_l_mean": -1.0,
+        "tau_l_sample_std": 0.0,
+        "tau_h_mean": 0.852,
+        "tau_h_sample_std": 0.004472135954999583,
+        "review_rate_median": 0.0008942458699525837,
+        "review_rate_iqr": 4.718975567032666e-07,
+        "test_risk_violations_count_over_5": 0
+      },
+      "entity_disjoint": "six pairwise left/right intersections verified 0/0"
+    },
+    "paws_join": {
+      "calibration_active_seeds": 0,
+      "train_cal_recall_best_mean": 1.0,
+      "fixed_ucb_alpha_0.05": {
+        "candidate_recall": {
+          "mean": 1.0,
+          "sample_std": 0.0
+        },
+        "f1_mock_review_oracle": {
+          "mean": 1.0,
+          "sample_std": 0.0
+        },
+        "review_rate_over_full_pair_universe": {
+          "mean": 0.5045180722891566,
+          "sample_std": 0.0
+        },
+        "accept_fpr": {
+          "mean": 0.0,
+          "sample_std": 0.0
+        },
+        "reject_fnr": {
+          "mean": 0.0,
+          "sample_std": 0.0
+        }
+      },
+      "fixed_ucb_alpha_0.05_thresholds_and_violations": {
+        "tau_l_mean": -1.0,
+        "tau_l_sample_std": 0.0,
+        "tau_h_mean": 2.0,
+        "tau_h_sample_std": 0.0,
+        "review_rate_median": 0.5045180722891566,
+        "review_rate_iqr": 0.0,
+        "test_risk_violations_count_over_5": 0
+      },
+      "entity_disjoint": "six pairwise left/right intersections verified 0/0"
+    },
+    "pet_join": {
+      "calibration_active_seeds": 5,
+      "train_cal_recall_best_mean": 0.7363363363363364,
+      "fixed_ucb_alpha_0.05": {
+        "candidate_recall": {
+          "mean": 0.8905405405405405,
+          "sample_std": 0.005371935081080601
+        },
+        "f1_mock_review_oracle": {
+          "mean": 0.9318668827025027,
+          "sample_std": 0.00799697762174366
+        },
+        "review_rate_over_full_pair_universe": {
+          "mean": 0.19894894894894896,
+          "sample_std": 0.15985592957416947
+        },
+        "accept_fpr": {
+          "mean": 0.02012012012012012,
+          "sample_std": 0.011791806662340578
+        },
+        "reject_fnr": {
+          "mean": 0.0006006006006006006,
+          "sample_std": 0.0008224062425002494
+        }
+      },
+      "fixed_ucb_alpha_0.05_thresholds_and_violations": {
+        "tau_l_mean": 0.11200000000000002,
+        "tau_l_sample_std": 0.10034938963441681,
+        "tau_h_mean": 1.1780000000000002,
+        "tau_h_sample_std": 0.45969555142507085,
+        "review_rate_median": 0.14264264264264265,
+        "review_rate_iqr": 0.06156156156156156,
+        "test_risk_violations_count_over_5": 0
+      },
+      "entity_disjoint": "six pairwise left/right intersections verified 0/0"
+    }
+  },
+  "json_files": [
+    {
+      "path": "abt_buy_entity_disjoint/summary.json",
+      "bytes": 181233,
+      "keys": [
+        "dataset",
+        "modality",
+        "protocol",
+        "hyperparameters",
+        "split_audit",
+        "embedding_cache_keys",
+        "top_k",
+        "alphas",
+        "methods",
+        "per_seed",
+        "mean_sample_std",
+        "threshold_mean_sample_std_and_violations"
+      ],
+      "dataset": "abt_buy_entity_disjoint",
+      "per_seed_count": 5,
+      "remote_api_calls": 0
+    },
+    {
+      "path": "calibrator_ablation/abt_buy_entity_disjoint/summary.json",
+      "bytes": 123852,
+      "keys": [
+        "dataset",
+        "protocol",
+        "split_audit",
+        "embedding_cache_keys",
+        "per_seed",
+        "mean_sample_std"
+      ],
+      "dataset": "abt_buy_entity_disjoint",
+      "per_seed_count": 5,
+      "remote_api_calls": 0
+    },
+    {
+      "path": "calibrator_ablation/dblp_acm_entity_disjoint/summary.json",
+      "bytes": 118937,
+      "keys": [
+        "dataset",
+        "protocol",
+        "split_audit",
+        "embedding_cache_keys",
+        "per_seed",
+        "mean_sample_std"
+      ],
+      "dataset": "dblp_acm_entity_disjoint",
+      "per_seed_count": 5,
+      "remote_api_calls": 0
+    },
+    {
+      "path": "calibrator_ablation/paws_join/summary.json",
+      "bytes": 121574,
+      "keys": [
+        "dataset",
+        "protocol",
+        "split_audit",
+        "embedding_cache_keys",
+        "per_seed",
+        "mean_sample_std"
+      ],
+      "dataset": "paws_join",
+      "per_seed_count": 5,
+      "remote_api_calls": 0
+    },
+    {
+      "path": "calibrator_ablation/pet_join/summary.json",
+      "bytes": 145371,
+      "keys": [
+        "dataset",
+        "protocol",
+        "split_audit",
+        "embedding_cache_keys",
+        "per_seed",
+        "mean_sample_std"
+      ],
+      "dataset": "pet_join",
+      "per_seed_count": 5,
+      "remote_api_calls": 0
+    },
+    {
+      "path": "calibrator_ablation/walmart_amazon_entity_disjoint/summary.json",
+      "bytes": 123097,
+      "keys": [
+        "dataset",
+        "protocol",
+        "split_audit",
+        "embedding_cache_keys",
+        "per_seed",
+        "mean_sample_std"
+      ],
+      "dataset": "walmart_amazon_entity_disjoint",
+      "per_seed_count": 5,
+      "remote_api_calls": 0
+    },
+    {
+      "path": "cross_encoder/abt_buy_entity_disjoint/summary.json",
+      "bytes": 12740,
+      "keys": [
+        "protocol",
+        "per_seed",
+        "mean_sample_std"
+      ],
+      "per_seed_count": 5,
+      "remote_api_calls": 0
+    },
+    {
+      "path": "cross_encoder/dblp_acm_entity_disjoint/summary.json",
+      "bytes": 12630,
+      "keys": [
+        "protocol",
+        "per_seed",
+        "mean_sample_std"
+      ],
+      "per_seed_count": 5,
+      "remote_api_calls": 0
+    },
+    {
+      "path": "cross_encoder/paws_join/summary.json",
+      "bytes": 12438,
+      "keys": [
+        "protocol",
+        "per_seed",
+        "mean_sample_std"
+      ],
+      "per_seed_count": 5,
+      "remote_api_calls": 0
+    },
+    {
+      "path": "cross_encoder/summary.json",
+      "bytes": 53674,
+      "keys": [
+        "dblp_acm_entity_disjoint",
+        "abt_buy_entity_disjoint",
+        "walmart_amazon_entity_disjoint",
+        "paws_join"
+      ]
+    },
+    {
+      "path": "cross_encoder/walmart_amazon_entity_disjoint/summary.json",
+      "bytes": 12653,
+      "keys": [
+        "protocol",
+        "per_seed",
+        "mean_sample_std"
+      ],
+      "per_seed_count": 5,
+      "remote_api_calls": 0
+    },
+    {
+      "path": "dblp_acm_entity_disjoint/summary.json",
+      "bytes": 168946,
+      "keys": [
+        "dataset",
+        "modality",
+        "protocol",
+        "hyperparameters",
+        "split_audit",
+        "embedding_cache_keys",
+        "top_k",
+        "alphas",
+        "methods",
+        "per_seed",
+        "mean_sample_std",
+        "threshold_mean_sample_std_and_violations"
+      ],
+      "dataset": "dblp_acm_entity_disjoint",
+      "per_seed_count": 5,
+      "remote_api_calls": 0
+    },
+    {
+      "path": "external_baselines_summary.json",
+      "bytes": 71864,
+      "keys": [
+        "protocol",
+        "cross_encoder_zero_shot_and_limited_finetune",
+        "datasets"
+      ],
+      "remote_api_calls": 0
+    },
+    {
+      "path": "faiss/summary.json",
+      "bytes": 14855,
+      "keys": [
+        "protocol",
+        "synthetic"
+      ],
+      "remote_api_calls": 0
+    },
+    {
+      "path": "faiss_real/summary.json",
+      "bytes": 32270,
+      "keys": [
+        "protocol",
+        "datasets"
+      ],
+      "remote_api_calls": 0
+    },
+    {
+      "path": "paws_join/summary.json",
+      "bytes": 154530,
+      "keys": [
+        "dataset",
+        "modality",
+        "protocol",
+        "hyperparameters",
+        "split_audit",
+        "embedding_cache_keys",
+        "top_k",
+        "alphas",
+        "methods",
+        "per_seed",
+        "mean_sample_std",
+        "threshold_mean_sample_std_and_violations"
+      ],
+      "dataset": "paws_join",
+      "per_seed_count": 5,
+      "remote_api_calls": 0
+    },
+    {
+      "path": "pet_join/summary.json",
+      "bytes": 170748,
+      "keys": [
+        "dataset",
+        "modality",
+        "protocol",
+        "hyperparameters",
+        "split_audit",
+        "embedding_cache_keys",
+        "top_k",
+        "alphas",
+        "methods",
+        "per_seed",
+        "mean_sample_std",
+        "threshold_mean_sample_std_and_violations"
+      ],
+      "dataset": "pet_join",
+      "per_seed_count": 5,
+      "remote_api_calls": 0
+    },
+    {
+      "path": "summary.json",
+      "bytes": 939544,
+      "keys": [
+        "protocol",
+        "datasets"
+      ],
+      "remote_api_calls": 0
+    },
+    {
+      "path": "walmart_amazon_entity_disjoint/summary.json",
+      "bytes": 176030,
+      "keys": [
+        "dataset",
+        "modality",
+        "protocol",
+        "hyperparameters",
+        "split_audit",
+        "embedding_cache_keys",
+        "top_k",
+        "alphas",
+        "methods",
+        "per_seed",
+        "mean_sample_std",
+        "threshold_mean_sample_std_and_violations"
+      ],
+      "dataset": "walmart_amazon_entity_disjoint",
+      "per_seed_count": 5,
+      "remote_api_calls": 0
+    }
+  ],
+  "uncompleted_or_not_claimed": [
+    "Full-set fine-tuning Cross-Encoder: code has been upgraded to all train_fit rows, max 3 epochs, val_select early stopping, and 2e-5 learning rate. The CPU run was interrupted after two DBLP-ACM seeds because the full run exceeded the available execution window. Existing cross_encoder/*.json summaries remain legacy 1-epoch/320-row artifacts and must not be used as the upgraded result.",
+    "Separate BARGAIN/LOTUS implementation: not run. The risk experiment is a local single-agent cascade with a mock review oracle.",
+    "Real-data HNSW candidate recall and closed-world mock-oracle F1 are measured in faiss_real/summary.json for the three full-table ER datasets. PAWS and Pet remain pair-labelled modalities, so their FAISS end-to-end closed-world metrics remain null.",
+    "Legacy hard-coded fn_debiased comparison: included as a strict-inductive train_fit-only negative-pool ablation in calibrator_ablation/*/summary.json.",
+    "Transductive pool ablation: excluded from v3 experiments because it violates the required strict-inductive main protocol."
+  ]
+}

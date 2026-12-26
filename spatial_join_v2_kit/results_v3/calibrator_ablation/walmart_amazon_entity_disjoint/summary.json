@@ -1,0 +1,3517 @@
+{
+  "dataset": "walmart_amazon_entity_disjoint",
+  "protocol": {
+    "split": [
+      "train_fit",
+      "train_cal",
+      "val_select",
+      "test_blind"
+    ],
+    "entity_disjoint": "all six left/right intersections 0/0",
+    "negative_pool_mode": "inductive_strict",
+    "test_blind": "all configurations frozen and SHA-256 hashed before one test_blind.csv read per seed",
+    "top_k": 20,
+    "seeds": [
+      11,
+      29,
+      47,
+      83,
+      101
+    ],
+    "remote_api_calls": 0,
+    "shared_hyperparameters": {
+      "hidden_dim": 64,
+      "epochs": 30,
+      "patience": 5,
+      "top_m_neg": 24,
+      "temperature": 0.12,
+      "dropout": 0.3,
+      "learning_rate": 0.0003,
+      "weight_decay": 0.05,
+      "lambda_reg": 0.5
+    },
+    "configurations": {
+      "raw_encoder": {
+        "train": false
+      },
+      "naive_mlp": {
+        "train": true,
+        "use_residual": false,
+        "adaptive_debias": false
+      },
+      "fixed_negatives": {
+        "train": true,
+        "dynamic_negatives": false
+      },
+      "standard_infonce": {
+        "train": true,
+        "adaptive_debias": false
+      },
+      "legacy_hardcoded_fn_debiased": {
+        "train": true,
+        "legacy_fn_debiased": true
+      },
+      "adaptive_gamma_0.0": {
+        "train": true,
+        "gamma": 0.0
+      },
+      "adaptive_gamma_0.5": {
+        "train": true,
+        "gamma": 0.5
+      },
+      "adaptive_gamma_1.0": {
+        "train": true,
+        "gamma": 1.0
+      },
+      "without_anchor": {
+        "train": true,
+        "use_anchor": false
+      },
+      "without_early_stopping": {
+        "train": true,
+        "early_stopping": false
+      }
+    },
+    "excluded_by_strict_inductive_policy": [
+      "transductive_pool"
+    ]
+  },
+  "split_audit": {
+    "dataset": "walmart_amazon_entity_disjoint",
+    "overlap_checks": {
+      "train_fit/train_cal": {
+        "left_intersection": 0,
+        "right_intersection": 0
+      },
+      "train_fit/val_select": {
+        "left_intersection": 0,
+        "right_intersection": 0
+      },
+      "train_fit/test_blind": {
+        "left_intersection": 0,
+        "right_intersection": 0
+      },
+      "train_cal/val_select": {
+        "left_intersection": 0,
+        "right_intersection": 0
+      },
+      "train_cal/test_blind": {
+        "left_intersection": 0,
+        "right_intersection": 0
+      },
+      "val_select/test_blind": {
+        "left_intersection": 0,
+        "right_intersection": 0
+      }
+    },
+    "nonblind_split_sha256": {
+      "train_fit.csv": "02f260d106f61b47e94d565a3a69baab00bb4ea459ea8a06fa604e5dddbd0a06",
+      "train_cal.csv": "e27d41d70a3b8bcc8de2ebac71f27cba6deeef55a1e4d885543b232b7d309e29",
+      "val_select.csv": "9f59e50abd4798eb6f219f81b380d355455598ea94191e5e0dd78238af9e4a73"
+    },
+    "manifest_protocol": null
+  },
+  "embedding_cache_keys": {
+    "left": "eca5c46c5bb6e981",
+    "right": "9dab4c45a059e1b0"
+  },
+  "per_seed": [
+    {
+      "seed": 11,
+      "calibrator_audit": {
+        "raw_encoder": {
+          "calibration_active": false,
+          "best_epoch": 0,
+          "negative_pool_mode": "inductive_strict",
+          "epochs_run": 0,
+          "raw_encoder_only": true
+        },
+        "naive_mlp": {
+          "negative_pool_mode": "inductive_strict",
+          "negative_pool_left_size": 983,
+          "negative_pool_right_size": 2476,
+          "hard_negatives_per_positive": 24,
+          "dynamic_negatives": true,
+          "adaptive_debias": false,
+          "fn_filter_quantile": null,
+          "fn_filter_quantile_applied_in_dynamic_and_fixed": false,
+          "positive_similarity_mean": 0.9346330165863037,
+          "positive_similarity_std": 0.03149991109967232,
+          "gamma": 0.5,
+          "theta_fn": 0.9188830610364676,
+          "tau_fn": 0.02,
+          "epochs_requested": 30,
+          "epochs_run": 5,
+          "early_stopping": true,
+          "early_stopping_patience": 5,
+          "hidden_dim": 64,
+          "batch_size": 128,
+          "learning_rate": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "dropout": 0.3,
+          "use_residual": false,
+          "use_anchor": true,
+          "gate_epsilon": 0.002,
+          "best_epoch": 0,
+          "monitor_top_k": 10,
+          "train_cal_recall_epoch0": 1.0,
+          "train_cal_recall_best": 1.0,
+          "loss_history": [
+            3.3701645374298095,
+            3.2455565452575685,
+            3.077058458328247,
+            3.0500189781188967,
+            2.9960744857788084
+          ],
+          "calibration_active": false,
+          "raw_recall": 1.0,
+          "calibrated_recall": 1.0,
+          "recall_delta": 0.0,
+          "epsilon": 0.002,
+          "seed": 11
+        },
+        "fixed_negatives": {
+          "negative_pool_mode": "inductive_strict",
+          "negative_pool_left_size": 983,
+          "negative_pool_right_size": 2476,
+          "hard_negatives_per_positive": 24,
+          "dynamic_negatives": false,
+          "adaptive_debias": true,
+          "fn_filter_quantile": null,
+          "fn_filter_quantile_applied_in_dynamic_and_fixed": false,
+          "positive_similarity_mean": 0.9346330165863037,
+          "positive_similarity_std": 0.03149991109967232,
+          "gamma": 0.5,
+          "theta_fn": 0.9188830610364676,
+          "tau_fn": 0.02,
+          "epochs_requested": 30,
+          "epochs_run": 5,
+          "early_stopping": true,
+          "early_stopping_patience": 5,
+          "hidden_dim": 64,
+          "batch_size": 128,
+          "learning_rate": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "dropout": 0.3,
+          "use_residual": true,
+          "use_anchor": true,
+          "gate_epsilon": 0.002,
+          "best_epoch": 0,
+          "monitor_top_k": 10,
+          "train_cal_recall_epoch0": 1.0,
+          "train_cal_recall_best": 1.0,
+          "loss_history": [
+            2.0154805421829223,
+            1.6088150501251222,
+            1.3389591932296754,
+            1.154089665412903,
+            1.0141278624534606
+          ],
+          "calibration_active": false,
+          "raw_recall": 1.0,
+          "calibrated_recall": 1.0,
+          "recall_delta": 0.0,
+          "epsilon": 0.002,
+          "seed": 11
+        },
+        "standard_infonce": {
+          "negative_pool_mode": "inductive_strict",
+          "negative_pool_left_size": 983,
+          "negative_pool_right_size": 2476,
+          "hard_negatives_per_positive": 24,
+          "dynamic_negatives": true,
+          "adaptive_debias": false,
+          "fn_filter_quantile": null,
+          "fn_filter_quantile_applied_in_dynamic_and_fixed": false,
+          "positive_similarity_mean": 0.9346330165863037,
+          "positive_similarity_std": 0.03149991109967232,
+          "gamma": 0.5,
+          "theta_fn": 0.9188830610364676,
+          "tau_fn": 0.02,
+          "epochs_requested": 30,
+          "epochs_run": 5,
+          "early_stopping": true,
+          "early_stopping_patience": 5,
+          "hidden_dim": 64,
+          "batch_size": 128,
+          "learning_rate": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "dropout": 0.3,
+          "use_residual": true,
+          "use_anchor": true,
+          "gate_epsilon": 0.002,
+          "best_epoch": 0,
+          "monitor_top_k": 10,
+          "train_cal_recall_epoch0": 1.0,
+          "train_cal_recall_best": 1.0,
+          "loss_history": [
+            2.1405844688415527,
+            1.7703173637390137,
+            1.5259868621826171,
+            1.3581568241119384,
+            1.2235772371292115
+          ],
+          "calibration_active": false,
+          "raw_recall": 1.0,
+          "calibrated_recall": 1.0,
+          "recall_delta": 0.0,
+          "epsilon": 0.002,
+          "seed": 11
+        },
+        "legacy_hardcoded_fn_debiased": {
+          "train_triplets_or_groups": 613,
+          "hard_negatives_per_pos": 24,
+          "initial_loss": 0.774059,
+          "final_loss": 0.401215,
+          "epochs": 5,
+          "hidden_dim": 64,
+          "dropout": 0.3,
+          "lr": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "early_stopping_patience": 5,
+          "dynamic_negatives": true,
+          "use_residual": true,
+          "negative_pool_mode": "inductive_strict",
+          "negative_pool_left_size": 983,
+          "negative_pool_right_size": 2476,
+          "fn_filter_quantile": null,
+          "fn_filter_quantile_applied_in_dynamic_and_fixed": false,
+          "fn_debiased": true,
+          "skipped_insufficient_neg_groups": 0,
+          "early_stopping": true,
+          "best_epoch": 0,
+          "train_cal_r10_epoch0": 1.0,
+          "train_cal_r10_best": 1.0,
+          "train_cal_r10_history": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "seed": 11,
+          "calibration_active": false
+        },
+        "adaptive_gamma_0.0": {
+          "negative_pool_mode": "inductive_strict",
+          "negative_pool_left_size": 983,
+          "negative_pool_right_size": 2476,
+          "hard_negatives_per_positive": 24,
+          "dynamic_negatives": true,
+          "adaptive_debias": true,
+          "fn_filter_quantile": null,
+          "fn_filter_quantile_applied_in_dynamic_and_fixed": false,
+          "positive_similarity_mean": 0.9346330165863037,
+          "positive_similarity_std": 0.03149991109967232,
+          "gamma": 0.0,
+          "theta_fn": 0.9346330165863037,
+          "tau_fn": 0.02,
+          "epochs_requested": 30,
+          "epochs_run": 5,
+          "early_stopping": true,
+          "early_stopping_patience": 5,
+          "hidden_dim": 64,
+          "batch_size": 128,
+          "learning_rate": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "dropout": 0.3,
+          "use_residual": true,
+          "use_anchor": true,
+          "gate_epsilon": 0.002,
+          "best_epoch": 0,
+          "monitor_top_k": 10,
+          "train_cal_recall_epoch0": 1.0,
+          "train_cal_recall_best": 1.0,
+          "loss_history": [
+            2.059040927886963,
+            1.6714560031890868,
+            1.4135812759399413,
+            1.2360064268112183,
+            1.0999333620071412
+          ],
+          "calibration_active": false,
+          "raw_recall": 1.0,
+          "calibrated_recall": 1.0,
+          "recall_delta": 0.0,
+          "epsilon": 0.002,
+          "seed": 11
+        },
+        "adaptive_gamma_0.5": {
+          "negative_pool_mode": "inductive_strict",
+          "negative_pool_left_size": 983,
+          "negative_pool_right_size": 2476,
+          "hard_negatives_per_positive": 24,
+          "dynamic_negatives": true,
+          "adaptive_debias": true,
+          "fn_filter_quantile": null,
+          "fn_filter_quantile_applied_in_dynamic_and_fixed": false,
+          "positive_similarity_mean": 0.9346330165863037,
+          "positive_similarity_std": 0.03149991109967232,
+          "gamma": 0.5,
+          "theta_fn": 0.9188830610364676,
+          "tau_fn": 0.02,
+          "epochs_requested": 30,
+          "epochs_run": 5,
+          "early_stopping": true,
+          "early_stopping_patience": 5,
+          "hidden_dim": 64,
+          "batch_size": 128,
+          "learning_rate": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "dropout": 0.3,
+          "use_residual": true,
+          "use_anchor": true,
+          "gate_epsilon": 0.002,
+          "best_epoch": 0,
+          "monitor_top_k": 10,
+          "train_cal_recall_epoch0": 1.0,
+          "train_cal_recall_best": 1.0,
+          "loss_history": [
+            2.0154805421829223,
+            1.621020245552063,
+            1.3580132246017456,
+            1.1768746376037598,
+            1.0402233123779296
+          ],
+          "calibration_active": false,
+          "raw_recall": 1.0,
+          "calibrated_recall": 1.0,
+          "recall_delta": 0.0,
+          "epsilon": 0.002,
+          "seed": 11
+        },
+        "adaptive_gamma_1.0": {
+          "negative_pool_mode": "inductive_strict",
+          "negative_pool_left_size": 983,
+          "negative_pool_right_size": 2476,
+          "hard_negatives_per_positive": 24,
+          "dynamic_negatives": true,
+          "adaptive_debias": true,
+          "fn_filter_quantile": null,
+          "fn_filter_quantile_applied_in_dynamic_and_fixed": false,
+          "positive_similarity_mean": 0.9346330165863037,
+          "positive_similarity_std": 0.03149991109967232,
+          "gamma": 1.0,
+          "theta_fn": 0.9031331054866314,
+          "tau_fn": 0.02,
+          "epochs_requested": 30,
+          "epochs_run": 5,
+          "early_stopping": true,
+          "early_stopping_patience": 5,
+          "hidden_dim": 64,
+          "batch_size": 128,
+          "learning_rate": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "dropout": 0.3,
+          "use_residual": true,
+          "use_anchor": true,
+          "gate_epsilon": 0.002,
+          "best_epoch": 0,
+          "monitor_top_k": 10,
+          "train_cal_recall_epoch0": 1.0,
+          "train_cal_recall_best": 1.0,
+          "loss_history": [
+            1.9583871126174928,
+            1.557381010055542,
+            1.2895981311798095,
+            1.1055220365524292,
+            0.9690309882164001
+          ],
+          "calibration_active": false,
+          "raw_recall": 1.0,
+          "calibrated_recall": 1.0,
+          "recall_delta": 0.0,
+          "epsilon": 0.002,
+          "seed": 11
+        },
+        "without_anchor": {
+          "negative_pool_mode": "inductive_strict",
+          "negative_pool_left_size": 983,
+          "negative_pool_right_size": 2476,
+          "hard_negatives_per_positive": 24,
+          "dynamic_negatives": true,
+          "adaptive_debias": true,
+          "fn_filter_quantile": null,
+          "fn_filter_quantile_applied_in_dynamic_and_fixed": false,
+          "positive_similarity_mean": 0.9346330165863037,
+          "positive_similarity_std": 0.03149991109967232,
+          "gamma": 0.5,
+          "theta_fn": 0.9188830610364676,
+          "tau_fn": 0.02,
+          "epochs_requested": 30,
+          "epochs_run": 5,
+          "early_stopping": true,
+          "early_stopping_patience": 5,
+          "hidden_dim": 64,
+          "batch_size": 128,
+          "learning_rate": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "dropout": 0.3,
+          "use_residual": true,
+          "use_anchor": false,
+          "gate_epsilon": 0.002,
+          "best_epoch": 0,
+          "monitor_top_k": 10,
+          "train_cal_recall_epoch0": 1.0,
+          "train_cal_recall_best": 1.0,
+          "loss_history": [
+            2.0153791904449463,
+            1.6206251621246337,
+            1.3574751138687133,
+            1.1762127161026001,
+            1.0394721984863282
+          ],
+          "calibration_active": false,
+          "raw_recall": 1.0,
+          "calibrated_recall": 1.0,
+          "recall_delta": 0.0,
+          "epsilon": 0.002,
+          "seed": 11
+        },
+        "without_early_stopping": {
+          "negative_pool_mode": "inductive_strict",
+          "negative_pool_left_size": 983,
+          "negative_pool_right_size": 2476,
+          "hard_negatives_per_positive": 24,
+          "dynamic_negatives": true,
+          "adaptive_debias": true,
+          "fn_filter_quantile": null,
+          "fn_filter_quantile_applied_in_dynamic_and_fixed": false,
+          "positive_similarity_mean": 0.9346330165863037,
+          "positive_similarity_std": 0.03149991109967232,
+          "gamma": 0.5,
+          "theta_fn": 0.9188830610364676,
+          "tau_fn": 0.02,
+          "epochs_requested": 30,
+          "epochs_run": 30,
+          "early_stopping": false,
+          "early_stopping_patience": 5,
+          "hidden_dim": 64,
+          "batch_size": 128,
+          "learning_rate": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "dropout": 0.3,
+          "use_residual": true,
+          "use_anchor": true,
+          "gate_epsilon": 0.002,
+          "best_epoch": 0,
+          "monitor_top_k": 10,
+          "train_cal_recall_epoch0": 1.0,
+          "train_cal_recall_best": 1.0,
+          "loss_history": [
+            2.0154805421829223,
+            1.621020245552063,
+            1.3580132246017456,
+            1.1768746376037598,
+            1.0402233123779296,
+            0.9539307475090026,
+            0.9096695899963378,
+            0.8700790047645569,
+            0.8501242280006409,
+            0.8182782769203186,
+            0.8097382664680481,
+            0.8032136678695678,
+            0.7911988735198975,
+            0.7690928339958191,
+            0.7498802065849304,
+            0.7562028765678406,
+            0.7364225029945374,
+            0.7300908207893372,
+            0.7218552947044372,
+            0.7146499037742615,
+            0.7154109120368958,
+            0.6873745918273926,
+            0.6812361121177674,
+            0.6805816888809204,
+            0.6587674856185913,
+            0.6574670076370239,
+            0.6721513152122498,
+            0.6412533760070801,
+            0.6445194602012634,
+            0.6501455783843995
+          ],
+          "calibration_active": false,
+          "raw_recall": 1.0,
+          "calibrated_recall": 1.0,
+          "recall_delta": 0.0,
+          "epsilon": 0.002,
+          "seed": 11
+        }
+      },
+      "val_candidate_recall_at_k": {
+        "raw_encoder": {
+          "1": 0.8518518518518519,
+          "3": 0.9925925925925926,
+          "5": 0.9925925925925926,
+          "10": 1.0,
+          "20": 1.0
+        },
+        "naive_mlp": {
+          "1": 0.8518518518518519,
+          "3": 0.9925925925925926,
+          "5": 0.9925925925925926,
+          "10": 1.0,
+          "20": 1.0
+        },
+        "fixed_negatives": {
+          "1": 0.8518518518518519,
+          "3": 0.9925925925925926,
+          "5": 0.9925925925925926,
+          "10": 1.0,
+          "20": 1.0
+        },
+        "standard_infonce": {
+          "1": 0.8518518518518519,
+          "3": 0.9925925925925926,
+          "5": 0.9925925925925926,
+          "10": 1.0,
+          "20": 1.0
+        },
+        "legacy_hardcoded_fn_debiased": {
+          "1": 0.8518518518518519,
+          "3": 0.9925925925925926,
+          "5": 0.9925925925925926,
+          "10": 1.0,
+          "20": 1.0
+        },
+        "adaptive_gamma_0.0": {
+          "1": 0.8518518518518519,
+          "3": 0.9925925925925926,
+          "5": 0.9925925925925926,
+          "10": 1.0,
+          "20": 1.0
+        },
+        "adaptive_gamma_0.5": {
+          "1": 0.8518518518518519,
+          "3": 0.9925925925925926,
+          "5": 0.9925925925925926,
+          "10": 1.0,
+          "20": 1.0
+        },
+        "adaptive_gamma_1.0": {
+          "1": 0.8518518518518519,
+          "3": 0.9925925925925926,
+          "5": 0.9925925925925926,
+          "10": 1.0,
+          "20": 1.0
+        },
+        "without_anchor": {
+          "1": 0.8518518518518519,
+          "3": 0.9925925925925926,
+          "5": 0.9925925925925926,
+          "10": 1.0,
+          "20": 1.0
+        },
+        "without_early_stopping": {
+          "1": 0.8518518518518519,
+          "3": 0.9925925925925926,
+          "5": 0.9925925925925926,
+          "10": 1.0,
+          "20": 1.0
+        }
+      },
+      "test_candidate_recall_at_k": {
+        "raw_encoder": {
+          "candidate_recall_at_k": {
+            "1": 0.6756756756756757,
+            "3": 0.8783783783783784,
+            "5": 0.9324324324324325,
+            "10": 0.972972972972973,
+            "20": 1.0
+          },
+          "prediction_sha256": "d183d9808d6c113a37853a7f50b425ba9fd8bca5a51f5f32d6a2231890924048",
+          "prediction_jsonl": "G:\\gra2\\spatial_join_v2_kit\\results_v3\\calibrator_ablation\\walmart_amazon_entity_disjoint\\seed_11\\raw_encoder.jsonl",
+          "calibration_active": false
+        },
+        "naive_mlp": {
+          "candidate_recall_at_k": {
+            "1": 0.6756756756756757,
+            "3": 0.8783783783783784,
+            "5": 0.9324324324324325,
+            "10": 0.972972972972973,
+            "20": 1.0
+          },
+          "prediction_sha256": "d183d9808d6c113a37853a7f50b425ba9fd8bca5a51f5f32d6a2231890924048",
+          "prediction_jsonl": "G:\\gra2\\spatial_join_v2_kit\\results_v3\\calibrator_ablation\\walmart_amazon_entity_disjoint\\seed_11\\naive_mlp.jsonl",
+          "calibration_active": false
+        },
+        "fixed_negatives": {
+          "candidate_recall_at_k": {
+            "1": 0.6756756756756757,
+            "3": 0.8783783783783784,
+            "5": 0.9324324324324325,
+            "10": 0.972972972972973,
+            "20": 1.0
+          },
+          "prediction_sha256": "d183d9808d6c113a37853a7f50b425ba9fd8bca5a51f5f32d6a2231890924048",
+          "prediction_jsonl": "G:\\gra2\\spatial_join_v2_kit\\results_v3\\calibrator_ablation\\walmart_amazon_entity_disjoint\\seed_11\\fixed_negatives.jsonl",
+          "calibration_active": false
+        },
+        "standard_infonce": {
+          "candidate_recall_at_k": {
+            "1": 0.6756756756756757,
+            "3": 0.8783783783783784,
+            "5": 0.9324324324324325,
+            "10": 0.972972972972973,
+            "20": 1.0
+          },
+          "prediction_sha256": "d183d9808d6c113a37853a7f50b425ba9fd8bca5a51f5f32d6a2231890924048",
+          "prediction_jsonl": "G:\\gra2\\spatial_join_v2_kit\\results_v3\\calibrator_ablation\\walmart_amazon_entity_disjoint\\seed_11\\standard_infonce.jsonl",
+          "calibration_active": false
+        },
+        "legacy_hardcoded_fn_debiased": {
+          "candidate_recall_at_k": {
+            "1": 0.6756756756756757,
+            "3": 0.8783783783783784,
+            "5": 0.9324324324324325,
+            "10": 0.972972972972973,
+            "20": 1.0
+          },
+          "prediction_sha256": "d183d9808d6c113a37853a7f50b425ba9fd8bca5a51f5f32d6a2231890924048",
+          "prediction_jsonl": "G:\\gra2\\spatial_join_v2_kit\\results_v3\\calibrator_ablation\\walmart_amazon_entity_disjoint\\seed_11\\legacy_hardcoded_fn_debiased.jsonl",
+          "calibration_active": false
+        },
+        "adaptive_gamma_0.0": {
+          "candidate_recall_at_k": {
+            "1": 0.6756756756756757,
+            "3": 0.8783783783783784,
+            "5": 0.9324324324324325,
+            "10": 0.972972972972973,
+            "20": 1.0
+          },
+          "prediction_sha256": "d183d9808d6c113a37853a7f50b425ba9fd8bca5a51f5f32d6a2231890924048",
+          "prediction_jsonl": "G:\\gra2\\spatial_join_v2_kit\\results_v3\\calibrator_ablation\\walmart_amazon_entity_disjoint\\seed_11\\adaptive_gamma_0.0.jsonl",
+          "calibration_active": false
+        },
+        "adaptive_gamma_0.5": {
+          "candidate_recall_at_k": {
+            "1": 0.6756756756756757,
+            "3": 0.8783783783783784,
+            "5": 0.9324324324324325,
+            "10": 0.972972972972973,
+            "20": 1.0
+          },
+          "prediction_sha256": "d183d9808d6c113a37853a7f50b425ba9fd8bca5a51f5f32d6a2231890924048",
+          "prediction_jsonl": "G:\\gra2\\spatial_join_v2_kit\\results_v3\\calibrator_ablation\\walmart_amazon_entity_disjoint\\seed_11\\adaptive_gamma_0.5.jsonl",
+          "calibration_active": false
+        },
+        "adaptive_gamma_1.0": {
+          "candidate_recall_at_k": {
+            "1": 0.6756756756756757,
+            "3": 0.8783783783783784,
+            "5": 0.9324324324324325,
+            "10": 0.972972972972973,
+            "20": 1.0
+          },
+          "prediction_sha256": "d183d9808d6c113a37853a7f50b425ba9fd8bca5a51f5f32d6a2231890924048",
+          "prediction_jsonl": "G:\\gra2\\spatial_join_v2_kit\\results_v3\\calibrator_ablation\\walmart_amazon_entity_disjoint\\seed_11\\adaptive_gamma_1.0.jsonl",
+          "calibration_active": false
+        },
+        "without_anchor": {
+          "candidate_recall_at_k": {
+            "1": 0.6756756756756757,
+            "3": 0.8783783783783784,
+            "5": 0.9324324324324325,
+            "10": 0.972972972972973,
+            "20": 1.0
+          },
+          "prediction_sha256": "d183d9808d6c113a37853a7f50b425ba9fd8bca5a51f5f32d6a2231890924048",
+          "prediction_jsonl": "G:\\gra2\\spatial_join_v2_kit\\results_v3\\calibrator_ablation\\walmart_amazon_entity_disjoint\\seed_11\\without_anchor.jsonl",
+          "calibration_active": false
+        },
+        "without_early_stopping": {
+          "candidate_recall_at_k": {
+            "1": 0.6756756756756757,
+            "3": 0.8783783783783784,
+            "5": 0.9324324324324325,
+            "10": 0.972972972972973,
+            "20": 1.0
+          },
+          "prediction_sha256": "d183d9808d6c113a37853a7f50b425ba9fd8bca5a51f5f32d6a2231890924048",
+          "prediction_jsonl": "G:\\gra2\\spatial_join_v2_kit\\results_v3\\calibrator_ablation\\walmart_amazon_entity_disjoint\\seed_11\\without_early_stopping.jsonl",
+          "calibration_active": false
+        }
+      }
+    },
+    {
+      "seed": 29,
+      "calibrator_audit": {
+        "raw_encoder": {
+          "calibration_active": false,
+          "best_epoch": 0,
+          "negative_pool_mode": "inductive_strict",
+          "epochs_run": 0,
+          "raw_encoder_only": true
+        },
+        "naive_mlp": {
+          "negative_pool_mode": "inductive_strict",
+          "negative_pool_left_size": 983,
+          "negative_pool_right_size": 2476,
+          "hard_negatives_per_positive": 24,
+          "dynamic_negatives": true,
+          "adaptive_debias": false,
+          "fn_filter_quantile": null,
+          "fn_filter_quantile_applied_in_dynamic_and_fixed": false,
+          "positive_similarity_mean": 0.9346330165863037,
+          "positive_similarity_std": 0.03149991109967232,
+          "gamma": 0.5,
+          "theta_fn": 0.9188830610364676,
+          "tau_fn": 0.02,
+          "epochs_requested": 30,
+          "epochs_run": 5,
+          "early_stopping": true,
+          "early_stopping_patience": 5,
+          "hidden_dim": 64,
+          "batch_size": 128,
+          "learning_rate": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "dropout": 0.3,
+          "use_residual": false,
+          "use_anchor": true,
+          "gate_epsilon": 0.002,
+          "best_epoch": 0,
+          "monitor_top_k": 10,
+          "train_cal_recall_epoch0": 1.0,
+          "train_cal_recall_best": 1.0,
+          "loss_history": [
+            3.4062042236328125,
+            3.2430268287658692,
+            3.178659725189209,
+            3.145037031173706,
+            3.0822423934936523
+          ],
+          "calibration_active": false,
+          "raw_recall": 1.0,
+          "calibrated_recall": 0.9928571428571429,
+          "recall_delta": -0.0071428571428571175,
+          "epsilon": 0.002,
+          "seed": 29
+        },
+        "fixed_negatives": {
+          "negative_pool_mode": "inductive_strict",
+          "negative_pool_left_size": 983,
+          "negative_pool_right_size": 2476,
+          "hard_negatives_per_positive": 24,
+          "dynamic_negatives": false,
+          "adaptive_debias": true,
+          "fn_filter_quantile": null,
+          "fn_filter_quantile_applied_in_dynamic_and_fixed": false,
+          "positive_similarity_mean": 0.9346330165863037,
+          "positive_similarity_std": 0.03149991109967232,
+          "gamma": 0.5,
+          "theta_fn": 0.9188830610364676,
+          "tau_fn": 0.02,
+          "epochs_requested": 30,
+          "epochs_run": 5,
+          "early_stopping": true,
+          "early_stopping_patience": 5,
+          "hidden_dim": 64,
+          "batch_size": 128,
+          "learning_rate": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "dropout": 0.3,
+          "use_residual": true,
+          "use_anchor": true,
+          "gate_epsilon": 0.002,
+          "best_epoch": 0,
+          "monitor_top_k": 10,
+          "train_cal_recall_epoch0": 1.0,
+          "train_cal_recall_best": 1.0,
+          "loss_history": [
+            1.996742558479309,
+            1.5937031269073487,
+            1.3408035278320312,
+            1.1460959672927857,
+            1.0098217010498047
+          ],
+          "calibration_active": false,
+          "raw_recall": 1.0,
+          "calibrated_recall": 1.0,
+          "recall_delta": 0.0,
+          "epsilon": 0.002,
+          "seed": 29
+        },
+        "standard_infonce": {
+          "negative_pool_mode": "inductive_strict",
+          "negative_pool_left_size": 983,
+          "negative_pool_right_size": 2476,
+          "hard_negatives_per_positive": 24,
+          "dynamic_negatives": true,
+          "adaptive_debias": false,
+          "fn_filter_quantile": null,
+          "fn_filter_quantile_applied_in_dynamic_and_fixed": false,
+          "positive_similarity_mean": 0.9346330165863037,
+          "positive_similarity_std": 0.03149991109967232,
+          "gamma": 0.5,
+          "theta_fn": 0.9188830610364676,
+          "tau_fn": 0.02,
+          "epochs_requested": 30,
+          "epochs_run": 5,
+          "early_stopping": true,
+          "early_stopping_patience": 5,
+          "hidden_dim": 64,
+          "batch_size": 128,
+          "learning_rate": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "dropout": 0.3,
+          "use_residual": true,
+          "use_anchor": true,
+          "gate_epsilon": 0.002,
+          "best_epoch": 0,
+          "monitor_top_k": 10,
+          "train_cal_recall_epoch0": 1.0,
+          "train_cal_recall_best": 1.0,
+          "loss_history": [
+            2.122646713256836,
+            1.7575315237045288,
+            1.5236032485961915,
+            1.345270323753357,
+            1.2196380376815796
+          ],
+          "calibration_active": false,
+          "raw_recall": 1.0,
+          "calibrated_recall": 1.0,
+          "recall_delta": 0.0,
+          "epsilon": 0.002,
+          "seed": 29
+        },
+        "legacy_hardcoded_fn_debiased": {
+          "train_triplets_or_groups": 613,
+          "hard_negatives_per_pos": 24,
+          "initial_loss": 0.765882,
+          "final_loss": 0.399833,
+          "epochs": 5,
+          "hidden_dim": 64,
+          "dropout": 0.3,
+          "lr": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "early_stopping_patience": 5,
+          "dynamic_negatives": true,
+          "use_residual": true,
+          "negative_pool_mode": "inductive_strict",
+          "negative_pool_left_size": 983,
+          "negative_pool_right_size": 2476,
+          "fn_filter_quantile": null,
+          "fn_filter_quantile_applied_in_dynamic_and_fixed": false,
+          "fn_debiased": true,
+          "skipped_insufficient_neg_groups": 0,
+          "early_stopping": true,
+          "best_epoch": 0,
+          "train_cal_r10_epoch0": 1.0,
+          "train_cal_r10_best": 1.0,
+          "train_cal_r10_history": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "seed": 29,
+          "calibration_active": false
+        },
+        "adaptive_gamma_0.0": {
+          "negative_pool_mode": "inductive_strict",
+          "negative_pool_left_size": 983,
+          "negative_pool_right_size": 2476,
+          "hard_negatives_per_positive": 24,
+          "dynamic_negatives": true,
+          "adaptive_debias": true,
+          "fn_filter_quantile": null,
+          "fn_filter_quantile_applied_in_dynamic_and_fixed": false,
+          "positive_similarity_mean": 0.9346330165863037,
+          "positive_similarity_std": 0.03149991109967232,
+          "gamma": 0.0,
+          "theta_fn": 0.9346330165863037,
+          "tau_fn": 0.02,
+          "epochs_requested": 30,
+          "epochs_run": 5,
+          "early_stopping": true,
+          "early_stopping_patience": 5,
+          "hidden_dim": 64,
+          "batch_size": 128,
+          "learning_rate": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "dropout": 0.3,
+          "use_residual": true,
+          "use_anchor": true,
+          "gate_epsilon": 0.002,
+          "best_epoch": 0,
+          "monitor_top_k": 10,
+          "train_cal_recall_epoch0": 1.0,
+          "train_cal_recall_best": 1.0,
+          "loss_history": [
+            2.0407588481903076,
+            1.6572853565216064,
+            1.4135536670684814,
+            1.2259537696838378,
+            1.0950042486190796
+          ],
+          "calibration_active": false,
+          "raw_recall": 1.0,
+          "calibrated_recall": 1.0,
+          "recall_delta": 0.0,
+          "epsilon": 0.002,
+          "seed": 29
+        },
+        "adaptive_gamma_0.5": {
+          "negative_pool_mode": "inductive_strict",
+          "negative_pool_left_size": 983,
+          "negative_pool_right_size": 2476,
+          "hard_negatives_per_positive": 24,
+          "dynamic_negatives": true,
+          "adaptive_debias": true,
+          "fn_filter_quantile": null,
+          "fn_filter_quantile_applied_in_dynamic_and_fixed": false,
+          "positive_similarity_mean": 0.9346330165863037,
+          "positive_similarity_std": 0.03149991109967232,
+          "gamma": 0.5,
+          "theta_fn": 0.9188830610364676,
+          "tau_fn": 0.02,
+          "epochs_requested": 30,
+          "epochs_run": 5,
+          "early_stopping": true,
+          "early_stopping_patience": 5,
+          "hidden_dim": 64,
+          "batch_size": 128,
+          "learning_rate": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "dropout": 0.3,
+          "use_residual": true,
+          "use_anchor": true,
+          "gate_epsilon": 0.002,
+          "best_epoch": 0,
+          "monitor_top_k": 10,
+          "train_cal_recall_epoch0": 1.0,
+          "train_cal_recall_best": 1.0,
+          "loss_history": [
+            1.996742558479309,
+            1.6062469720840453,
+            1.3585578680038453,
+            1.167384886741638,
+            1.0347212076187133
+          ],
+          "calibration_active": false,
+          "raw_recall": 1.0,
+          "calibrated_recall": 1.0,
+          "recall_delta": 0.0,
+          "epsilon": 0.002,
+          "seed": 29
+        },
+        "adaptive_gamma_1.0": {
+          "negative_pool_mode": "inductive_strict",
+          "negative_pool_left_size": 983,
+          "negative_pool_right_size": 2476,
+          "hard_negatives_per_positive": 24,
+          "dynamic_negatives": true,
+          "adaptive_debias": true,
+          "fn_filter_quantile": null,
+          "fn_filter_quantile_applied_in_dynamic_and_fixed": false,
+          "positive_similarity_mean": 0.9346330165863037,
+          "positive_similarity_std": 0.03149991109967232,
+          "gamma": 1.0,
+          "theta_fn": 0.9031331054866314,
+          "tau_fn": 0.02,
+          "epochs_requested": 30,
+          "epochs_run": 5,
+          "early_stopping": true,
+          "early_stopping_patience": 5,
+          "hidden_dim": 64,
+          "batch_size": 128,
+          "learning_rate": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "dropout": 0.3,
+          "use_residual": true,
+          "use_anchor": true,
+          "gate_epsilon": 0.002,
+          "best_epoch": 0,
+          "monitor_top_k": 10,
+          "train_cal_recall_epoch0": 1.0,
+          "train_cal_recall_best": 1.0,
+          "loss_history": [
+            1.9392696857452392,
+            1.542168426513672,
+            1.2907046318054198,
+            1.096746063232422,
+            0.9624451994895935
+          ],
+          "calibration_active": false,
+          "raw_recall": 1.0,
+          "calibrated_recall": 1.0,
+          "recall_delta": 0.0,
+          "epsilon": 0.002,
+          "seed": 29
+        },
+        "without_anchor": {
+          "negative_pool_mode": "inductive_strict",
+          "negative_pool_left_size": 983,
+          "negative_pool_right_size": 2476,
+          "hard_negatives_per_positive": 24,
+          "dynamic_negatives": true,
+          "adaptive_debias": true,
+          "fn_filter_quantile": null,
+          "fn_filter_quantile_applied_in_dynamic_and_fixed": false,
+          "positive_similarity_mean": 0.9346330165863037,
+          "positive_similarity_std": 0.03149991109967232,
+          "gamma": 0.5,
+          "theta_fn": 0.9188830610364676,
+          "tau_fn": 0.02,
+          "epochs_requested": 30,
+          "epochs_run": 5,
+          "early_stopping": true,
+          "early_stopping_patience": 5,
+          "hidden_dim": 64,
+          "batch_size": 128,
+          "learning_rate": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "dropout": 0.3,
+          "use_residual": true,
+          "use_anchor": false,
+          "gate_epsilon": 0.002,
+          "best_epoch": 0,
+          "monitor_top_k": 10,
+          "train_cal_recall_epoch0": 1.0,
+          "train_cal_recall_best": 1.0,
+          "loss_history": [
+            1.9966363430023193,
+            1.6058562517166137,
+            1.3580727577209473,
+            1.166816735267639,
+            1.0339075803756714
+          ],
+          "calibration_active": false,
+          "raw_recall": 1.0,
+          "calibrated_recall": 1.0,
+          "recall_delta": 0.0,
+          "epsilon": 0.002,
+          "seed": 29
+        },
+        "without_early_stopping": {
+          "negative_pool_mode": "inductive_strict",
+          "negative_pool_left_size": 983,
+          "negative_pool_right_size": 2476,
+          "hard_negatives_per_positive": 24,
+          "dynamic_negatives": true,
+          "adaptive_debias": true,
+          "fn_filter_quantile": null,
+          "fn_filter_quantile_applied_in_dynamic_and_fixed": false,
+          "positive_similarity_mean": 0.9346330165863037,
+          "positive_similarity_std": 0.03149991109967232,
+          "gamma": 0.5,
+          "theta_fn": 0.9188830610364676,
+          "tau_fn": 0.02,
+          "epochs_requested": 30,
+          "epochs_run": 30,
+          "early_stopping": false,
+          "early_stopping_patience": 5,
+          "hidden_dim": 64,
+          "batch_size": 128,
+          "learning_rate": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "dropout": 0.3,
+          "use_residual": true,
+          "use_anchor": true,
+          "gate_epsilon": 0.002,
+          "best_epoch": 0,
+          "monitor_top_k": 10,
+          "train_cal_recall_epoch0": 1.0,
+          "train_cal_recall_best": 1.0,
+          "loss_history": [
+            1.996742558479309,
+            1.6062469720840453,
+            1.3585578680038453,
+            1.167384886741638,
+            1.0347212076187133,
+            0.9424694180488586,
+            0.8990107655525208,
+            0.8635849714279175,
+            0.8244851469993592,
+            0.8415731549263,
+            0.8028946995735169,
+            0.8093809008598327,
+            0.790542483329773,
+            0.7658885478973388,
+            0.7657064318656921,
+            0.7436346769332886,
+            0.7513239026069641,
+            0.7639335870742798,
+            0.7412076830863953,
+            0.7181499361991882,
+            0.698017704486847,
+            0.6926914930343628,
+            0.6780363917350769,
+            0.6939087152481079,
+            0.6873069405555725,
+            0.6700304269790649,
+            0.6623773574829102,
+            0.6776928901672363,
+            0.6456201672554016,
+            0.6646987915039062
+          ],
+          "calibration_active": false,
+          "raw_recall": 1.0,
+          "calibrated_recall": 1.0,
+          "recall_delta": 0.0,
+          "epsilon": 0.002,
+          "seed": 29
+        }
+      },
+      "val_candidate_recall_at_k": {
+        "raw_encoder": {
+          "1": 0.8518518518518519,
+          "3": 0.9925925925925926,
+          "5": 0.9925925925925926,
+          "10": 1.0,
+          "20": 1.0
+        },
+        "naive_mlp": {
+          "1": 0.8518518518518519,
+          "3": 0.9925925925925926,
+          "5": 0.9925925925925926,
+          "10": 1.0,
+          "20": 1.0
+        },
+        "fixed_negatives": {
+          "1": 0.8518518518518519,
+          "3": 0.9925925925925926,
+          "5": 0.9925925925925926,
+          "10": 1.0,
+          "20": 1.0
+        },
+        "standard_infonce": {
+          "1": 0.8518518518518519,
+          "3": 0.9925925925925926,
+          "5": 0.9925925925925926,
+          "10": 1.0,
+          "20": 1.0
+        },
+        "legacy_hardcoded_fn_debiased": {
+          "1": 0.8518518518518519,
+          "3": 0.9925925925925926,
+          "5": 0.9925925925925926,
+          "10": 1.0,
+          "20": 1.0
+        },
+        "adaptive_gamma_0.0": {
+          "1": 0.8518518518518519,
+          "3": 0.9925925925925926,
+          "5": 0.9925925925925926,
+          "10": 1.0,
+          "20": 1.0
+        },
+        "adaptive_gamma_0.5": {
+          "1": 0.8518518518518519,
+          "3": 0.9925925925925926,
+          "5": 0.9925925925925926,
+          "10": 1.0,
+          "20": 1.0
+        },
+        "adaptive_gamma_1.0": {
+          "1": 0.8518518518518519,
+          "3": 0.9925925925925926,
+          "5": 0.9925925925925926,
+          "10": 1.0,
+          "20": 1.0
+        },
+        "without_anchor": {
+          "1": 0.8518518518518519,
+          "3": 0.9925925925925926,
+          "5": 0.9925925925925926,
+          "10": 1.0,
+          "20": 1.0
+        },
+        "without_early_stopping": {
+          "1": 0.8518518518518519,
+          "3": 0.9925925925925926,
+          "5": 0.9925925925925926,
+          "10": 1.0,
+          "20": 1.0
+        }
+      },
+      "test_candidate_recall_at_k": {
+        "raw_encoder": {
+          "candidate_recall_at_k": {
+            "1": 0.6756756756756757,
+            "3": 0.8783783783783784,
+            "5": 0.9324324324324325,
+            "10": 0.972972972972973,
+            "20": 1.0
+          },
+          "prediction_sha256": "d183d9808d6c113a37853a7f50b425ba9fd8bca5a51f5f32d6a2231890924048",
+          "prediction_jsonl": "G:\\gra2\\spatial_join_v2_kit\\results_v3\\calibrator_ablation\\walmart_amazon_entity_disjoint\\seed_29\\raw_encoder.jsonl",
+          "calibration_active": false
+        },
+        "naive_mlp": {
+          "candidate_recall_at_k": {
+            "1": 0.6756756756756757,
+            "3": 0.8783783783783784,
+            "5": 0.9324324324324325,
+            "10": 0.972972972972973,
+            "20": 1.0
+          },
+          "prediction_sha256": "d183d9808d6c113a37853a7f50b425ba9fd8bca5a51f5f32d6a2231890924048",
+          "prediction_jsonl": "G:\\gra2\\spatial_join_v2_kit\\results_v3\\calibrator_ablation\\walmart_amazon_entity_disjoint\\seed_29\\naive_mlp.jsonl",
+          "calibration_active": false
+        },
+        "fixed_negatives": {
+          "candidate_recall_at_k": {
+            "1": 0.6756756756756757,
+            "3": 0.8783783783783784,
+            "5": 0.9324324324324325,
+            "10": 0.972972972972973,
+            "20": 1.0
+          },
+          "prediction_sha256": "d183d9808d6c113a37853a7f50b425ba9fd8bca5a51f5f32d6a2231890924048",
+          "prediction_jsonl": "G:\\gra2\\spatial_join_v2_kit\\results_v3\\calibrator_ablation\\walmart_amazon_entity_disjoint\\seed_29\\fixed_negatives.jsonl",
+          "calibration_active": false
+        },
+        "standard_infonce": {
+          "candidate_recall_at_k": {
+            "1": 0.6756756756756757,
+            "3": 0.8783783783783784,
+            "5": 0.9324324324324325,
+            "10": 0.972972972972973,
+            "20": 1.0
+          },
+          "prediction_sha256": "d183d9808d6c113a37853a7f50b425ba9fd8bca5a51f5f32d6a2231890924048",
+          "prediction_jsonl": "G:\\gra2\\spatial_join_v2_kit\\results_v3\\calibrator_ablation\\walmart_amazon_entity_disjoint\\seed_29\\standard_infonce.jsonl",
+          "calibration_active": false
+        },
+        "legacy_hardcoded_fn_debiased": {
+          "candidate_recall_at_k": {
+            "1": 0.6756756756756757,
+            "3": 0.8783783783783784,
+            "5": 0.9324324324324325,
+            "10": 0.972972972972973,
+            "20": 1.0
+          },
+          "prediction_sha256": "d183d9808d6c113a37853a7f50b425ba9fd8bca5a51f5f32d6a2231890924048",
+          "prediction_jsonl": "G:\\gra2\\spatial_join_v2_kit\\results_v3\\calibrator_ablation\\walmart_amazon_entity_disjoint\\seed_29\\legacy_hardcoded_fn_debiased.jsonl",
+          "calibration_active": false
+        },
+        "adaptive_gamma_0.0": {
+          "candidate_recall_at_k": {
+            "1": 0.6756756756756757,
+            "3": 0.8783783783783784,
+            "5": 0.9324324324324325,
+            "10": 0.972972972972973,
+            "20": 1.0
+          },
+          "prediction_sha256": "d183d9808d6c113a37853a7f50b425ba9fd8bca5a51f5f32d6a2231890924048",
+          "prediction_jsonl": "G:\\gra2\\spatial_join_v2_kit\\results_v3\\calibrator_ablation\\walmart_amazon_entity_disjoint\\seed_29\\adaptive_gamma_0.0.jsonl",
+          "calibration_active": false
+        },
+        "adaptive_gamma_0.5": {
+          "candidate_recall_at_k": {
+            "1": 0.6756756756756757,
+            "3": 0.8783783783783784,
+            "5": 0.9324324324324325,
+            "10": 0.972972972972973,
+            "20": 1.0
+          },
+          "prediction_sha256": "d183d9808d6c113a37853a7f50b425ba9fd8bca5a51f5f32d6a2231890924048",
+          "prediction_jsonl": "G:\\gra2\\spatial_join_v2_kit\\results_v3\\calibrator_ablation\\walmart_amazon_entity_disjoint\\seed_29\\adaptive_gamma_0.5.jsonl",
+          "calibration_active": false
+        },
+        "adaptive_gamma_1.0": {
+          "candidate_recall_at_k": {
+            "1": 0.6756756756756757,
+            "3": 0.8783783783783784,
+            "5": 0.9324324324324325,
+            "10": 0.972972972972973,
+            "20": 1.0
+          },
+          "prediction_sha256": "d183d9808d6c113a37853a7f50b425ba9fd8bca5a51f5f32d6a2231890924048",
+          "prediction_jsonl": "G:\\gra2\\spatial_join_v2_kit\\results_v3\\calibrator_ablation\\walmart_amazon_entity_disjoint\\seed_29\\adaptive_gamma_1.0.jsonl",
+          "calibration_active": false
+        },
+        "without_anchor": {
+          "candidate_recall_at_k": {
+            "1": 0.6756756756756757,
+            "3": 0.8783783783783784,
+            "5": 0.9324324324324325,
+            "10": 0.972972972972973,
+            "20": 1.0
+          },
+          "prediction_sha256": "d183d9808d6c113a37853a7f50b425ba9fd8bca5a51f5f32d6a2231890924048",
+          "prediction_jsonl": "G:\\gra2\\spatial_join_v2_kit\\results_v3\\calibrator_ablation\\walmart_amazon_entity_disjoint\\seed_29\\without_anchor.jsonl",
+          "calibration_active": false
+        },
+        "without_early_stopping": {
+          "candidate_recall_at_k": {
+            "1": 0.6756756756756757,
+            "3": 0.8783783783783784,
+            "5": 0.9324324324324325,
+            "10": 0.972972972972973,
+            "20": 1.0
+          },
+          "prediction_sha256": "d183d9808d6c113a37853a7f50b425ba9fd8bca5a51f5f32d6a2231890924048",
+          "prediction_jsonl": "G:\\gra2\\spatial_join_v2_kit\\results_v3\\calibrator_ablation\\walmart_amazon_entity_disjoint\\seed_29\\without_early_stopping.jsonl",
+          "calibration_active": false
+        }
+      }
+    },
+    {
+      "seed": 47,
+      "calibrator_audit": {
+        "raw_encoder": {
+          "calibration_active": false,
+          "best_epoch": 0,
+          "negative_pool_mode": "inductive_strict",
+          "epochs_run": 0,
+          "raw_encoder_only": true
+        },
+        "naive_mlp": {
+          "negative_pool_mode": "inductive_strict",
+          "negative_pool_left_size": 983,
+          "negative_pool_right_size": 2476,
+          "hard_negatives_per_positive": 24,
+          "dynamic_negatives": true,
+          "adaptive_debias": false,
+          "fn_filter_quantile": null,
+          "fn_filter_quantile_applied_in_dynamic_and_fixed": false,
+          "positive_similarity_mean": 0.9346330165863037,
+          "positive_similarity_std": 0.03149991109967232,
+          "gamma": 0.5,
+          "theta_fn": 0.9188830610364676,
+          "tau_fn": 0.02,
+          "epochs_requested": 30,
+          "epochs_run": 5,
+          "early_stopping": true,
+          "early_stopping_patience": 5,
+          "hidden_dim": 64,
+          "batch_size": 128,
+          "learning_rate": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "dropout": 0.3,
+          "use_residual": false,
+          "use_anchor": true,
+          "gate_epsilon": 0.002,
+          "best_epoch": 0,
+          "monitor_top_k": 10,
+          "train_cal_recall_epoch0": 1.0,
+          "train_cal_recall_best": 1.0,
+          "loss_history": [
+            3.3287981510162354,
+            3.1757609844207764,
+            3.0841583251953124,
+            3.0104527950286863,
+            2.8521941661834718
+          ],
+          "calibration_active": false,
+          "raw_recall": 1.0,
+          "calibrated_recall": 0.9785714285714285,
+          "recall_delta": -0.021428571428571463,
+          "epsilon": 0.002,
+          "seed": 47
+        },
+        "fixed_negatives": {
+          "negative_pool_mode": "inductive_strict",
+          "negative_pool_left_size": 983,
+          "negative_pool_right_size": 2476,
+          "hard_negatives_per_positive": 24,
+          "dynamic_negatives": false,
+          "adaptive_debias": true,
+          "fn_filter_quantile": null,
+          "fn_filter_quantile_applied_in_dynamic_and_fixed": false,
+          "positive_similarity_mean": 0.9346330165863037,
+          "positive_similarity_std": 0.03149991109967232,
+          "gamma": 0.5,
+          "theta_fn": 0.9188830610364676,
+          "tau_fn": 0.02,
+          "epochs_requested": 30,
+          "epochs_run": 5,
+          "early_stopping": true,
+          "early_stopping_patience": 5,
+          "hidden_dim": 64,
+          "batch_size": 128,
+          "learning_rate": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "dropout": 0.3,
+          "use_residual": true,
+          "use_anchor": true,
+          "gate_epsilon": 0.002,
+          "best_epoch": 0,
+          "monitor_top_k": 10,
+          "train_cal_recall_epoch0": 1.0,
+          "train_cal_recall_best": 1.0,
+          "loss_history": [
+            2.002982664108276,
+            1.5952122211456299,
+            1.344167447090149,
+            1.1441379070281983,
+            1.003469753265381
+          ],
+          "calibration_active": false,
+          "raw_recall": 1.0,
+          "calibrated_recall": 1.0,
+          "recall_delta": 0.0,
+          "epsilon": 0.002,
+          "seed": 47
+        },
+        "standard_infonce": {
+          "negative_pool_mode": "inductive_strict",
+          "negative_pool_left_size": 983,
+          "negative_pool_right_size": 2476,
+          "hard_negatives_per_positive": 24,
+          "dynamic_negatives": true,
+          "adaptive_debias": false,
+          "fn_filter_quantile": null,
+          "fn_filter_quantile_applied_in_dynamic_and_fixed": false,
+          "positive_similarity_mean": 0.9346330165863037,
+          "positive_similarity_std": 0.03149991109967232,
+          "gamma": 0.5,
+          "theta_fn": 0.9188830610364676,
+          "tau_fn": 0.02,
+          "epochs_requested": 30,
+          "epochs_run": 5,
+          "early_stopping": true,
+          "early_stopping_patience": 5,
+          "hidden_dim": 64,
+          "batch_size": 128,
+          "learning_rate": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "dropout": 0.3,
+          "use_residual": true,
+          "use_anchor": true,
+          "gate_epsilon": 0.002,
+          "best_epoch": 0,
+          "monitor_top_k": 10,
+          "train_cal_recall_epoch0": 1.0,
+          "train_cal_recall_best": 1.0,
+          "loss_history": [
+            2.1300753116607667,
+            1.758187198638916,
+            1.5289705276489258,
+            1.345864963531494,
+            1.2168742656707763
+          ],
+          "calibration_active": false,
+          "raw_recall": 1.0,
+          "calibrated_recall": 1.0,
+          "recall_delta": 0.0,
+          "epsilon": 0.002,
+          "seed": 47
+        },
+        "legacy_hardcoded_fn_debiased": {
+          "train_triplets_or_groups": 613,
+          "hard_negatives_per_pos": 24,
+          "initial_loss": 0.768443,
+          "final_loss": 0.400182,
+          "epochs": 5,
+          "hidden_dim": 64,
+          "dropout": 0.3,
+          "lr": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "early_stopping_patience": 5,
+          "dynamic_negatives": true,
+          "use_residual": true,
+          "negative_pool_mode": "inductive_strict",
+          "negative_pool_left_size": 983,
+          "negative_pool_right_size": 2476,
+          "fn_filter_quantile": null,
+          "fn_filter_quantile_applied_in_dynamic_and_fixed": false,
+          "fn_debiased": true,
+          "skipped_insufficient_neg_groups": 0,
+          "early_stopping": true,
+          "best_epoch": 0,
+          "train_cal_r10_epoch0": 1.0,
+          "train_cal_r10_best": 1.0,
+          "train_cal_r10_history": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "seed": 47,
+          "calibration_active": false
+        },
+        "adaptive_gamma_0.0": {
+          "negative_pool_mode": "inductive_strict",
+          "negative_pool_left_size": 983,
+          "negative_pool_right_size": 2476,
+          "hard_negatives_per_positive": 24,
+          "dynamic_negatives": true,
+          "adaptive_debias": true,
+          "fn_filter_quantile": null,
+          "fn_filter_quantile_applied_in_dynamic_and_fixed": false,
+          "positive_similarity_mean": 0.9346330165863037,
+          "positive_similarity_std": 0.03149991109967232,
+          "gamma": 0.0,
+          "theta_fn": 0.9346330165863037,
+          "tau_fn": 0.02,
+          "epochs_requested": 30,
+          "epochs_run": 5,
+          "early_stopping": true,
+          "early_stopping_patience": 5,
+          "hidden_dim": 64,
+          "batch_size": 128,
+          "learning_rate": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "dropout": 0.3,
+          "use_residual": true,
+          "use_anchor": true,
+          "gate_epsilon": 0.002,
+          "best_epoch": 0,
+          "monitor_top_k": 10,
+          "train_cal_recall_epoch0": 1.0,
+          "train_cal_recall_best": 1.0,
+          "loss_history": [
+            2.0473068952560425,
+            1.6586679935455322,
+            1.4176854133605956,
+            1.2259875774383544,
+            1.090020227432251
+          ],
+          "calibration_active": false,
+          "raw_recall": 1.0,
+          "calibrated_recall": 1.0,
+          "recall_delta": 0.0,
+          "epsilon": 0.002,
+          "seed": 47
+        },
+        "adaptive_gamma_0.5": {
+          "negative_pool_mode": "inductive_strict",
+          "negative_pool_left_size": 983,
+          "negative_pool_right_size": 2476,
+          "hard_negatives_per_positive": 24,
+          "dynamic_negatives": true,
+          "adaptive_debias": true,
+          "fn_filter_quantile": null,
+          "fn_filter_quantile_applied_in_dynamic_and_fixed": false,
+          "positive_similarity_mean": 0.9346330165863037,
+          "positive_similarity_std": 0.03149991109967232,
+          "gamma": 0.5,
+          "theta_fn": 0.9188830610364676,
+          "tau_fn": 0.02,
+          "epochs_requested": 30,
+          "epochs_run": 5,
+          "early_stopping": true,
+          "early_stopping_patience": 5,
+          "hidden_dim": 64,
+          "batch_size": 128,
+          "learning_rate": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "dropout": 0.3,
+          "use_residual": true,
+          "use_anchor": true,
+          "gate_epsilon": 0.002,
+          "best_epoch": 0,
+          "monitor_top_k": 10,
+          "train_cal_recall_epoch0": 1.0,
+          "train_cal_recall_best": 1.0,
+          "loss_history": [
+            2.002982664108276,
+            1.6081631660461426,
+            1.3624802827835083,
+            1.167430329322815,
+            1.029484510421753
+          ],
+          "calibration_active": false,
+          "raw_recall": 1.0,
+          "calibrated_recall": 1.0,
+          "recall_delta": 0.0,
+          "epsilon": 0.002,
+          "seed": 47
+        },
+        "adaptive_gamma_1.0": {
+          "negative_pool_mode": "inductive_strict",
+          "negative_pool_left_size": 983,
+          "negative_pool_right_size": 2476,
+          "hard_negatives_per_positive": 24,
+          "dynamic_negatives": true,
+          "adaptive_debias": true,
+          "fn_filter_quantile": null,
+          "fn_filter_quantile_applied_in_dynamic_and_fixed": false,
+          "positive_similarity_mean": 0.9346330165863037,
+          "positive_similarity_std": 0.03149991109967232,
+          "gamma": 1.0,
+          "theta_fn": 0.9031331054866314,
+          "tau_fn": 0.02,
+          "epochs_requested": 30,
+          "epochs_run": 5,
+          "early_stopping": true,
+          "early_stopping_patience": 5,
+          "hidden_dim": 64,
+          "batch_size": 128,
+          "learning_rate": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "dropout": 0.3,
+          "use_residual": true,
+          "use_anchor": true,
+          "gate_epsilon": 0.002,
+          "best_epoch": 0,
+          "monitor_top_k": 10,
+          "train_cal_recall_epoch0": 1.0,
+          "train_cal_recall_best": 1.0,
+          "loss_history": [
+            1.9450743675231934,
+            1.544389581680298,
+            1.2945579290390015,
+            1.0963593006134034,
+            0.9577245354652405
+          ],
+          "calibration_active": false,
+          "raw_recall": 1.0,
+          "calibrated_recall": 1.0,
+          "recall_delta": 0.0,
+          "epsilon": 0.002,
+          "seed": 47
+        },
+        "without_anchor": {
+          "negative_pool_mode": "inductive_strict",
+          "negative_pool_left_size": 983,
+          "negative_pool_right_size": 2476,
+          "hard_negatives_per_positive": 24,
+          "dynamic_negatives": true,
+          "adaptive_debias": true,
+          "fn_filter_quantile": null,
+          "fn_filter_quantile_applied_in_dynamic_and_fixed": false,
+          "positive_similarity_mean": 0.9346330165863037,
+          "positive_similarity_std": 0.03149991109967232,
+          "gamma": 0.5,
+          "theta_fn": 0.9188830610364676,
+          "tau_fn": 0.02,
+          "epochs_requested": 30,
+          "epochs_run": 5,
+          "early_stopping": true,
+          "early_stopping_patience": 5,
+          "hidden_dim": 64,
+          "batch_size": 128,
+          "learning_rate": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "dropout": 0.3,
+          "use_residual": true,
+          "use_anchor": false,
+          "gate_epsilon": 0.002,
+          "best_epoch": 0,
+          "monitor_top_k": 10,
+          "train_cal_recall_epoch0": 1.0,
+          "train_cal_recall_best": 1.0,
+          "loss_history": [
+            2.0028802156448364,
+            1.6077774047851563,
+            1.3619729042053224,
+            1.1667585849761963,
+            1.0287068963050843
+          ],
+          "calibration_active": false,
+          "raw_recall": 1.0,
+          "calibrated_recall": 1.0,
+          "recall_delta": 0.0,
+          "epsilon": 0.002,
+          "seed": 47
+        },
+        "without_early_stopping": {
+          "negative_pool_mode": "inductive_strict",
+          "negative_pool_left_size": 983,
+          "negative_pool_right_size": 2476,
+          "hard_negatives_per_positive": 24,
+          "dynamic_negatives": true,
+          "adaptive_debias": true,
+          "fn_filter_quantile": null,
+          "fn_filter_quantile_applied_in_dynamic_and_fixed": false,
+          "positive_similarity_mean": 0.9346330165863037,
+          "positive_similarity_std": 0.03149991109967232,
+          "gamma": 0.5,
+          "theta_fn": 0.9188830610364676,
+          "tau_fn": 0.02,
+          "epochs_requested": 30,
+          "epochs_run": 30,
+          "early_stopping": false,
+          "early_stopping_patience": 5,
+          "hidden_dim": 64,
+          "batch_size": 128,
+          "learning_rate": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "dropout": 0.3,
+          "use_residual": true,
+          "use_anchor": true,
+          "gate_epsilon": 0.002,
+          "best_epoch": 0,
+          "monitor_top_k": 10,
+          "train_cal_recall_epoch0": 1.0,
+          "train_cal_recall_best": 1.0,
+          "loss_history": [
+            2.002982664108276,
+            1.6081631660461426,
+            1.3624802827835083,
+            1.167430329322815,
+            1.029484510421753,
+            0.9398211717605591,
+            0.8879134058952332,
+            0.8577998876571655,
+            0.8426612854003906,
+            0.8364213585853577,
+            0.815423333644867,
+            0.7818301796913147,
+            0.7721510767936707,
+            0.7627675175666809,
+            0.7529301047325134,
+            0.7422971606254578,
+            0.7562498807907104,
+            0.7430519342422486,
+            0.7205768585205078,
+            0.7181442856788636,
+            0.7127153873443604,
+            0.6972860813140869,
+            0.6755103945732117,
+            0.6822686314582824,
+            0.6864913463592529,
+            0.6663646578788758,
+            0.6638480663299561,
+            0.6579931259155274,
+            0.659209144115448,
+            0.6530339598655701
+          ],
+          "calibration_active": false,
+          "raw_recall": 1.0,
+          "calibrated_recall": 1.0,
+          "recall_delta": 0.0,
+          "epsilon": 0.002,
+          "seed": 47
+        }
+      },
+      "val_candidate_recall_at_k": {
+        "raw_encoder": {
+          "1": 0.8518518518518519,
+          "3": 0.9925925925925926,
+          "5": 0.9925925925925926,
+          "10": 1.0,
+          "20": 1.0
+        },
+        "naive_mlp": {
+          "1": 0.8518518518518519,
+          "3": 0.9925925925925926,
+          "5": 0.9925925925925926,
+          "10": 1.0,
+          "20": 1.0
+        },
+        "fixed_negatives": {
+          "1": 0.8518518518518519,
+          "3": 0.9925925925925926,
+          "5": 0.9925925925925926,
+          "10": 1.0,
+          "20": 1.0
+        },
+        "standard_infonce": {
+          "1": 0.8518518518518519,
+          "3": 0.9925925925925926,
+          "5": 0.9925925925925926,
+          "10": 1.0,
+          "20": 1.0
+        },
+        "legacy_hardcoded_fn_debiased": {
+          "1": 0.8518518518518519,
+          "3": 0.9925925925925926,
+          "5": 0.9925925925925926,
+          "10": 1.0,
+          "20": 1.0
+        },
+        "adaptive_gamma_0.0": {
+          "1": 0.8518518518518519,
+          "3": 0.9925925925925926,
+          "5": 0.9925925925925926,
+          "10": 1.0,
+          "20": 1.0
+        },
+        "adaptive_gamma_0.5": {
+          "1": 0.8518518518518519,
+          "3": 0.9925925925925926,
+          "5": 0.9925925925925926,
+          "10": 1.0,
+          "20": 1.0
+        },
+        "adaptive_gamma_1.0": {
+          "1": 0.8518518518518519,
+          "3": 0.9925925925925926,
+          "5": 0.9925925925925926,
+          "10": 1.0,
+          "20": 1.0
+        },
+        "without_anchor": {
+          "1": 0.8518518518518519,
+          "3": 0.9925925925925926,
+          "5": 0.9925925925925926,
+          "10": 1.0,
+          "20": 1.0
+        },
+        "without_early_stopping": {
+          "1": 0.8518518518518519,
+          "3": 0.9925925925925926,
+          "5": 0.9925925925925926,
+          "10": 1.0,
+          "20": 1.0
+        }
+      },
+      "test_candidate_recall_at_k": {
+        "raw_encoder": {
+          "candidate_recall_at_k": {
+            "1": 0.6756756756756757,
+            "3": 0.8783783783783784,
+            "5": 0.9324324324324325,
+            "10": 0.972972972972973,
+            "20": 1.0
+          },
+          "prediction_sha256": "d183d9808d6c113a37853a7f50b425ba9fd8bca5a51f5f32d6a2231890924048",
+          "prediction_jsonl": "G:\\gra2\\spatial_join_v2_kit\\results_v3\\calibrator_ablation\\walmart_amazon_entity_disjoint\\seed_47\\raw_encoder.jsonl",
+          "calibration_active": false
+        },
+        "naive_mlp": {
+          "candidate_recall_at_k": {
+            "1": 0.6756756756756757,
+            "3": 0.8783783783783784,
+            "5": 0.9324324324324325,
+            "10": 0.972972972972973,
+            "20": 1.0
+          },
+          "prediction_sha256": "d183d9808d6c113a37853a7f50b425ba9fd8bca5a51f5f32d6a2231890924048",
+          "prediction_jsonl": "G:\\gra2\\spatial_join_v2_kit\\results_v3\\calibrator_ablation\\walmart_amazon_entity_disjoint\\seed_47\\naive_mlp.jsonl",
+          "calibration_active": false
+        },
+        "fixed_negatives": {
+          "candidate_recall_at_k": {
+            "1": 0.6756756756756757,
+            "3": 0.8783783783783784,
+            "5": 0.9324324324324325,
+            "10": 0.972972972972973,
+            "20": 1.0
+          },
+          "prediction_sha256": "d183d9808d6c113a37853a7f50b425ba9fd8bca5a51f5f32d6a2231890924048",
+          "prediction_jsonl": "G:\\gra2\\spatial_join_v2_kit\\results_v3\\calibrator_ablation\\walmart_amazon_entity_disjoint\\seed_47\\fixed_negatives.jsonl",
+          "calibration_active": false
+        },
+        "standard_infonce": {
+          "candidate_recall_at_k": {
+            "1": 0.6756756756756757,
+            "3": 0.8783783783783784,
+            "5": 0.9324324324324325,
+            "10": 0.972972972972973,
+            "20": 1.0
+          },
+          "prediction_sha256": "d183d9808d6c113a37853a7f50b425ba9fd8bca5a51f5f32d6a2231890924048",
+          "prediction_jsonl": "G:\\gra2\\spatial_join_v2_kit\\results_v3\\calibrator_ablation\\walmart_amazon_entity_disjoint\\seed_47\\standard_infonce.jsonl",
+          "calibration_active": false
+        },
+        "legacy_hardcoded_fn_debiased": {
+          "candidate_recall_at_k": {
+            "1": 0.6756756756756757,
+            "3": 0.8783783783783784,
+            "5": 0.9324324324324325,
+            "10": 0.972972972972973,
+            "20": 1.0
+          },
+          "prediction_sha256": "d183d9808d6c113a37853a7f50b425ba9fd8bca5a51f5f32d6a2231890924048",
+          "prediction_jsonl": "G:\\gra2\\spatial_join_v2_kit\\results_v3\\calibrator_ablation\\walmart_amazon_entity_disjoint\\seed_47\\legacy_hardcoded_fn_debiased.jsonl",
+          "calibration_active": false
+        },
+        "adaptive_gamma_0.0": {
+          "candidate_recall_at_k": {
+            "1": 0.6756756756756757,
+            "3": 0.8783783783783784,
+            "5": 0.9324324324324325,
+            "10": 0.972972972972973,
+            "20": 1.0
+          },
+          "prediction_sha256": "d183d9808d6c113a37853a7f50b425ba9fd8bca5a51f5f32d6a2231890924048",
+          "prediction_jsonl": "G:\\gra2\\spatial_join_v2_kit\\results_v3\\calibrator_ablation\\walmart_amazon_entity_disjoint\\seed_47\\adaptive_gamma_0.0.jsonl",
+          "calibration_active": false
+        },
+        "adaptive_gamma_0.5": {
+          "candidate_recall_at_k": {
+            "1": 0.6756756756756757,
+            "3": 0.8783783783783784,
+            "5": 0.9324324324324325,
+            "10": 0.972972972972973,
+            "20": 1.0
+          },
+          "prediction_sha256": "d183d9808d6c113a37853a7f50b425ba9fd8bca5a51f5f32d6a2231890924048",
+          "prediction_jsonl": "G:\\gra2\\spatial_join_v2_kit\\results_v3\\calibrator_ablation\\walmart_amazon_entity_disjoint\\seed_47\\adaptive_gamma_0.5.jsonl",
+          "calibration_active": false
+        },
+        "adaptive_gamma_1.0": {
+          "candidate_recall_at_k": {
+            "1": 0.6756756756756757,
+            "3": 0.8783783783783784,
+            "5": 0.9324324324324325,
+            "10": 0.972972972972973,
+            "20": 1.0
+          },
+          "prediction_sha256": "d183d9808d6c113a37853a7f50b425ba9fd8bca5a51f5f32d6a2231890924048",
+          "prediction_jsonl": "G:\\gra2\\spatial_join_v2_kit\\results_v3\\calibrator_ablation\\walmart_amazon_entity_disjoint\\seed_47\\adaptive_gamma_1.0.jsonl",
+          "calibration_active": false
+        },
+        "without_anchor": {
+          "candidate_recall_at_k": {
+            "1": 0.6756756756756757,
+            "3": 0.8783783783783784,
+            "5": 0.9324324324324325,
+            "10": 0.972972972972973,
+            "20": 1.0
+          },
+          "prediction_sha256": "d183d9808d6c113a37853a7f50b425ba9fd8bca5a51f5f32d6a2231890924048",
+          "prediction_jsonl": "G:\\gra2\\spatial_join_v2_kit\\results_v3\\calibrator_ablation\\walmart_amazon_entity_disjoint\\seed_47\\without_anchor.jsonl",
+          "calibration_active": false
+        },
+        "without_early_stopping": {
+          "candidate_recall_at_k": {
+            "1": 0.6756756756756757,
+            "3": 0.8783783783783784,
+            "5": 0.9324324324324325,
+            "10": 0.972972972972973,
+            "20": 1.0
+          },
+          "prediction_sha256": "d183d9808d6c113a37853a7f50b425ba9fd8bca5a51f5f32d6a2231890924048",
+          "prediction_jsonl": "G:\\gra2\\spatial_join_v2_kit\\results_v3\\calibrator_ablation\\walmart_amazon_entity_disjoint\\seed_47\\without_early_stopping.jsonl",
+          "calibration_active": false
+        }
+      }
+    },
+    {
+      "seed": 83,
+      "calibrator_audit": {
+        "raw_encoder": {
+          "calibration_active": false,
+          "best_epoch": 0,
+          "negative_pool_mode": "inductive_strict",
+          "epochs_run": 0,
+          "raw_encoder_only": true
+        },
+        "naive_mlp": {
+          "negative_pool_mode": "inductive_strict",
+          "negative_pool_left_size": 983,
+          "negative_pool_right_size": 2476,
+          "hard_negatives_per_positive": 24,
+          "dynamic_negatives": true,
+          "adaptive_debias": false,
+          "fn_filter_quantile": null,
+          "fn_filter_quantile_applied_in_dynamic_and_fixed": false,
+          "positive_similarity_mean": 0.9346330165863037,
+          "positive_similarity_std": 0.03149991109967232,
+          "gamma": 0.5,
+          "theta_fn": 0.9188830610364676,
+          "tau_fn": 0.02,
+          "epochs_requested": 30,
+          "epochs_run": 5,
+          "early_stopping": true,
+          "early_stopping_patience": 5,
+          "hidden_dim": 64,
+          "batch_size": 128,
+          "learning_rate": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "dropout": 0.3,
+          "use_residual": false,
+          "use_anchor": true,
+          "gate_epsilon": 0.002,
+          "best_epoch": 0,
+          "monitor_top_k": 10,
+          "train_cal_recall_epoch0": 1.0,
+          "train_cal_recall_best": 1.0,
+          "loss_history": [
+            3.2960827350616455,
+            3.1768896102905275,
+            3.1289631366729735,
+            2.9363957405090333,
+            2.8396188259124755
+          ],
+          "calibration_active": false,
+          "raw_recall": 1.0,
+          "calibrated_recall": 0.9857142857142858,
+          "recall_delta": -0.014285714285714235,
+          "epsilon": 0.002,
+          "seed": 83
+        },
+        "fixed_negatives": {
+          "negative_pool_mode": "inductive_strict",
+          "negative_pool_left_size": 983,
+          "negative_pool_right_size": 2476,
+          "hard_negatives_per_positive": 24,
+          "dynamic_negatives": false,
+          "adaptive_debias": true,
+          "fn_filter_quantile": null,
+          "fn_filter_quantile_applied_in_dynamic_and_fixed": false,
+          "positive_similarity_mean": 0.9346330165863037,
+          "positive_similarity_std": 0.03149991109967232,
+          "gamma": 0.5,
+          "theta_fn": 0.9188830610364676,
+          "tau_fn": 0.02,
+          "epochs_requested": 30,
+          "epochs_run": 5,
+          "early_stopping": true,
+          "early_stopping_patience": 5,
+          "hidden_dim": 64,
+          "batch_size": 128,
+          "learning_rate": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "dropout": 0.3,
+          "use_residual": true,
+          "use_anchor": true,
+          "gate_epsilon": 0.002,
+          "best_epoch": 0,
+          "monitor_top_k": 10,
+          "train_cal_recall_epoch0": 1.0,
+          "train_cal_recall_best": 1.0,
+          "loss_history": [
+            2.0044403791427614,
+            1.5893606185913085,
+            1.3390104532241822,
+            1.1458173990249634,
+            1.0243457436561585
+          ],
+          "calibration_active": false,
+          "raw_recall": 1.0,
+          "calibrated_recall": 1.0,
+          "recall_delta": 0.0,
+          "epsilon": 0.002,
+          "seed": 83
+        },
+        "standard_infonce": {
+          "negative_pool_mode": "inductive_strict",
+          "negative_pool_left_size": 983,
+          "negative_pool_right_size": 2476,
+          "hard_negatives_per_positive": 24,
+          "dynamic_negatives": true,
+          "adaptive_debias": false,
+          "fn_filter_quantile": null,
+          "fn_filter_quantile_applied_in_dynamic_and_fixed": false,
+          "positive_similarity_mean": 0.9346330165863037,
+          "positive_similarity_std": 0.03149991109967232,
+          "gamma": 0.5,
+          "theta_fn": 0.9188830610364676,
+          "tau_fn": 0.02,
+          "epochs_requested": 30,
+          "epochs_run": 5,
+          "early_stopping": true,
+          "early_stopping_patience": 5,
+          "hidden_dim": 64,
+          "batch_size": 128,
+          "learning_rate": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "dropout": 0.3,
+          "use_residual": true,
+          "use_anchor": true,
+          "gate_epsilon": 0.002,
+          "best_epoch": 0,
+          "monitor_top_k": 10,
+          "train_cal_recall_epoch0": 1.0,
+          "train_cal_recall_best": 1.0,
+          "loss_history": [
+            2.1303691148757933,
+            1.752135157585144,
+            1.5246412992477416,
+            1.3455222129821778,
+            1.2349351167678833
+          ],
+          "calibration_active": false,
+          "raw_recall": 1.0,
+          "calibrated_recall": 1.0,
+          "recall_delta": 0.0,
+          "epsilon": 0.002,
+          "seed": 83
+        },
+        "legacy_hardcoded_fn_debiased": {
+          "train_triplets_or_groups": 613,
+          "hard_negatives_per_pos": 24,
+          "initial_loss": 0.770985,
+          "final_loss": 0.404116,
+          "epochs": 5,
+          "hidden_dim": 64,
+          "dropout": 0.3,
+          "lr": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "early_stopping_patience": 5,
+          "dynamic_negatives": true,
+          "use_residual": true,
+          "negative_pool_mode": "inductive_strict",
+          "negative_pool_left_size": 983,
+          "negative_pool_right_size": 2476,
+          "fn_filter_quantile": null,
+          "fn_filter_quantile_applied_in_dynamic_and_fixed": false,
+          "fn_debiased": true,
+          "skipped_insufficient_neg_groups": 0,
+          "early_stopping": true,
+          "best_epoch": 0,
+          "train_cal_r10_epoch0": 1.0,
+          "train_cal_r10_best": 1.0,
+          "train_cal_r10_history": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "seed": 83,
+          "calibration_active": false
+        },
+        "adaptive_gamma_0.0": {
+          "negative_pool_mode": "inductive_strict",
+          "negative_pool_left_size": 983,
+          "negative_pool_right_size": 2476,
+          "hard_negatives_per_positive": 24,
+          "dynamic_negatives": true,
+          "adaptive_debias": true,
+          "fn_filter_quantile": null,
+          "fn_filter_quantile_applied_in_dynamic_and_fixed": false,
+          "positive_similarity_mean": 0.9346330165863037,
+          "positive_similarity_std": 0.03149991109967232,
+          "gamma": 0.0,
+          "theta_fn": 0.9346330165863037,
+          "tau_fn": 0.02,
+          "epochs_requested": 30,
+          "epochs_run": 5,
+          "early_stopping": true,
+          "early_stopping_patience": 5,
+          "hidden_dim": 64,
+          "batch_size": 128,
+          "learning_rate": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "dropout": 0.3,
+          "use_residual": true,
+          "use_anchor": true,
+          "gate_epsilon": 0.002,
+          "best_epoch": 0,
+          "monitor_top_k": 10,
+          "train_cal_recall_epoch0": 1.0,
+          "train_cal_recall_best": 1.0,
+          "loss_history": [
+            2.0483987808227537,
+            1.6524365901947022,
+            1.4136465787887573,
+            1.2257104396820069,
+            1.1094089984893798
+          ],
+          "calibration_active": false,
+          "raw_recall": 1.0,
+          "calibrated_recall": 1.0,
+          "recall_delta": 0.0,
+          "epsilon": 0.002,
+          "seed": 83
+        },
+        "adaptive_gamma_0.5": {
+          "negative_pool_mode": "inductive_strict",
+          "negative_pool_left_size": 983,
+          "negative_pool_right_size": 2476,
+          "hard_negatives_per_positive": 24,
+          "dynamic_negatives": true,
+          "adaptive_debias": true,
+          "fn_filter_quantile": null,
+          "fn_filter_quantile_applied_in_dynamic_and_fixed": false,
+          "positive_similarity_mean": 0.9346330165863037,
+          "positive_similarity_std": 0.03149991109967232,
+          "gamma": 0.5,
+          "theta_fn": 0.9188830610364676,
+          "tau_fn": 0.02,
+          "epochs_requested": 30,
+          "epochs_run": 5,
+          "early_stopping": true,
+          "early_stopping_patience": 5,
+          "hidden_dim": 64,
+          "batch_size": 128,
+          "learning_rate": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "dropout": 0.3,
+          "use_residual": true,
+          "use_anchor": true,
+          "gate_epsilon": 0.002,
+          "best_epoch": 0,
+          "monitor_top_k": 10,
+          "train_cal_recall_epoch0": 1.0,
+          "train_cal_recall_best": 1.0,
+          "loss_history": [
+            2.0044403791427614,
+            1.6017639636993408,
+            1.3586326122283936,
+            1.1672380685806274,
+            1.0489509105682373
+          ],
+          "calibration_active": false,
+          "raw_recall": 1.0,
+          "calibrated_recall": 1.0,
+          "recall_delta": 0.0,
+          "epsilon": 0.002,
+          "seed": 83
+        },
+        "adaptive_gamma_1.0": {
+          "negative_pool_mode": "inductive_strict",
+          "negative_pool_left_size": 983,
+          "negative_pool_right_size": 2476,
+          "hard_negatives_per_positive": 24,
+          "dynamic_negatives": true,
+          "adaptive_debias": true,
+          "fn_filter_quantile": null,
+          "fn_filter_quantile_applied_in_dynamic_and_fixed": false,
+          "positive_similarity_mean": 0.9346330165863037,
+          "positive_similarity_std": 0.03149991109967232,
+          "gamma": 1.0,
+          "theta_fn": 0.9031331054866314,
+          "tau_fn": 0.02,
+          "epochs_requested": 30,
+          "epochs_run": 5,
+          "early_stopping": true,
+          "early_stopping_patience": 5,
+          "hidden_dim": 64,
+          "batch_size": 128,
+          "learning_rate": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "dropout": 0.3,
+          "use_residual": true,
+          "use_anchor": true,
+          "gate_epsilon": 0.002,
+          "best_epoch": 0,
+          "monitor_top_k": 10,
+          "train_cal_recall_epoch0": 1.0,
+          "train_cal_recall_best": 1.0,
+          "loss_history": [
+            1.9467389583587646,
+            1.5377323865890502,
+            1.2907820701599122,
+            1.096400213241577,
+            0.9766867756843567
+          ],
+          "calibration_active": false,
+          "raw_recall": 1.0,
+          "calibrated_recall": 1.0,
+          "recall_delta": 0.0,
+          "epsilon": 0.002,
+          "seed": 83
+        },
+        "without_anchor": {
+          "negative_pool_mode": "inductive_strict",
+          "negative_pool_left_size": 983,
+          "negative_pool_right_size": 2476,
+          "hard_negatives_per_positive": 24,
+          "dynamic_negatives": true,
+          "adaptive_debias": true,
+          "fn_filter_quantile": null,
+          "fn_filter_quantile_applied_in_dynamic_and_fixed": false,
+          "positive_similarity_mean": 0.9346330165863037,
+          "positive_similarity_std": 0.03149991109967232,
+          "gamma": 0.5,
+          "theta_fn": 0.9188830610364676,
+          "tau_fn": 0.02,
+          "epochs_requested": 30,
+          "epochs_run": 5,
+          "early_stopping": true,
+          "early_stopping_patience": 5,
+          "hidden_dim": 64,
+          "batch_size": 128,
+          "learning_rate": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "dropout": 0.3,
+          "use_residual": true,
+          "use_anchor": false,
+          "gate_epsilon": 0.002,
+          "best_epoch": 0,
+          "monitor_top_k": 10,
+          "train_cal_recall_epoch0": 1.0,
+          "train_cal_recall_best": 1.0,
+          "loss_history": [
+            2.004331421852112,
+            1.6013438940048217,
+            1.3581462383270264,
+            1.1666273832321168,
+            1.048227310180664
+          ],
+          "calibration_active": false,
+          "raw_recall": 1.0,
+          "calibrated_recall": 1.0,
+          "recall_delta": 0.0,
+          "epsilon": 0.002,
+          "seed": 83
+        },
+        "without_early_stopping": {
+          "negative_pool_mode": "inductive_strict",
+          "negative_pool_left_size": 983,
+          "negative_pool_right_size": 2476,
+          "hard_negatives_per_positive": 24,
+          "dynamic_negatives": true,
+          "adaptive_debias": true,
+          "fn_filter_quantile": null,
+          "fn_filter_quantile_applied_in_dynamic_and_fixed": false,
+          "positive_similarity_mean": 0.9346330165863037,
+          "positive_similarity_std": 0.03149991109967232,
+          "gamma": 0.5,
+          "theta_fn": 0.9188830610364676,
+          "tau_fn": 0.02,
+          "epochs_requested": 30,
+          "epochs_run": 30,
+          "early_stopping": false,
+          "early_stopping_patience": 5,
+          "hidden_dim": 64,
+          "batch_size": 128,
+          "learning_rate": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "dropout": 0.3,
+          "use_residual": true,
+          "use_anchor": true,
+          "gate_epsilon": 0.002,
+          "best_epoch": 0,
+          "monitor_top_k": 10,
+          "train_cal_recall_epoch0": 1.0,
+          "train_cal_recall_best": 1.0,
+          "loss_history": [
+            2.0044403791427614,
+            1.6017639636993408,
+            1.3586326122283936,
+            1.1672380685806274,
+            1.0489509105682373,
+            0.9699260950088501,
+            0.9151340365409851,
+            0.876689898967743,
+            0.8461153268814087,
+            0.8252680897712708,
+            0.8099998950958252,
+            0.799133837223053,
+            0.7833443522453308,
+            0.7737689256668091,
+            0.7855703353881835,
+            0.7473806142807007,
+            0.7625405430793762,
+            0.7368137001991272,
+            0.7043709754943848,
+            0.7324558138847351,
+            0.7113638758659363,
+            0.701775312423706,
+            0.7043713808059693,
+            0.6811017632484436,
+            0.6670590519905091,
+            0.6662350535392761,
+            0.6731153130531311,
+            0.6548141837120056,
+            0.6636413335800171,
+            0.6458667278289795
+          ],
+          "calibration_active": false,
+          "raw_recall": 1.0,
+          "calibrated_recall": 1.0,
+          "recall_delta": 0.0,
+          "epsilon": 0.002,
+          "seed": 83
+        }
+      },
+      "val_candidate_recall_at_k": {
+        "raw_encoder": {
+          "1": 0.8518518518518519,
+          "3": 0.9925925925925926,
+          "5": 0.9925925925925926,
+          "10": 1.0,
+          "20": 1.0
+        },
+        "naive_mlp": {
+          "1": 0.8518518518518519,
+          "3": 0.9925925925925926,
+          "5": 0.9925925925925926,
+          "10": 1.0,
+          "20": 1.0
+        },
+        "fixed_negatives": {
+          "1": 0.8518518518518519,
+          "3": 0.9925925925925926,
+          "5": 0.9925925925925926,
+          "10": 1.0,
+          "20": 1.0
+        },
+        "standard_infonce": {
+          "1": 0.8518518518518519,
+          "3": 0.9925925925925926,
+          "5": 0.9925925925925926,
+          "10": 1.0,
+          "20": 1.0
+        },
+        "legacy_hardcoded_fn_debiased": {
+          "1": 0.8518518518518519,
+          "3": 0.9925925925925926,
+          "5": 0.9925925925925926,
+          "10": 1.0,
+          "20": 1.0
+        },
+        "adaptive_gamma_0.0": {
+          "1": 0.8518518518518519,
+          "3": 0.9925925925925926,
+          "5": 0.9925925925925926,
+          "10": 1.0,
+          "20": 1.0
+        },
+        "adaptive_gamma_0.5": {
+          "1": 0.8518518518518519,
+          "3": 0.9925925925925926,
+          "5": 0.9925925925925926,
+          "10": 1.0,
+          "20": 1.0
+        },
+        "adaptive_gamma_1.0": {
+          "1": 0.8518518518518519,
+          "3": 0.9925925925925926,
+          "5": 0.9925925925925926,
+          "10": 1.0,
+          "20": 1.0
+        },
+        "without_anchor": {
+          "1": 0.8518518518518519,
+          "3": 0.9925925925925926,
+          "5": 0.9925925925925926,
+          "10": 1.0,
+          "20": 1.0
+        },
+        "without_early_stopping": {
+          "1": 0.8518518518518519,
+          "3": 0.9925925925925926,
+          "5": 0.9925925925925926,
+          "10": 1.0,
+          "20": 1.0
+        }
+      },
+      "test_candidate_recall_at_k": {
+        "raw_encoder": {
+          "candidate_recall_at_k": {
+            "1": 0.6756756756756757,
+            "3": 0.8783783783783784,
+            "5": 0.9324324324324325,
+            "10": 0.972972972972973,
+            "20": 1.0
+          },
+          "prediction_sha256": "d183d9808d6c113a37853a7f50b425ba9fd8bca5a51f5f32d6a2231890924048",
+          "prediction_jsonl": "G:\\gra2\\spatial_join_v2_kit\\results_v3\\calibrator_ablation\\walmart_amazon_entity_disjoint\\seed_83\\raw_encoder.jsonl",
+          "calibration_active": false
+        },
+        "naive_mlp": {
+          "candidate_recall_at_k": {
+            "1": 0.6756756756756757,
+            "3": 0.8783783783783784,
+            "5": 0.9324324324324325,
+            "10": 0.972972972972973,
+            "20": 1.0
+          },
+          "prediction_sha256": "d183d9808d6c113a37853a7f50b425ba9fd8bca5a51f5f32d6a2231890924048",
+          "prediction_jsonl": "G:\\gra2\\spatial_join_v2_kit\\results_v3\\calibrator_ablation\\walmart_amazon_entity_disjoint\\seed_83\\naive_mlp.jsonl",
+          "calibration_active": false
+        },
+        "fixed_negatives": {
+          "candidate_recall_at_k": {
+            "1": 0.6756756756756757,
+            "3": 0.8783783783783784,
+            "5": 0.9324324324324325,
+            "10": 0.972972972972973,
+            "20": 1.0
+          },
+          "prediction_sha256": "d183d9808d6c113a37853a7f50b425ba9fd8bca5a51f5f32d6a2231890924048",
+          "prediction_jsonl": "G:\\gra2\\spatial_join_v2_kit\\results_v3\\calibrator_ablation\\walmart_amazon_entity_disjoint\\seed_83\\fixed_negatives.jsonl",
+          "calibration_active": false
+        },
+        "standard_infonce": {
+          "candidate_recall_at_k": {
+            "1": 0.6756756756756757,
+            "3": 0.8783783783783784,
+            "5": 0.9324324324324325,
+            "10": 0.972972972972973,
+            "20": 1.0
+          },
+          "prediction_sha256": "d183d9808d6c113a37853a7f50b425ba9fd8bca5a51f5f32d6a2231890924048",
+          "prediction_jsonl": "G:\\gra2\\spatial_join_v2_kit\\results_v3\\calibrator_ablation\\walmart_amazon_entity_disjoint\\seed_83\\standard_infonce.jsonl",
+          "calibration_active": false
+        },
+        "legacy_hardcoded_fn_debiased": {
+          "candidate_recall_at_k": {
+            "1": 0.6756756756756757,
+            "3": 0.8783783783783784,
+            "5": 0.9324324324324325,
+            "10": 0.972972972972973,
+            "20": 1.0
+          },
+          "prediction_sha256": "d183d9808d6c113a37853a7f50b425ba9fd8bca5a51f5f32d6a2231890924048",
+          "prediction_jsonl": "G:\\gra2\\spatial_join_v2_kit\\results_v3\\calibrator_ablation\\walmart_amazon_entity_disjoint\\seed_83\\legacy_hardcoded_fn_debiased.jsonl",
+          "calibration_active": false
+        },
+        "adaptive_gamma_0.0": {
+          "candidate_recall_at_k": {
+            "1": 0.6756756756756757,
+            "3": 0.8783783783783784,
+            "5": 0.9324324324324325,
+            "10": 0.972972972972973,
+            "20": 1.0
+          },
+          "prediction_sha256": "d183d9808d6c113a37853a7f50b425ba9fd8bca5a51f5f32d6a2231890924048",
+          "prediction_jsonl": "G:\\gra2\\spatial_join_v2_kit\\results_v3\\calibrator_ablation\\walmart_amazon_entity_disjoint\\seed_83\\adaptive_gamma_0.0.jsonl",
+          "calibration_active": false
+        },
+        "adaptive_gamma_0.5": {
+          "candidate_recall_at_k": {
+            "1": 0.6756756756756757,
+            "3": 0.8783783783783784,
+            "5": 0.9324324324324325,
+            "10": 0.972972972972973,
+            "20": 1.0
+          },
+          "prediction_sha256": "d183d9808d6c113a37853a7f50b425ba9fd8bca5a51f5f32d6a2231890924048",
+          "prediction_jsonl": "G:\\gra2\\spatial_join_v2_kit\\results_v3\\calibrator_ablation\\walmart_amazon_entity_disjoint\\seed_83\\adaptive_gamma_0.5.jsonl",
+          "calibration_active": false
+        },
+        "adaptive_gamma_1.0": {
+          "candidate_recall_at_k": {
+            "1": 0.6756756756756757,
+            "3": 0.8783783783783784,
+            "5": 0.9324324324324325,
+            "10": 0.972972972972973,
+            "20": 1.0
+          },
+          "prediction_sha256": "d183d9808d6c113a37853a7f50b425ba9fd8bca5a51f5f32d6a2231890924048",
+          "prediction_jsonl": "G:\\gra2\\spatial_join_v2_kit\\results_v3\\calibrator_ablation\\walmart_amazon_entity_disjoint\\seed_83\\adaptive_gamma_1.0.jsonl",
+          "calibration_active": false
+        },
+        "without_anchor": {
+          "candidate_recall_at_k": {
+            "1": 0.6756756756756757,
+            "3": 0.8783783783783784,
+            "5": 0.9324324324324325,
+            "10": 0.972972972972973,
+            "20": 1.0
+          },
+          "prediction_sha256": "d183d9808d6c113a37853a7f50b425ba9fd8bca5a51f5f32d6a2231890924048",
+          "prediction_jsonl": "G:\\gra2\\spatial_join_v2_kit\\results_v3\\calibrator_ablation\\walmart_amazon_entity_disjoint\\seed_83\\without_anchor.jsonl",
+          "calibration_active": false
+        },
+        "without_early_stopping": {
+          "candidate_recall_at_k": {
+            "1": 0.6756756756756757,
+            "3": 0.8783783783783784,
+            "5": 0.9324324324324325,
+            "10": 0.972972972972973,
+            "20": 1.0
+          },
+          "prediction_sha256": "d183d9808d6c113a37853a7f50b425ba9fd8bca5a51f5f32d6a2231890924048",
+          "prediction_jsonl": "G:\\gra2\\spatial_join_v2_kit\\results_v3\\calibrator_ablation\\walmart_amazon_entity_disjoint\\seed_83\\without_early_stopping.jsonl",
+          "calibration_active": false
+        }
+      }
+    },
+    {
+      "seed": 101,
+      "calibrator_audit": {
+        "raw_encoder": {
+          "calibration_active": false,
+          "best_epoch": 0,
+          "negative_pool_mode": "inductive_strict",
+          "epochs_run": 0,
+          "raw_encoder_only": true
+        },
+        "naive_mlp": {
+          "negative_pool_mode": "inductive_strict",
+          "negative_pool_left_size": 983,
+          "negative_pool_right_size": 2476,
+          "hard_negatives_per_positive": 24,
+          "dynamic_negatives": true,
+          "adaptive_debias": false,
+          "fn_filter_quantile": null,
+          "fn_filter_quantile_applied_in_dynamic_and_fixed": false,
+          "positive_similarity_mean": 0.9346330165863037,
+          "positive_similarity_std": 0.03149991109967232,
+          "gamma": 0.5,
+          "theta_fn": 0.9188830610364676,
+          "tau_fn": 0.02,
+          "epochs_requested": 30,
+          "epochs_run": 5,
+          "early_stopping": true,
+          "early_stopping_patience": 5,
+          "hidden_dim": 64,
+          "batch_size": 128,
+          "learning_rate": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "dropout": 0.3,
+          "use_residual": false,
+          "use_anchor": true,
+          "gate_epsilon": 0.002,
+          "best_epoch": 0,
+          "monitor_top_k": 10,
+          "train_cal_recall_epoch0": 1.0,
+          "train_cal_recall_best": 1.0,
+          "loss_history": [
+            3.416093111038208,
+            3.296338129043579,
+            3.1778472900390624,
+            3.1199883937835695,
+            3.073385715484619
+          ],
+          "calibration_active": false,
+          "raw_recall": 1.0,
+          "calibrated_recall": 0.9857142857142858,
+          "recall_delta": -0.014285714285714235,
+          "epsilon": 0.002,
+          "seed": 101
+        },
+        "fixed_negatives": {
+          "negative_pool_mode": "inductive_strict",
+          "negative_pool_left_size": 983,
+          "negative_pool_right_size": 2476,
+          "hard_negatives_per_positive": 24,
+          "dynamic_negatives": false,
+          "adaptive_debias": true,
+          "fn_filter_quantile": null,
+          "fn_filter_quantile_applied_in_dynamic_and_fixed": false,
+          "positive_similarity_mean": 0.9346330165863037,
+          "positive_similarity_std": 0.03149991109967232,
+          "gamma": 0.5,
+          "theta_fn": 0.9188830610364676,
+          "tau_fn": 0.02,
+          "epochs_requested": 30,
+          "epochs_run": 5,
+          "early_stopping": true,
+          "early_stopping_patience": 5,
+          "hidden_dim": 64,
+          "batch_size": 128,
+          "learning_rate": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "dropout": 0.3,
+          "use_residual": true,
+          "use_anchor": true,
+          "gate_epsilon": 0.002,
+          "best_epoch": 0,
+          "monitor_top_k": 10,
+          "train_cal_recall_epoch0": 1.0,
+          "train_cal_recall_best": 1.0,
+          "loss_history": [
+            1.989441180229187,
+            1.5933517217636108,
+            1.3314973831176757,
+            1.1411386966705321,
+            1.0110132098197937
+          ],
+          "calibration_active": false,
+          "raw_recall": 1.0,
+          "calibrated_recall": 1.0,
+          "recall_delta": 0.0,
+          "epsilon": 0.002,
+          "seed": 101
+        },
+        "standard_infonce": {
+          "negative_pool_mode": "inductive_strict",
+          "negative_pool_left_size": 983,
+          "negative_pool_right_size": 2476,
+          "hard_negatives_per_positive": 24,
+          "dynamic_negatives": true,
+          "adaptive_debias": false,
+          "fn_filter_quantile": null,
+          "fn_filter_quantile_applied_in_dynamic_and_fixed": false,
+          "positive_similarity_mean": 0.9346330165863037,
+          "positive_similarity_std": 0.03149991109967232,
+          "gamma": 0.5,
+          "theta_fn": 0.9188830610364676,
+          "tau_fn": 0.02,
+          "epochs_requested": 30,
+          "epochs_run": 5,
+          "early_stopping": true,
+          "early_stopping_patience": 5,
+          "hidden_dim": 64,
+          "batch_size": 128,
+          "learning_rate": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "dropout": 0.3,
+          "use_residual": true,
+          "use_anchor": true,
+          "gate_epsilon": 0.002,
+          "best_epoch": 0,
+          "monitor_top_k": 10,
+          "train_cal_recall_epoch0": 1.0,
+          "train_cal_recall_best": 1.0,
+          "loss_history": [
+            2.115507197380066,
+            1.7547207355499268,
+            1.5201835870742797,
+            1.342778778076172,
+            1.2235692739486694
+          ],
+          "calibration_active": false,
+          "raw_recall": 1.0,
+          "calibrated_recall": 1.0,
+          "recall_delta": 0.0,
+          "epsilon": 0.002,
+          "seed": 101
+        },
+        "legacy_hardcoded_fn_debiased": {
+          "train_triplets_or_groups": 613,
+          "hard_negatives_per_pos": 24,
+          "initial_loss": 0.761588,
+          "final_loss": 0.403888,
+          "epochs": 5,
+          "hidden_dim": 64,
+          "dropout": 0.3,
+          "lr": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "early_stopping_patience": 5,
+          "dynamic_negatives": true,
+          "use_residual": true,
+          "negative_pool_mode": "inductive_strict",
+          "negative_pool_left_size": 983,
+          "negative_pool_right_size": 2476,
+          "fn_filter_quantile": null,
+          "fn_filter_quantile_applied_in_dynamic_and_fixed": false,
+          "fn_debiased": true,
+          "skipped_insufficient_neg_groups": 0,
+          "early_stopping": true,
+          "best_epoch": 0,
+          "train_cal_r10_epoch0": 1.0,
+          "train_cal_r10_best": 1.0,
+          "train_cal_r10_history": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "seed": 101,
+          "calibration_active": false
+        },
+        "adaptive_gamma_0.0": {
+          "negative_pool_mode": "inductive_strict",
+          "negative_pool_left_size": 983,
+          "negative_pool_right_size": 2476,
+          "hard_negatives_per_positive": 24,
+          "dynamic_negatives": true,
+          "adaptive_debias": true,
+          "fn_filter_quantile": null,
+          "fn_filter_quantile_applied_in_dynamic_and_fixed": false,
+          "positive_similarity_mean": 0.9346330165863037,
+          "positive_similarity_std": 0.03149991109967232,
+          "gamma": 0.0,
+          "theta_fn": 0.9346330165863037,
+          "tau_fn": 0.02,
+          "epochs_requested": 30,
+          "epochs_run": 5,
+          "early_stopping": true,
+          "early_stopping_patience": 5,
+          "hidden_dim": 64,
+          "batch_size": 128,
+          "learning_rate": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "dropout": 0.3,
+          "use_residual": true,
+          "use_anchor": true,
+          "gate_epsilon": 0.002,
+          "best_epoch": 0,
+          "monitor_top_k": 10,
+          "train_cal_recall_epoch0": 1.0,
+          "train_cal_recall_best": 1.0,
+          "loss_history": [
+            2.033216094970703,
+            1.6562406301498414,
+            1.4061342000961303,
+            1.2227613925933838,
+            1.0971805095672607
+          ],
+          "calibration_active": false,
+          "raw_recall": 1.0,
+          "calibrated_recall": 1.0,
+          "recall_delta": 0.0,
+          "epsilon": 0.002,
+          "seed": 101
+        },
+        "adaptive_gamma_0.5": {
+          "negative_pool_mode": "inductive_strict",
+          "negative_pool_left_size": 983,
+          "negative_pool_right_size": 2476,
+          "hard_negatives_per_positive": 24,
+          "dynamic_negatives": true,
+          "adaptive_debias": true,
+          "fn_filter_quantile": null,
+          "fn_filter_quantile_applied_in_dynamic_and_fixed": false,
+          "positive_similarity_mean": 0.9346330165863037,
+          "positive_similarity_std": 0.03149991109967232,
+          "gamma": 0.5,
+          "theta_fn": 0.9188830610364676,
+          "tau_fn": 0.02,
+          "epochs_requested": 30,
+          "epochs_run": 5,
+          "early_stopping": true,
+          "early_stopping_patience": 5,
+          "hidden_dim": 64,
+          "batch_size": 128,
+          "learning_rate": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "dropout": 0.3,
+          "use_residual": true,
+          "use_anchor": true,
+          "gate_epsilon": 0.002,
+          "best_epoch": 0,
+          "monitor_top_k": 10,
+          "train_cal_recall_epoch0": 1.0,
+          "train_cal_recall_best": 1.0,
+          "loss_history": [
+            1.989441180229187,
+            1.6061413288116455,
+            1.349941110610962,
+            1.1641862630844115,
+            1.0368755221366883
+          ],
+          "calibration_active": false,
+          "raw_recall": 1.0,
+          "calibrated_recall": 1.0,
+          "recall_delta": 0.0,
+          "epsilon": 0.002,
+          "seed": 101
+        },
+        "adaptive_gamma_1.0": {
+          "negative_pool_mode": "inductive_strict",
+          "negative_pool_left_size": 983,
+          "negative_pool_right_size": 2476,
+          "hard_negatives_per_positive": 24,
+          "dynamic_negatives": true,
+          "adaptive_debias": true,
+          "fn_filter_quantile": null,
+          "fn_filter_quantile_applied_in_dynamic_and_fixed": false,
+          "positive_similarity_mean": 0.9346330165863037,
+          "positive_similarity_std": 0.03149991109967232,
+          "gamma": 1.0,
+          "theta_fn": 0.9031331054866314,
+          "tau_fn": 0.02,
+          "epochs_requested": 30,
+          "epochs_run": 5,
+          "early_stopping": true,
+          "early_stopping_patience": 5,
+          "hidden_dim": 64,
+          "batch_size": 128,
+          "learning_rate": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "dropout": 0.3,
+          "use_residual": true,
+          "use_anchor": true,
+          "gate_epsilon": 0.002,
+          "best_epoch": 0,
+          "monitor_top_k": 10,
+          "train_cal_recall_epoch0": 1.0,
+          "train_cal_recall_best": 1.0,
+          "loss_history": [
+            1.9323054075241088,
+            1.5426462650299073,
+            1.2808354139328002,
+            1.0935982942581177,
+            0.9650505065917969
+          ],
+          "calibration_active": false,
+          "raw_recall": 1.0,
+          "calibrated_recall": 1.0,
+          "recall_delta": 0.0,
+          "epsilon": 0.002,
+          "seed": 101
+        },
+        "without_anchor": {
+          "negative_pool_mode": "inductive_strict",
+          "negative_pool_left_size": 983,
+          "negative_pool_right_size": 2476,
+          "hard_negatives_per_positive": 24,
+          "dynamic_negatives": true,
+          "adaptive_debias": true,
+          "fn_filter_quantile": null,
+          "fn_filter_quantile_applied_in_dynamic_and_fixed": false,
+          "positive_similarity_mean": 0.9346330165863037,
+          "positive_similarity_std": 0.03149991109967232,
+          "gamma": 0.5,
+          "theta_fn": 0.9188830610364676,
+          "tau_fn": 0.02,
+          "epochs_requested": 30,
+          "epochs_run": 5,
+          "early_stopping": true,
+          "early_stopping_patience": 5,
+          "hidden_dim": 64,
+          "batch_size": 128,
+          "learning_rate": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "dropout": 0.3,
+          "use_residual": true,
+          "use_anchor": false,
+          "gate_epsilon": 0.002,
+          "best_epoch": 0,
+          "monitor_top_k": 10,
+          "train_cal_recall_epoch0": 1.0,
+          "train_cal_recall_best": 1.0,
+          "loss_history": [
+            1.9893345355987548,
+            1.6057391166687012,
+            1.3494354963302613,
+            1.163595485687256,
+            1.0360792875289917
+          ],
+          "calibration_active": false,
+          "raw_recall": 1.0,
+          "calibrated_recall": 1.0,
+          "recall_delta": 0.0,
+          "epsilon": 0.002,
+          "seed": 101
+        },
+        "without_early_stopping": {
+          "negative_pool_mode": "inductive_strict",
+          "negative_pool_left_size": 983,
+          "negative_pool_right_size": 2476,
+          "hard_negatives_per_positive": 24,
+          "dynamic_negatives": true,
+          "adaptive_debias": true,
+          "fn_filter_quantile": null,
+          "fn_filter_quantile_applied_in_dynamic_and_fixed": false,
+          "positive_similarity_mean": 0.9346330165863037,
+          "positive_similarity_std": 0.03149991109967232,
+          "gamma": 0.5,
+          "theta_fn": 0.9188830610364676,
+          "tau_fn": 0.02,
+          "epochs_requested": 30,
+          "epochs_run": 30,
+          "early_stopping": false,
+          "early_stopping_patience": 5,
+          "hidden_dim": 64,
+          "batch_size": 128,
+          "learning_rate": 0.0003,
+          "weight_decay": 0.05,
+          "temperature": 0.12,
+          "lambda_reg": 0.5,
+          "dropout": 0.3,
+          "use_residual": true,
+          "use_anchor": true,
+          "gate_epsilon": 0.002,
+          "best_epoch": 0,
+          "monitor_top_k": 10,
+          "train_cal_recall_epoch0": 1.0,
+          "train_cal_recall_best": 1.0,
+          "loss_history": [
+            1.989441180229187,
+            1.6061413288116455,
+            1.349941110610962,
+            1.1641862630844115,
+            1.0368755221366883,
+            0.9619035720825195,
+            0.9032262206077576,
+            0.8684090495109558,
+            0.8503529667854309,
+            0.8319472432136535,
+            0.7898327231407165,
+            0.7974935889244079,
+            0.7742088317871094,
+            0.7872053861618042,
+            0.7666038274765015,
+            0.7388315677642823,
+            0.7383919477462768,
+            0.7228803873062134,
+            0.7202880144119262,
+            0.7136030793190002,
+            0.6796546339988708,
+            0.6924458503723144,
+            0.6858857035636902,
+            0.6781830430030823,
+            0.6775782704353333,
+            0.6715224623680115,
+            0.6604074239730835,
+            0.6649787902832032,
+            0.662058973312378,
+            0.641208815574646
+          ],
+          "calibration_active": false,
+          "raw_recall": 1.0,
+          "calibrated_recall": 1.0,
+          "recall_delta": 0.0,
+          "epsilon": 0.002,
+          "seed": 101
+        }
+      },
+      "val_candidate_recall_at_k": {
+        "raw_encoder": {
+          "1": 0.8518518518518519,
+          "3": 0.9925925925925926,
+          "5": 0.9925925925925926,
+          "10": 1.0,
+          "20": 1.0
+        },
+        "naive_mlp": {
+          "1": 0.8518518518518519,
+          "3": 0.9925925925925926,
+          "5": 0.9925925925925926,
+          "10": 1.0,
+          "20": 1.0
+        },
+        "fixed_negatives": {
+          "1": 0.8518518518518519,
+          "3": 0.9925925925925926,
+          "5": 0.9925925925925926,
+          "10": 1.0,
+          "20": 1.0
+        },
+        "standard_infonce": {
+          "1": 0.8518518518518519,
+          "3": 0.9925925925925926,
+          "5": 0.9925925925925926,
+          "10": 1.0,
+          "20": 1.0
+        },
+        "legacy_hardcoded_fn_debiased": {
+          "1": 0.8518518518518519,
+          "3": 0.9925925925925926,
+          "5": 0.9925925925925926,
+          "10": 1.0,
+          "20": 1.0
+        },
+        "adaptive_gamma_0.0": {
+          "1": 0.8518518518518519,
+          "3": 0.9925925925925926,
+          "5": 0.9925925925925926,
+          "10": 1.0,
+          "20": 1.0
+        },
+        "adaptive_gamma_0.5": {
+          "1": 0.8518518518518519,
+          "3": 0.9925925925925926,
+          "5": 0.9925925925925926,
+          "10": 1.0,
+          "20": 1.0
+        },
+        "adaptive_gamma_1.0": {
+          "1": 0.8518518518518519,
+          "3": 0.9925925925925926,
+          "5": 0.9925925925925926,
+          "10": 1.0,
+          "20": 1.0
+        },
+        "without_anchor": {
+          "1": 0.8518518518518519,
+          "3": 0.9925925925925926,
+          "5": 0.9925925925925926,
+          "10": 1.0,
+          "20": 1.0
+        },
+        "without_early_stopping": {
+          "1": 0.8518518518518519,
+          "3": 0.9925925925925926,
+          "5": 0.9925925925925926,
+          "10": 1.0,
+          "20": 1.0
+        }
+      },
+      "test_candidate_recall_at_k": {
+        "raw_encoder": {
+          "candidate_recall_at_k": {
+            "1": 0.6756756756756757,
+            "3": 0.8783783783783784,
+            "5": 0.9324324324324325,
+            "10": 0.972972972972973,
+            "20": 1.0
+          },
+          "prediction_sha256": "d183d9808d6c113a37853a7f50b425ba9fd8bca5a51f5f32d6a2231890924048",
+          "prediction_jsonl": "G:\\gra2\\spatial_join_v2_kit\\results_v3\\calibrator_ablation\\walmart_amazon_entity_disjoint\\seed_101\\raw_encoder.jsonl",
+          "calibration_active": false
+        },
+        "naive_mlp": {
+          "candidate_recall_at_k": {
+            "1": 0.6756756756756757,
+            "3": 0.8783783783783784,
+            "5": 0.9324324324324325,
+            "10": 0.972972972972973,
+            "20": 1.0
+          },
+          "prediction_sha256": "d183d9808d6c113a37853a7f50b425ba9fd8bca5a51f5f32d6a2231890924048",
+          "prediction_jsonl": "G:\\gra2\\spatial_join_v2_kit\\results_v3\\calibrator_ablation\\walmart_amazon_entity_disjoint\\seed_101\\naive_mlp.jsonl",
+          "calibration_active": false
+        },
+        "fixed_negatives": {
+          "candidate_recall_at_k": {
+            "1": 0.6756756756756757,
+            "3": 0.8783783783783784,
+            "5": 0.9324324324324325,
+            "10": 0.972972972972973,
+            "20": 1.0
+          },
+          "prediction_sha256": "d183d9808d6c113a37853a7f50b425ba9fd8bca5a51f5f32d6a2231890924048",
+          "prediction_jsonl": "G:\\gra2\\spatial_join_v2_kit\\results_v3\\calibrator_ablation\\walmart_amazon_entity_disjoint\\seed_101\\fixed_negatives.jsonl",
+          "calibration_active": false
+        },
+        "standard_infonce": {
+          "candidate_recall_at_k": {
+            "1": 0.6756756756756757,
+            "3": 0.8783783783783784,
+            "5": 0.9324324324324325,
+            "10": 0.972972972972973,
+            "20": 1.0
+          },
+          "prediction_sha256": "d183d9808d6c113a37853a7f50b425ba9fd8bca5a51f5f32d6a2231890924048",
+          "prediction_jsonl": "G:\\gra2\\spatial_join_v2_kit\\results_v3\\calibrator_ablation\\walmart_amazon_entity_disjoint\\seed_101\\standard_infonce.jsonl",
+          "calibration_active": false
+        },
+        "legacy_hardcoded_fn_debiased": {
+          "candidate_recall_at_k": {
+            "1": 0.6756756756756757,
+            "3": 0.8783783783783784,
+            "5": 0.9324324324324325,
+            "10": 0.972972972972973,
+            "20": 1.0
+          },
+          "prediction_sha256": "d183d9808d6c113a37853a7f50b425ba9fd8bca5a51f5f32d6a2231890924048",
+          "prediction_jsonl": "G:\\gra2\\spatial_join_v2_kit\\results_v3\\calibrator_ablation\\walmart_amazon_entity_disjoint\\seed_101\\legacy_hardcoded_fn_debiased.jsonl",
+          "calibration_active": false
+        },
+        "adaptive_gamma_0.0": {
+          "candidate_recall_at_k": {
+            "1": 0.6756756756756757,
+            "3": 0.8783783783783784,
+            "5": 0.9324324324324325,
+            "10": 0.972972972972973,
+            "20": 1.0
+          },
+          "prediction_sha256": "d183d9808d6c113a37853a7f50b425ba9fd8bca5a51f5f32d6a2231890924048",
+          "prediction_jsonl": "G:\\gra2\\spatial_join_v2_kit\\results_v3\\calibrator_ablation\\walmart_amazon_entity_disjoint\\seed_101\\adaptive_gamma_0.0.jsonl",
+          "calibration_active": false
+        },
+        "adaptive_gamma_0.5": {
+          "candidate_recall_at_k": {
+            "1": 0.6756756756756757,
+            "3": 0.8783783783783784,
+            "5": 0.9324324324324325,
+            "10": 0.972972972972973,
+            "20": 1.0
+          },
+          "prediction_sha256": "d183d9808d6c113a37853a7f50b425ba9fd8bca5a51f5f32d6a2231890924048",
+          "prediction_jsonl": "G:\\gra2\\spatial_join_v2_kit\\results_v3\\calibrator_ablation\\walmart_amazon_entity_disjoint\\seed_101\\adaptive_gamma_0.5.jsonl",
+          "calibration_active": false
+        },
+        "adaptive_gamma_1.0": {
+          "candidate_recall_at_k": {
+            "1": 0.6756756756756757,
+            "3": 0.8783783783783784,
+            "5": 0.9324324324324325,
+            "10": 0.972972972972973,
+            "20": 1.0
+          },
+          "prediction_sha256": "d183d9808d6c113a37853a7f50b425ba9fd8bca5a51f5f32d6a2231890924048",
+          "prediction_jsonl": "G:\\gra2\\spatial_join_v2_kit\\results_v3\\calibrator_ablation\\walmart_amazon_entity_disjoint\\seed_101\\adaptive_gamma_1.0.jsonl",
+          "calibration_active": false
+        },
+        "without_anchor": {
+          "candidate_recall_at_k": {
+            "1": 0.6756756756756757,
+            "3": 0.8783783783783784,
+            "5": 0.9324324324324325,
+            "10": 0.972972972972973,
+            "20": 1.0
+          },
+          "prediction_sha256": "d183d9808d6c113a37853a7f50b425ba9fd8bca5a51f5f32d6a2231890924048",
+          "prediction_jsonl": "G:\\gra2\\spatial_join_v2_kit\\results_v3\\calibrator_ablation\\walmart_amazon_entity_disjoint\\seed_101\\without_anchor.jsonl",
+          "calibration_active": false
+        },
+        "without_early_stopping": {
+          "candidate_recall_at_k": {
+            "1": 0.6756756756756757,
+            "3": 0.8783783783783784,
+            "5": 0.9324324324324325,
+            "10": 0.972972972972973,
+            "20": 1.0
+          },
+          "prediction_sha256": "d183d9808d6c113a37853a7f50b425ba9fd8bca5a51f5f32d6a2231890924048",
+          "prediction_jsonl": "G:\\gra2\\spatial_join_v2_kit\\results_v3\\calibrator_ablation\\walmart_amazon_entity_disjoint\\seed_101\\without_early_stopping.jsonl",
+          "calibration_active": false
+        }
+      }
+    }
+  ],
+  "mean_sample_std": {
+    "raw_encoder": {
+      "1": {
+        "mean": 0.6756756756756757,
+        "sample_std": 0.0
+      },
+      "3": {
+        "mean": 0.8783783783783784,
+        "sample_std": 0.0
+      },
+      "5": {
+        "mean": 0.9324324324324325,
+        "sample_std": 0.0
+      },
+      "10": {
+        "mean": 0.972972972972973,
+        "sample_std": 0.0
+      },
+      "20": {
+        "mean": 1.0,
+        "sample_std": 0.0
+      }
+    },
+    "naive_mlp": {
+      "1": {
+        "mean": 0.6756756756756757,
+        "sample_std": 0.0
+      },
+      "3": {
+        "mean": 0.8783783783783784,
+        "sample_std": 0.0
+      },
+      "5": {
+        "mean": 0.9324324324324325,
+        "sample_std": 0.0
+      },
+      "10": {
+        "mean": 0.972972972972973,
+        "sample_std": 0.0
+      },
+      "20": {
+        "mean": 1.0,
+        "sample_std": 0.0
+      }
+    },
+    "fixed_negatives": {
+      "1": {
+        "mean": 0.6756756756756757,
+        "sample_std": 0.0
+      },
+      "3": {
+        "mean": 0.8783783783783784,
+        "sample_std": 0.0
+      },
+      "5": {
+        "mean": 0.9324324324324325,
+        "sample_std": 0.0
+      },
+      "10": {
+        "mean": 0.972972972972973,
+        "sample_std": 0.0
+      },
+      "20": {
+        "mean": 1.0,
+        "sample_std": 0.0
+      }
+    },
+    "standard_infonce": {
+      "1": {
+        "mean": 0.6756756756756757,
+        "sample_std": 0.0
+      },
+      "3": {
+        "mean": 0.8783783783783784,
+        "sample_std": 0.0
+      },
+      "5": {
+        "mean": 0.9324324324324325,
+        "sample_std": 0.0
+      },
+      "10": {
+        "mean": 0.972972972972973,
+        "sample_std": 0.0
+      },
+      "20": {
+        "mean": 1.0,
+        "sample_std": 0.0
+      }
+    },
+    "legacy_hardcoded_fn_debiased": {
+      "1": {
+        "mean": 0.6756756756756757,
+        "sample_std": 0.0
+      },
+      "3": {
+        "mean": 0.8783783783783784,
+        "sample_std": 0.0
+      },
+      "5": {
+        "mean": 0.9324324324324325,
+        "sample_std": 0.0
+      },
+      "10": {
+        "mean": 0.972972972972973,
+        "sample_std": 0.0
+      },
+      "20": {
+        "mean": 1.0,
+        "sample_std": 0.0
+      }
+    },
+    "adaptive_gamma_0.0": {
+      "1": {
+        "mean": 0.6756756756756757,
+        "sample_std": 0.0
+      },
+      "3": {
+        "mean": 0.8783783783783784,
+        "sample_std": 0.0
+      },
+      "5": {
+        "mean": 0.9324324324324325,
+        "sample_std": 0.0
+      },
+      "10": {
+        "mean": 0.972972972972973,
+        "sample_std": 0.0
+      },
+      "20": {
+        "mean": 1.0,
+        "sample_std": 0.0
+      }
+    },
+    "adaptive_gamma_0.5": {
+      "1": {
+        "mean": 0.6756756756756757,
+        "sample_std": 0.0
+      },
+      "3": {
+        "mean": 0.8783783783783784,
+        "sample_std": 0.0
+      },
+      "5": {
+        "mean": 0.9324324324324325,
+        "sample_std": 0.0
+      },
+      "10": {
+        "mean": 0.972972972972973,
+        "sample_std": 0.0
+      },
+      "20": {
+        "mean": 1.0,
+        "sample_std": 0.0
+      }
+    },
+    "adaptive_gamma_1.0": {
+      "1": {
+        "mean": 0.6756756756756757,
+        "sample_std": 0.0
+      },
+      "3": {
+        "mean": 0.8783783783783784,
+        "sample_std": 0.0
+      },
+      "5": {
+        "mean": 0.9324324324324325,
+        "sample_std": 0.0
+      },
+      "10": {
+        "mean": 0.972972972972973,
+        "sample_std": 0.0
+      },
+      "20": {
+        "mean": 1.0,
+        "sample_std": 0.0
+      }
+    },
+    "without_anchor": {
+      "1": {
+        "mean": 0.6756756756756757,
+        "sample_std": 0.0
+      },
+      "3": {
+        "mean": 0.8783783783783784,
+        "sample_std": 0.0
+      },
+      "5": {
+        "mean": 0.9324324324324325,
+        "sample_std": 0.0
+      },
+      "10": {
+        "mean": 0.972972972972973,
+        "sample_std": 0.0
+      },
+      "20": {
+        "mean": 1.0,
+        "sample_std": 0.0
+      }
+    },
+    "without_early_stopping": {
+      "1": {
+        "mean": 0.6756756756756757,
+        "sample_std": 0.0
+      },
+      "3": {
+        "mean": 0.8783783783783784,
+        "sample_std": 0.0
+      },
+      "5": {
+        "mean": 0.9324324324324325,
+        "sample_std": 0.0
+      },
+      "10": {
+        "mean": 0.972972972972973,
+        "sample_std": 0.0
+      },
+      "20": {
+        "mean": 1.0,
+        "sample_std": 0.0
+      }
+    }
+  }
+}

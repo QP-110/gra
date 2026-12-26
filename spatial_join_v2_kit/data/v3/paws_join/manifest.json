@@ -1,0 +1,85 @@
+{
+  "dataset": "paws_join",
+  "base_manifest": {
+    "dataset": "paws_labeled_final",
+    "modality": "text",
+    "left_count": 4500,
+    "right_count": 4500,
+    "positive_pairs": {
+      "train_fit": 540,
+      "train_cal": 134,
+      "val_select": 682,
+      "test_blind": 664
+    },
+    "seed": 42,
+    "sha256": {
+      "left.csv": "2732efecc615d8ad23ebc21c08efb31bd1ab538cc871565dee0e908baef4f7cb",
+      "right.csv": "feb9a6b73eaeecb8ce5809ef695f693cd5d8cab1d116c1a04a7034c09ff854c3",
+      "train_fit.csv": "0b91c0bacb16c4b4a37058fd267dfdd6c9d24178968ecf34823d6573c16e14e3",
+      "train_cal.csv": "2ad2696eeccb42d8eeb62e5c11273222ace3130588218c14619b24317d030668",
+      "val_select.csv": "2018b391ead55c1233b4ddcc03ab44c0d2e5618438b68132ce544bb6eae4c78f",
+      "test_blind.csv": "b6768883ed4c18ad2bb6f03505048a5fd0c1849aed0a03ab9e2450c2267188e5",
+      "split_members.json": "dfc09f79297dd500ae3303a21370aedf8d11b5ad214349300949739e7b1be438"
+    }
+  },
+  "pair_protocol": "preserve source-labelled rows; where absent, add deterministic equal-count negatives within split; Pet negatives use distinct breed labels",
+  "negative_sampling_seed": "8675309 + sum(ord(dataset+split))",
+  "pair_rows": {
+    "train_fit": {
+      "rows": 1080,
+      "positive": 540,
+      "negative": 540
+    },
+    "train_cal": {
+      "rows": 268,
+      "positive": 134,
+      "negative": 134
+    },
+    "val_select": {
+      "rows": 1364,
+      "positive": 682,
+      "negative": 682
+    },
+    "test_blind": {
+      "rows": 1328,
+      "positive": 664,
+      "negative": 664
+    }
+  },
+  "overlap_checks": {
+    "train_fit/train_cal": {
+      "left_intersection": 0,
+      "right_intersection": 0
+    },
+    "train_fit/val_select": {
+      "left_intersection": 0,
+      "right_intersection": 0
+    },
+    "train_fit/test_blind": {
+      "left_intersection": 0,
+      "right_intersection": 0
+    },
+    "train_cal/val_select": {
+      "left_intersection": 0,
+      "right_intersection": 0
+    },
+    "train_cal/test_blind": {
+      "left_intersection": 0,
+      "right_intersection": 0
+    },
+    "val_select/test_blind": {
+      "left_intersection": 0,
+      "right_intersection": 0
+    }
+  },
+  "full_positive_pairs": 2020,
+  "full_table_rows": {
+    "left": 4500,
+    "right": 4500
+  },
+  "split_sha256": {
+    "train_fit.csv": "7adab75f3d86ba1695a2e1b8f778b114d7715b730fcd2580194ab8005049a8f2",
+    "train_cal.csv": "aa063c1c9456ab92fbe1412397bcd5285f6f357e84838a86ba0fdca327a5bc78",
+    "val_select.csv": "768f7df2d68c2c245089b41d3f74c7264fb9e00d448aaf4b76645e1687076fd1"
+  }
+}

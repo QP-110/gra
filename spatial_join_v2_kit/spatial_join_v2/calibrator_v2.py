@@ -120,7 +120,7 @@ def train_calibrator(
     else:
         pool_left, pool_right = negative_pool_left, negative_pool_right
         pool_pos_pairs = negative_pool_pos_pairs if negative_pool_pos_pairs is not None else pos_pairs
-        pool_mode = "inductive" if inductive_negative_pool else "transductive_explicit"
+        pool_mode = "inductive_strict" if inductive_negative_pool else "transductive_legacy"
     positive_samples = sorted(pool_pos_pairs)
     if not positive_samples:
         raise ValueError("No valid hard-negative training samples constructed.")
@@ -183,11 +183,15 @@ def train_calibrator(
             skipped_left_idxs: set[int] = set()
             for left_idx, right_idx in positive_samples:
                 order = np.argsort(-dynamic_sim[left_idx], kind="mergesort")
-                hard_negs = [
-                    int(candidate)
-                    for candidate in order
-                    if int(candidate) not in pos_by_left[left_idx]
-                ][:top_m_neg]
+                candidates = [int(candidate) for candidate in order if int(candidate) not in pos_by_left[left_idx]]
+                if fn_filter_quantile is not None and candidates:
+                    if not 0.0 <= fn_filter_quantile <= 1.0:
+                        raise ValueError("fn_filter_quantile must be in [0, 1]")
+                    # Match fixed mode: remove candidates at/above each anchor's
+                    # quantile boundary, then take the first top_m_neg survivors.
+                    threshold = float(np.quantile(dynamic_sim[left_idx, candidates], fn_filter_quantile))
+                    candidates = [j for j in candidates if float(dynamic_sim[left_idx, j]) < threshold]
+                hard_negs = candidates[:top_m_neg]
                 if len(hard_negs) == top_m_neg:
                     samples.append((left_idx, right_idx, hard_negs))
                 elif left_idx not in skipped_left_idxs:
@@ -294,6 +298,7 @@ def train_calibrator(
         "negative_pool_left_size": int(len(pool_left)),
         "negative_pool_right_size": int(len(pool_right)),
         "fn_filter_quantile": fn_filter_quantile,
+        "fn_filter_quantile_applied_in_dynamic_and_fixed": fn_filter_quantile is not None,
         "fn_debiased": fn_debiased,
         "skipped_insufficient_neg_groups": skipped_insufficient_neg_groups,
         "early_stopping": early_stopping,

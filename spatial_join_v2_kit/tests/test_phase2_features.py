@@ -64,7 +64,7 @@ class Phase2FeaturesTest(unittest.TestCase):
             early_stopping=False,
             seed=3,
         )
-        self.assertEqual(audit["negative_pool_mode"], "inductive")
+        self.assertEqual(audit["negative_pool_mode"], "inductive_strict")
         self.assertEqual(audit["negative_pool_left_size"], 2)
 
 

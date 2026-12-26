@@ -1,0 +1,159 @@
+{
+  "dataset": "walmart_amazon_entity_disjoint",
+  "base_manifest": {
+    "dataset": "Walmart-Amazon",
+    "source": "Hugging Face matchbench",
+    "source_revision": "main",
+    "source_file_hashes": {
+      "tableA.csv": {
+        "url": "https://huggingface.co/datasets/matchbench/Walmart-Amazon/resolve/main/tableA.csv",
+        "size": 258750,
+        "huggingface_git_blob_sha1": "664b11aa6d543b67590359577aa8595aee98ce10",
+        "sha256": "29046fe92f842041117d803094ee028c30510d8844d90008c0fefeef8af5c119"
+      },
+      "tableB.csv": {
+        "url": "https://huggingface.co/datasets/matchbench/Walmart-Amazon/resolve/main/tableB.csv",
+        "size": 2502281,
+        "huggingface_git_blob_sha1": "7b326562b0586de810f458b86b3375849c05d061",
+        "sha256": "922963a71b42c3964c261d5e5bae98a82b46761c81a68b7cb16d962cb81fe169"
+      },
+      "train.csv": {
+        "url": "https://huggingface.co/datasets/matchbench/Walmart-Amazon/resolve/main/train.csv",
+        "size": 73995,
+        "huggingface_git_blob_sha1": "25301d1e7b8cb9948184a7c364fa3b8a1c3c7daa",
+        "sha256": "a1bb613fab6d216e74c9d4353b3ee7c3696d9907475417046651dbad12a349a9"
+      },
+      "valid.csv": {
+        "url": "https://huggingface.co/datasets/matchbench/Walmart-Amazon/resolve/main/valid.csv",
+        "size": 24701,
+        "huggingface_git_blob_sha1": "7c69757914472f9f8b208b1b55092588ded1b977",
+        "sha256": "cd3de90dcf2a9b319c1870cdd82c54985fc437173a33f95295e4178eb1e1ac6e"
+      },
+      "test.csv": {
+        "url": "https://huggingface.co/datasets/matchbench/Walmart-Amazon/resolve/main/test.csv",
+        "size": 24696,
+        "huggingface_git_blob_sha1": "8cb4217d10d7cbc7f02d6ec4c37d53138365f8e0",
+        "sha256": "ad23487a5c7f9e719e9b7cbea38b07d05940466b4bf040cd1cbc8fb251a53883"
+      }
+    },
+    "source_splits_combined": [
+      "train",
+      "valid",
+      "test"
+    ],
+    "blind_protocol": "new strict entity-disjoint split generated from public source pairs before any test_blind scoring",
+    "split_policy": "positive bipartite connected components assigned 60/15/15/10 by stable SHA-256; negative rows retained only when endpoint owners agree",
+    "seed": 42,
+    "discarded_cross_component_split_rows": 5217,
+    "pair_rows": {
+      "train_fit": 4274,
+      "train_cal": 306,
+      "val_select": 298,
+      "test_blind": 147
+    },
+    "positive_pairs": {
+      "train_fit": 613,
+      "train_cal": 140,
+      "val_select": 135,
+      "test_blind": 74
+    },
+    "full_table_rows": {
+      "left": 2554,
+      "right": 22074
+    },
+    "full_positive_pairs": 962,
+    "retrieval_protocol": "test left entities query every row in the complete official tableB; unlisted pairs are negatives under closed-world ER",
+    "overlap_checks": {
+      "train_fit/train_cal": {
+        "left_intersection": 0,
+        "right_intersection": 0
+      },
+      "train_fit/val_select": {
+        "left_intersection": 0,
+        "right_intersection": 0
+      },
+      "train_fit/test_blind": {
+        "left_intersection": 0,
+        "right_intersection": 0
+      },
+      "train_cal/val_select": {
+        "left_intersection": 0,
+        "right_intersection": 0
+      },
+      "train_cal/test_blind": {
+        "left_intersection": 0,
+        "right_intersection": 0
+      },
+      "val_select/test_blind": {
+        "left_intersection": 0,
+        "right_intersection": 0
+      }
+    },
+    "split_sha256": {
+      "train_fit.csv": "02f260d106f61b47e94d565a3a69baab00bb4ea459ea8a06fa604e5dddbd0a06",
+      "train_cal.csv": "e27d41d70a3b8bcc8de2ebac71f27cba6deeef55a1e4d885543b232b7d309e29",
+      "val_select.csv": "9f59e50abd4798eb6f219f81b380d355455598ea94191e5e0dd78238af9e4a73",
+      "test_blind.csv": "094beb3f4f5846420052d2995930023139d8e65543f45af7382f5424c93f1937"
+    }
+  },
+  "pair_protocol": "preserve source-labelled rows; where absent, add deterministic equal-count negatives within split; Pet negatives use distinct breed labels",
+  "negative_sampling_seed": "8675309 + sum(ord(dataset+split))",
+  "pair_rows": {
+    "train_fit": {
+      "rows": 4274,
+      "positive": 613,
+      "negative": 3661
+    },
+    "train_cal": {
+      "rows": 306,
+      "positive": 140,
+      "negative": 166
+    },
+    "val_select": {
+      "rows": 298,
+      "positive": 135,
+      "negative": 163
+    },
+    "test_blind": {
+      "rows": 148,
+      "positive": 74,
+      "negative": 74
+    }
+  },
+  "overlap_checks": {
+    "train_fit/train_cal": {
+      "left_intersection": 0,
+      "right_intersection": 0
+    },
+    "train_fit/val_select": {
+      "left_intersection": 0,
+      "right_intersection": 0
+    },
+    "train_fit/test_blind": {
+      "left_intersection": 0,
+      "right_intersection": 0
+    },
+    "train_cal/val_select": {
+      "left_intersection": 0,
+      "right_intersection": 0
+    },
+    "train_cal/test_blind": {
+      "left_intersection": 0,
+      "right_intersection": 0
+    },
+    "val_select/test_blind": {
+      "left_intersection": 0,
+      "right_intersection": 0
+    }
+  },
+  "full_positive_pairs": 962,
+  "full_table_rows": {
+    "left": 2554,
+    "right": 22074
+  },
+  "split_sha256": {
+    "train_fit.csv": "02f260d106f61b47e94d565a3a69baab00bb4ea459ea8a06fa604e5dddbd0a06",
+    "train_cal.csv": "e27d41d70a3b8bcc8de2ebac71f27cba6deeef55a1e4d885543b232b7d309e29",
+    "val_select.csv": "9f59e50abd4798eb6f219f81b380d355455598ea94191e5e0dd78238af9e4a73"
+  }
+}
